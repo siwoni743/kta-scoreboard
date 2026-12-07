@@ -873,7 +873,14 @@
         <div class="brand-sub">노트북 콘솔 ↔ TV 전광판 듀얼 연동</div>
       </div>
     </div>
-    <div class="top-actions">
+    <div class="top-actions" style="flex-wrap:wrap;">
+      <button class="btn sm" id="btnSoundTarget" title="구령 소리 출력 위치">🔊 소리: 본컴만</button>
+      <div style="display:flex; align-items:center; gap:4px; background:rgba(15,23,42,0.85); border:1px solid var(--border); border-radius:8px; padding:3px 6px;">
+        <span style="font-size:11px; color:var(--muted);">📡</span>
+        <input type="text" id="inRoomCode" placeholder="방코드" style="width:76px; padding:4px 6px; font-size:12px;">
+        <button class="btn sm" id="btnToggleSync">무선 연결</button>
+        <button class="btn sm" id="btnCopyTvUrl" title="다른 기기에서 열 TV 주소 복사">🔗 TV주소</button>
+      </div>
       <button class="btn sm amber" id="btnOpenTv">📺 TV 전광판 새 창</button>
       <button class="btn sm blue" id="btnFullscreen">전광판만 보기 ⛶</button>
     </div>
@@ -1053,7 +1060,16 @@
       </div>
 
       <div class="field-group" style="border-top: 1px solid var(--border); padding-top: 10px;">
-        <div class="field-label">대진표 · 대기 선수 명단</div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="field-label" style="margin-bottom:0;">대진표 · 대기 선수 명단</div>
+          <button class="btn sm" id="btnToggleBulk" style="font-size:11px; padding:3px 8px;">📋 명단 한꺼번에 넣기</button>
+        </div>
+        <div id="bulkBox" style="display:none; background:rgba(15,23,42,0.7); border:1px solid var(--border); border-radius:8px; padding:8px;">
+          <textarea id="inBulkQueue" rows="3" placeholder="한 줄에 한 명씩 붙여넣으세요&#10;예) 홍길동, 삼천포고등학교&#10;김철수 삼천포고" style="width:100%; background:#0b1120; color:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:6px 8px; font-size:12px; font-family:inherit; resize:vertical;"></textarea>
+          <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:6px;">
+            <button class="btn sm blue" id="btnAddBulk">일괄 추가</button>
+          </div>
+        </div>
         <div style="display:flex; gap:6px;">
           <input type="text" id="inQueueName" placeholder="이름" style="flex:1;">
           <input type="text" id="inQueueOrg" placeholder="소속" style="flex:1;">
@@ -1129,10 +1145,11 @@
             <th style="text-align:right;">원점수/합계</th>
             <th style="text-align:right;">감점</th>
             <th style="text-align:right;">최종득점</th>
+            <th style="text-align:center; width:108px;">관리</th>
           </tr>
         </thead>
         <tbody id="rankTbody">
-          <tr><td colspan="7" style="text-align:center; color:var(--muted); padding:16px;">등록된 선수가 없습니다.</td></tr>
+          <tr><td colspan="8" style="text-align:center; color:var(--muted); padding:16px;">등록된 선수가 없습니다.</td></tr>
         </tbody>
       </table>
     </div>
@@ -1195,7 +1212,8 @@
     queue: [],
     cmdOverlayText: '',
     lastAddedPlayerKey: '',
-    scoreRevealPending: false
+    scoreRevealPending: false,
+    soundTarget: 'console'
   };
 
   let timerHandle = null;
@@ -1203,9 +1221,61 @@
   let publishTimer = null;
   let resetConfirmArmed = false;
   let tickerIdx = 0;
+  let editingRankId = null;
 
   let bc = null;
   try { bc = new BroadcastChannel('kta_board_sync_v3'); } catch (_) {}
+
+  // Wireless sync via ntfy.sh (HTTPS/WSS port 443)
+  const urlParams = new URLSearchParams(location.search);
+  let roomCode = (urlParams.get('room') || localStorage.getItem('kta_room_code_v1') || ('kta-' + Math.floor(1000 + Math.random() * 9000))).trim();
+  try { localStorage.setItem('kta_room_code_v1', roomCode); } catch (_) {}
+  let wirelessEnabled = isTvMode ? Boolean(urlParams.get('room')) : false;
+  let wsSync = null;
+  let tvTickHandle = null;
+  let lastRemoteTs = 0;
+
+  function connectWireless(enable) {
+    wirelessEnabled = enable;
+    if (wsSync) { try { wsSync.close(); } catch (_) {} wsSync = null; }
+    if (!enable || !roomCode) { updateSyncUi(); return; }
+    if (isTvMode) {
+      const topic = 'kta_board_' + encodeURIComponent(roomCode);
+      try {
+        wsSync = new WebSocket(`wss://ntfy.sh/${topic}/ws`);
+        wsSync.onmessage = ev => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg.event === 'message' && msg.message) {
+              const payload = JSON.parse(msg.message);
+              if (payload && payload.ts && payload.ts > lastRemoteTs) {
+                lastRemoteTs = payload.ts;
+                applyTvPayload(payload);
+              }
+            }
+          } catch (_) {}
+        };
+      } catch (_) {}
+    }
+    updateSyncUi();
+  }
+
+  function updateSyncUi() {
+    if (isTvMode) return;
+    const btn = document.getElementById('btnToggleSync');
+    const inp = document.getElementById('inRoomCode');
+    if (inp && inp.value !== roomCode) inp.value = roomCode;
+    if (btn) {
+      btn.textContent = wirelessEnabled ? '🟢 무선 켜짐' : '무선 연결';
+      btn.style.background = wirelessEnabled ? '#14532d' : '';
+      btn.style.borderColor = wirelessEnabled ? '#22c55e' : '';
+    }
+    const sndBtn = document.getElementById('btnSoundTarget');
+    if (sndBtn) {
+      const labels = { console: '🔊 소리: 본컴만', tv: '🔊 소리: TV만', both: '🔊 소리: 둘 다' };
+      sndBtn.textContent = labels[state.soundTarget] || '🔊 소리: 본컴만';
+    }
+  }
 
   function isTech3() {
     return TECH3_EVENTS.has(state.event);
@@ -1234,11 +1304,21 @@
         ranks: state.ranks,
         cmdOverlayText: state.cmdOverlayText,
         lastAddedPlayerKey: state.lastAddedPlayerKey,
-        scoreRevealPending: state.scoreRevealPending
+        scoreRevealPending: state.scoreRevealPending,
+        soundTarget: state.soundTarget
       }
     };
     if (bc) { try { bc.postMessage(payload); } catch (_) {} }
     try { localStorage.setItem(LS.sync, JSON.stringify(payload)); } catch (_) {}
+    if (wirelessEnabled && roomCode && action !== 'tick_skip') {
+      const topic = 'kta_board_' + encodeURIComponent(roomCode);
+      try {
+        fetch(`https://ntfy.sh/${topic}`, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      } catch (_) {}
+    }
   }
 
   function applyTvPayload(payload) {
@@ -1246,6 +1326,14 @@
     Object.assign(state, payload.state);
     if (payload.action && payload.action.startsWith('play:')) {
       playAud(payload.action.slice(5));
+    }
+    clearInterval(tvTickHandle);
+    if (state.running) {
+      tvTickHandle = setInterval(() => {
+        if (!state.running) { clearInterval(tvTickHandle); return; }
+        state.timeLeft -= 1;
+        render();
+      }, 1000);
     }
     render();
   }
@@ -1310,6 +1398,11 @@
   };
 
   function playAud(key) {
+    if (isTvMode) {
+      if (state.soundTarget !== 'tv' && state.soundTarget !== 'both') return;
+    } else {
+      if (state.soundTarget !== 'console' && state.soundTarget !== 'both') return;
+    }
     const a = auds[key];
     if (!a) return;
     try {
@@ -1723,9 +1816,27 @@
       document.getElementById('rankCount').textContent = `${sortedRanks.length}명 등록`;
       const tbody = document.getElementById('rankTbody');
       if (sortedRanks.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:16px;">등록된 선수가 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:16px;">등록된 선수가 없습니다.</td></tr>`;
       } else {
-        tbody.innerHTML = sortedRanks.map((r, i) => `
+        tbody.innerHTML = sortedRanks.map((r, i) => {
+          const origIdx = state.ranks.indexOf(r);
+          if (editingRankId === origIdx) {
+            return `
+            <tr style="background:rgba(59,130,246,0.12);">
+              <td><strong>${i + 1}위</strong></td>
+              <td><input type="text" id="edName_${origIdx}" value="${escHtml(r.player)}" style="width:76px; padding:3px 6px; font-size:12px;"></td>
+              <td><input type="text" id="edOrg_${origIdx}" value="${escHtml(r.org)}" style="width:96px; padding:3px 6px; font-size:12px;"></td>
+              <td>${escHtml(r.event)} · ${escHtml(r.division)}</td>
+              <td class="num"><input type="number" step="0.001" id="edRaw_${origIdx}" value="${r.rawSum}" style="width:70px; padding:3px 6px; font-size:12px; text-align:right;"></td>
+              <td class="num"><input type="number" step="1" id="edDed_${origIdx}" value="${r.deduct}" style="width:52px; padding:3px 6px; font-size:12px; text-align:right;"></td>
+              <td class="num"><input type="number" step="0.001" id="edFin_${origIdx}" value="${r.final}" style="width:74px; padding:3px 6px; font-size:12px; text-align:right;"></td>
+              <td style="text-align:center;">
+                <button class="btn sm blue" data-rsave="${origIdx}" style="padding:3px 6px; font-size:11px;">저장</button>
+                <button class="btn sm" data-rcancel="1" style="padding:3px 6px; font-size:11px;">취소</button>
+              </td>
+            </tr>`;
+          }
+          return `
           <tr>
             <td><strong>${i + 1}위</strong></td>
             <td>${escHtml(r.player)}</td>
@@ -1734,8 +1845,47 @@
             <td class="num" style="color:#cbd5e1;">${r.rawSum.toFixed(1)}</td>
             <td class="num" style="color:${r.deduct > 0 ? '#f87171' : '#94a3b8'};">${r.deduct > 0 ? '-' + r.deduct : '0'}</td>
             <td class="num">${fmtScore(r.final)}</td>
-          </tr>
-        `).join('');
+            <td style="text-align:center;">
+              <button class="btn sm" data-redit="${origIdx}" style="padding:3px 6px; font-size:11px;">수정</button>
+              <button class="btn sm red" data-rdel="${origIdx}" style="padding:3px 6px; font-size:11px;">삭제</button>
+            </td>
+          </tr>`;
+        }).join('');
+        tbody.querySelectorAll('[data-redit]').forEach(b => {
+          b.onclick = () => { editingRankId = Number(b.dataset.redit); render(); };
+        });
+        tbody.querySelectorAll('[data-rcancel]').forEach(b => {
+          b.onclick = () => { editingRankId = null; render(); };
+        });
+        tbody.querySelectorAll('[data-rsave]').forEach(b => {
+          b.onclick = () => {
+            const idx = Number(b.dataset.rsave);
+            const item = state.ranks[idx];
+            if (!item) return;
+            item.player = document.getElementById(`edName_${idx}`).value.trim() || item.player;
+            item.org = document.getElementById(`edOrg_${idx}`).value.trim() || item.org;
+            const rawVal = Number(document.getElementById(`edRaw_${idx}`).value);
+            const dedVal = Math.max(0, Number(document.getElementById(`edDed_${idx}`).value) || 0);
+            const finVal = Number(document.getElementById(`edFin_${idx}`).value);
+            if (!Number.isNaN(rawVal)) item.rawSum = rawVal;
+            item.deduct = dedVal;
+            if (!Number.isNaN(finVal)) item.final = Math.max(0, finVal);
+            editingRankId = null;
+            saveKey(LS.ranks, state.ranks);
+            render(); broadcastSync('state');
+            showToast('순위표 기록을 수정했어요.');
+          };
+        });
+        tbody.querySelectorAll('[data-rdel]').forEach(b => {
+          b.onclick = () => {
+            const idx = Number(b.dataset.rdel);
+            const removed = state.ranks.splice(idx, 1);
+            editingRankId = null;
+            saveKey(LS.ranks, state.ranks);
+            render(); broadcastSync('state');
+            if (removed[0]) showToast(`${removed[0].player} 선수를 순위표에서 지웠어요.`);
+          };
+        });
       }
     }
   }
@@ -1807,7 +1957,8 @@
       if (state.timeLeft === -1) {
         showToast('제한시간 초과! (빨간색 표시)');
       }
-      render(); broadcastSync('state');
+      render();
+      broadcastSync(Math.abs(state.timeLeft) % 5 === 0 ? 'tick' : 'tick_skip');
     }, 1000);
   }
 
@@ -2029,6 +2180,72 @@
       showToast('점수와 감점을 초기화했어요');
     });
 
+    document.getElementById('btnSoundTarget').addEventListener('click', () => {
+      const order = ['console', 'tv', 'both'];
+      const next = order[(order.indexOf(state.soundTarget) + 1) % order.length];
+      state.soundTarget = next;
+      updateSyncUi();
+      broadcastSync('state');
+    });
+
+    document.getElementById('inRoomCode').addEventListener('input', e => {
+      roomCode = e.target.value.trim();
+      try { localStorage.setItem('kta_room_code_v1', roomCode); } catch (_) {}
+    });
+
+    document.getElementById('btnToggleSync').addEventListener('click', () => {
+      if (!roomCode) return showToast('방 코드를 입력해 주세요');
+      connectWireless(!wirelessEnabled);
+      if (wirelessEnabled) {
+        broadcastSync('state');
+        showToast(`무선 전광판 연결됨 (방 코드: ${roomCode})`);
+      } else {
+        showToast('무선 연동을 껐어요.');
+      }
+    });
+
+    document.getElementById('btnCopyTvUrl').addEventListener('click', () => {
+      if (!roomCode) return showToast('방 코드를 입력해 주세요');
+      const base = location.href.split('#')[0].split('?')[0];
+      const tvUrl = `${base}?room=${encodeURIComponent(roomCode)}#tv`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(tvUrl).then(() => showToast('무선 TV 주소를 복사했어요!')).catch(() => showToast(tvUrl));
+      } else {
+        showToast(tvUrl);
+      }
+    });
+
+    document.getElementById('btnToggleBulk').addEventListener('click', () => {
+      const box = document.getElementById('bulkBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    });
+
+    document.getElementById('btnAddBulk').addEventListener('click', () => {
+      const txt = document.getElementById('inBulkQueue').value.trim();
+      if (!txt) return showToast('명단을 붙여넣어 주세요');
+      const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach(line => {
+        const parts = line.split(/[,\t]+/).map(s => s.trim()).filter(Boolean);
+        let name = '', org = state.org;
+        if (parts.length >= 2) {
+          name = parts[0]; org = parts[1];
+        } else {
+          const sp = line.split(/\s+/);
+          name = sp[0];
+          if (sp.length >= 2) org = sp.slice(1).join(' ');
+        }
+        if (name) { state.queue.push({ player: name, org }); added++; }
+      });
+      if (added > 0) {
+        saveKey(LS.queue, state.queue);
+        document.getElementById('inBulkQueue').value = '';
+        document.getElementById('bulkBox').style.display = 'none';
+        render();
+        showToast(`${added}명을 대진표에 추가했어요!`);
+      }
+    });
+
     document.getElementById('btnAddQueue').addEventListener('click', () => {
       const p = document.getElementById('inQueueName').value.trim();
       const o = document.getElementById('inQueueOrg').value.trim() || state.org;
@@ -2137,6 +2354,8 @@
   }
 
   loadSaved();
+  if (isTvMode && wirelessEnabled) connectWireless(true);
+  updateSyncUi();
   render();
 })();
 </script>
