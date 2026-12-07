@@ -863,6 +863,130 @@
   .rank-list-card th, .rank-list-card td { padding: 7px 6px; border-bottom: 1px solid var(--border); text-align: left; }
   .rank-list-card th { color: var(--muted); font-size: 11px; }
   .rank-list-card td.num { font-weight: 700; text-align: right; color: #fde047; font-variant-numeric: tabular-nums; }
+
+  /* Judge Mobile Terminal Mode (#judge1 ~ #judge5) */
+  body.judge-mode .wrap { display: none; }
+  .judge-screen {
+    display: none;
+    min-height: 100dvh;
+    padding: calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
+    max-width: 520px;
+    margin: 0 auto;
+    flex-direction: column;
+    gap: 12px;
+  }
+  body.judge-mode .judge-screen { display: flex; }
+  .js-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .js-badge {
+    background: var(--accent);
+    color: #111827;
+    font-weight: 900;
+    font-size: 20px;
+    padding: 6px 14px;
+    border-radius: 10px;
+    letter-spacing: -0.02em;
+  }
+  .js-conn {
+    font-size: 12px;
+    font-weight: 700;
+    color: #86efac;
+  }
+  .js-player-card {
+    background: linear-gradient(135deg, #161d2f 0%, #0f172a 100%);
+    border: 1px solid #2b3a55;
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .js-player-meta { font-size: 12px; color: #93c5fd; font-weight: 700; margin-bottom: 4px; }
+  .js-player-name { font-size: 26px; font-weight: 900; color: #fff; letter-spacing: 0.04em; }
+  .js-player-org { font-size: 14px; color: #cbd5e1; font-weight: 700; margin-top: 2px; }
+  .js-inputs { display: flex; flex-direction: column; gap: 10px; }
+  .js-crit-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .js-crit-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .js-crit-title { font-size: 15px; font-weight: 800; color: #f8fafc; }
+  .js-crit-input {
+    width: 110px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 900;
+    color: #fde047;
+    background: #0b0d12;
+    border: 2px solid #3b82f6;
+    border-radius: 10px;
+    padding: 6px 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .js-step-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .js-step-btn {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 10px 4px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+  .js-step-btn:active { background: #334155; transform: scale(0.97); }
+  .js-step-btn.plus { background: #1e3a8a; border-color: #3b82f6; color: #dbeafe; }
+  .js-submit-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #052e16;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+  .js-submit-btn:active { transform: scale(0.98); }
+  .js-status {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    min-height: 20px;
+  }
+  .judge-links-box {
+    display: none;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .judge-links-box.show { display: flex; }
 </style>
 </head>
 <body>
@@ -885,9 +1009,21 @@
         <button class="btn sm" id="btnToggleSync">무선 연결</button>
         <button class="btn sm" id="btnCopyTvUrl" title="다른 기기에서 열 TV 주소 복사">🔗 TV주소</button>
       </div>
+      <button class="btn sm" id="btnJudgeLinks">👨‍⚖️ 심판 링크</button>
       <button class="btn sm amber" id="btnOpenTv">📺 TV 전광판 새 창</button>
       <button class="btn sm blue" id="btnFullscreen">전광판만 보기 ⛶</button>
     </div>
+  </div>
+
+  <!-- Judge Links Bar -->
+  <div class="judge-links-box" id="judgeLinksBox">
+    <span style="font-size:12px; font-weight:700; color:#93c5fd;">심판별 접속 링크 (눌러서 복사):</span>
+    <button class="btn sm" data-jcopy="1">1심 복사</button>
+    <button class="btn sm" data-jcopy="2">2심 복사</button>
+    <button class="btn sm" data-jcopy="3">3심 복사</button>
+    <button class="btn sm" data-jcopy="4">4심 복사</button>
+    <button class="btn sm" data-jcopy="5">5심 복사</button>
+    <span style="font-size:11px; color:var(--muted);">주소 끝 #judge1 ~ #judge5</span>
   </div>
 
   <!-- 4 Screen Modes -->
@@ -1170,12 +1306,41 @@
 <audio id="audBaro" src="baro.mp3" preload="auto"></audio>
 <audio id="audToejang" src="toejang.mp3" preload="auto"></audio>
 
+<!-- Judge Mobile Terminal (#judge1 ~ #judge5) -->
+<div class="judge-screen" id="judgeScreen">
+  <div class="js-header">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="js-badge" id="jsBadge">1심</div>
+      <div>
+        <div style="font-size:13px; font-weight:800; color:#f8fafc;">심판 전자 채점</div>
+        <div style="font-size:11px; color:var(--muted);" id="jsRoomLabel">방: siwon-kta</div>
+      </div>
+    </div>
+    <div class="js-conn" id="jsConn">🟢 연결됨</div>
+  </div>
+
+  <div class="js-player-card">
+    <div class="js-player-meta" id="jsPlayerMeta">수평축 회전 격파 · 남자고등부 2학년부 · 결선</div>
+    <div class="js-player-name" id="jsPlayerName">이시원</div>
+    <div class="js-player-org" id="jsPlayerOrg">삼천포고등학교</div>
+  </div>
+
+  <div class="js-inputs" id="jsInputs"></div>
+
+  <button class="js-submit-btn" id="jsSubmitBtn">📤 점수 전송 (본컴 · 전광판 반영)</button>
+  <div class="js-status" id="jsStatus">점수를 입력한 뒤 전송을 눌러 주세요</div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 (() => {
   const isTvMode = location.hash === '#tv';
+  const judgeMatch = location.hash.match(/^#judge([1-5])$/);
+  const judgeNum = judgeMatch ? Number(judgeMatch[1]) : 0;
+  const isJudgeMode = judgeNum >= 1 && judgeNum <= 5;
   if (isTvMode) document.body.classList.add('tv-mode');
+  if (isJudgeMode) document.body.classList.add('judge-mode');
 
   const TECH3_EVENTS = new Set(['수평축 회전 격파', '수직축 회전 격파', '체공도약격파']);
 
@@ -1243,7 +1408,7 @@
   let lastRemoteTs = 0;
 
   function fetchLatestRemoteState() {
-    if (!isTvMode || !wirelessEnabled || !roomCode || !canNetwork) return;
+    if ((!isTvMode && !isJudgeMode) || !wirelessEnabled || !roomCode || !canNetwork) return;
     const topic = 'kta_board_' + encodeURIComponent(roomCode);
     fetch(`https://ntfy.sh/${topic}/json?poll=1&since=10m`)
       .then(r => r.text())
@@ -1262,19 +1427,141 @@
         if (latest) {
           lastRemoteTs = latest.ts;
           applyTvPayload(latest);
+          if (isJudgeMode) renderJudgeTerminal();
         }
       }).catch(() => {});
+  }
+
+  let wsJudgeSync = null;
+  let judgeReconnectTimer = null;
+  let lastJudgePlayerKey = '';
+  let judgeLocalVals = [7.5, 7.5, 7.5];
+  let judgeLocalSingle = 85.0;
+
+  function applyIncomingJudgeScore(payload) {
+    if (isTvMode || isJudgeMode) return;
+    const j = Number(payload && payload.judge);
+    if (!(j >= 1 && j <= 5)) return;
+    const jIdx = j - 1;
+    if (isTech3() && Array.isArray(payload.values) && payload.values.length === 3) {
+      state.scores[jIdx] = payload.values.map(v => {
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.max(0, Math.min(10, Math.round(n * 10) / 10)) : null;
+      });
+      saveKey(LS.scores, state.scores);
+      render(); broadcastSync('state');
+      showToast(`✅ ${j}심 점수 도착!`);
+    } else if (!isTech3() && payload.single !== undefined && payload.single !== null) {
+      const n = Number(payload.single);
+      if (Number.isFinite(n)) {
+        state.singleScores[jIdx] = Math.max(0, Math.min(100, Math.round(n * 10) / 10));
+        saveKey(LS.singleScores, state.singleScores);
+        render(); broadcastSync('state');
+        showToast(`✅ ${j}심 점수 도착!`);
+      }
+    }
+  }
+
+  function renderJudgeTerminal() {
+    if (!isJudgeMode) return;
+    document.getElementById('jsBadge').textContent = `${judgeNum}심`;
+    document.getElementById('jsRoomLabel').textContent = `방: ${roomCode}`;
+    document.getElementById('jsPlayerMeta').textContent = `${state.event} · ${state.division} · ${state.round}`;
+    document.getElementById('jsPlayerName').textContent = state.player || '-';
+    document.getElementById('jsPlayerOrg').textContent = state.org || '-';
+
+    const pKey = `${state.org}|${state.player}|${state.event}`;
+    if (pKey !== lastJudgePlayerKey) {
+      lastJudgePlayerKey = pKey;
+      const stEl = document.getElementById('jsStatus');
+      if (stEl) {
+        stEl.textContent = '새 선수입니다! 점수를 입력하고 전송하세요';
+        stEl.style.color = '#fde047';
+      }
+    }
+
+    const wrap = document.getElementById('jsInputs');
+    if (isTech3()) {
+      const labels = ['1기술', '2기술', '3기술'];
+      wrap.innerHTML = labels.map((lb, idx) => `
+        <div class="js-crit-card">
+          <div class="js-crit-top">
+            <span class="js-crit-title">${lb} (0.0 ~ 10.0)</span>
+            <input type="number" step="0.1" min="0" max="10" inputmode="decimal" class="js-crit-input" data-jidx="${idx}" value="${judgeLocalVals[idx].toFixed(1)}">
+          </div>
+          <div class="js-step-row">
+            <button type="button" class="js-step-btn" data-jidx="${idx}" data-delta="-0.5">-0.5</button>
+            <button type="button" class="js-step-btn" data-jidx="${idx}" data-delta="-0.1">-0.1</button>
+            <button type="button" class="js-step-btn plus" data-jidx="${idx}" data-delta="0.1">+0.1</button>
+            <button type="button" class="js-step-btn plus" data-jidx="${idx}" data-delta="0.5">+0.5</button>
+          </div>
+        </div>
+      `).join('');
+      wrap.querySelectorAll('.js-crit-input').forEach(inp => {
+        inp.addEventListener('change', e => {
+          const i = Number(e.target.dataset.jidx);
+          let v = parseFloat(e.target.value);
+          if (!Number.isFinite(v)) v = 0;
+          v = Math.max(0, Math.min(10, Math.round(v * 10) / 10));
+          judgeLocalVals[i] = v;
+          e.target.value = v.toFixed(1);
+        });
+      });
+      wrap.querySelectorAll('.js-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.jidx);
+          const d = Number(btn.dataset.delta);
+          let v = Math.max(0, Math.min(10, Math.round((judgeLocalVals[i] + d) * 10) / 10));
+          judgeLocalVals[i] = v;
+          const inp = wrap.querySelector(`.js-crit-input[data-jidx="${i}"]`);
+          if (inp) inp.value = v.toFixed(1);
+        });
+      });
+    } else {
+      wrap.innerHTML = `
+        <div class="js-crit-card">
+          <div class="js-crit-top">
+            <span class="js-crit-title">종합 점수 (0.0 ~ 100.0)</span>
+            <input type="number" step="0.1" min="0" max="100" inputmode="decimal" class="js-crit-input" id="jsSingleInp" value="${judgeLocalSingle.toFixed(1)}">
+          </div>
+          <div class="js-step-row">
+            <button type="button" class="js-step-btn" data-sdelta="-1.0">-1.0</button>
+            <button type="button" class="js-step-btn" data-sdelta="-0.5">-0.5</button>
+            <button type="button" class="js-step-btn plus" data-sdelta="0.5">+0.5</button>
+            <button type="button" class="js-step-btn plus" data-sdelta="1.0">+1.0</button>
+          </div>
+        </div>
+      `;
+      const sInp = document.getElementById('jsSingleInp');
+      sInp.addEventListener('change', e => {
+        let v = parseFloat(e.target.value);
+        if (!Number.isFinite(v)) v = 0;
+        v = Math.max(0, Math.min(100, Math.round(v * 10) / 10));
+        judgeLocalSingle = v;
+        e.target.value = v.toFixed(1);
+      });
+      wrap.querySelectorAll('[data-sdelta]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = Number(btn.dataset.sdelta);
+          let v = Math.max(0, Math.min(100, Math.round((judgeLocalSingle + d) * 10) / 10));
+          judgeLocalSingle = v;
+          sInp.value = v.toFixed(1);
+        });
+      });
+    }
   }
 
   function connectWireless(enable) {
     wirelessEnabled = enable && canNetwork;
     clearTimeout(reconnectTimer);
+    clearTimeout(judgeReconnectTimer);
     if (wsSync) { try { wsSync.onclose = null; wsSync.close(); } catch (_) {} wsSync = null; }
+    if (wsJudgeSync) { try { wsJudgeSync.onclose = null; wsJudgeSync.close(); } catch (_) {} wsJudgeSync = null; }
     if (!wirelessEnabled || !roomCode) { updateSyncUi(); return; }
-    if (isTvMode) {
-      const topic = 'kta_board_' + encodeURIComponent(roomCode);
+    const topic = 'kta_board_' + encodeURIComponent(roomCode);
+    if (isTvMode || isJudgeMode) {
       const openWs = () => {
-        if (!wirelessEnabled || !isTvMode) return;
+        if (!wirelessEnabled || (!isTvMode && !isJudgeMode)) return;
         try {
           wsSync = new WebSocket(`wss://ntfy.sh/${topic}/ws?since=10m`);
           wsSync.onmessage = ev => {
@@ -1285,12 +1572,13 @@
                 if (payload && payload.ts && payload.ts > lastRemoteTs) {
                   lastRemoteTs = payload.ts;
                   applyTvPayload(payload);
+                  if (isJudgeMode) renderJudgeTerminal();
                 }
               }
             } catch (_) {}
           };
           wsSync.onclose = () => {
-            if (wirelessEnabled && isTvMode) {
+            if (wirelessEnabled && (isTvMode || isJudgeMode)) {
               reconnectTimer = setTimeout(openWs, 1500);
             }
           };
@@ -1303,21 +1591,56 @@
       };
       openWs();
       fetchLatestRemoteState();
+    } else {
+      // Console mode: listen for incoming judge scores from #judge1 ~ #judge5
+      const jTopic = topic + '_judge';
+      const openJudgeWs = () => {
+        if (!wirelessEnabled || isTvMode || isJudgeMode) return;
+        try {
+          wsJudgeSync = new WebSocket(`wss://ntfy.sh/${jTopic}/ws?since=10s`);
+          wsJudgeSync.onmessage = ev => {
+            try {
+              const msg = JSON.parse(ev.data);
+              if (msg.event === 'message' && msg.message) {
+                const payload = JSON.parse(msg.message);
+                if (payload && payload.type === 'judge_score') {
+                  applyIncomingJudgeScore(payload);
+                }
+              }
+            } catch (_) {}
+          };
+          wsJudgeSync.onclose = () => {
+            if (wirelessEnabled && !isTvMode && !isJudgeMode) {
+              judgeReconnectTimer = setTimeout(openJudgeWs, 1500);
+            }
+          };
+          wsJudgeSync.onerror = () => {
+            try { wsJudgeSync.close(); } catch (_) {}
+          };
+        } catch (_) {
+          judgeReconnectTimer = setTimeout(openJudgeWs, 2000);
+        }
+      };
+      openJudgeWs();
     }
     updateSyncUi();
   }
 
-  if (isTvMode && canNetwork) {
+  if (canNetwork) {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && wirelessEnabled) {
-        if (!wsSync || wsSync.readyState !== 1) connectWireless(true);
-        else fetchLatestRemoteState();
+        if (isTvMode || isJudgeMode) {
+          if (!wsSync || wsSync.readyState !== 1) connectWireless(true);
+          else fetchLatestRemoteState();
+        } else {
+          if (!wsJudgeSync || wsJudgeSync.readyState !== 1) connectWireless(true);
+        }
       }
     });
   }
 
   function updateSyncUi() {
-    if (isTvMode) return;
+    if (isTvMode || isJudgeMode) return;
     const btn = document.getElementById('btnToggleSync');
     const inp = document.getElementById('inRoomCode');
     if (inp && inp.value !== roomCode) inp.value = roomCode;
@@ -1338,7 +1661,7 @@
   }
 
   function broadcastSync(action) {
-    if (isTvMode) return;
+    if (isTvMode || isJudgeMode) return;
     const payload = {
       ts: Date.now(),
       action: action || 'state',
@@ -2271,6 +2594,24 @@
       }
     });
 
+    document.getElementById('btnJudgeLinks').addEventListener('click', () => {
+      document.getElementById('judgeLinksBox').classList.toggle('show');
+    });
+    document.querySelectorAll('[data-jcopy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const j = btn.dataset.jcopy;
+        const base = location.href.split('#')[0].split('?')[0];
+        const jUrl = roomCode && roomCode !== DEFAULT_ROOM
+          ? `${base}?room=${encodeURIComponent(roomCode)}#judge${j}`
+          : `${base}#judge${j}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(jUrl).then(() => showToast(`${j}심 링크를 복사했어요!`)).catch(() => showToast(jUrl));
+        } else {
+          showToast(jUrl);
+        }
+      });
+    });
+
     document.getElementById('btnToggleBulk').addEventListener('click', () => {
       const box = document.getElementById('bulkBox');
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
@@ -2409,11 +2750,50 @@
     document.getElementById('btnResetAllCard').addEventListener('click', handleResetRanks);
   }
 
+  if (isJudgeMode) {
+    document.getElementById('jsSubmitBtn').addEventListener('click', () => {
+      const payload = {
+        type: 'judge_score',
+        judge: judgeNum,
+        ts: Date.now(),
+        values: isTech3() ? judgeLocalVals.slice() : null,
+        single: isTech3() ? null : judgeLocalSingle
+      };
+      if (bc) { try { bc.postMessage(payload); } catch (_) {} }
+      const stEl = document.getElementById('jsStatus');
+      if (wirelessEnabled && roomCode) {
+        const jTopic = 'kta_board_' + encodeURIComponent(roomCode) + '_judge';
+        fetch(`https://ntfy.sh/${jTopic}`, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        }).then(() => {
+          if (stEl) {
+            stEl.textContent = `✅ ${judgeNum}심 점수 전송 완료! (수정 후 다시 전송 가능)`;
+            stEl.style.color = '#86efac';
+          }
+          showToast(`${judgeNum}심 점수 전송 완료!`);
+        }).catch(() => {
+          if (stEl) {
+            stEl.textContent = '⚠️ 전송 실패 — 다시 눌러 주세요';
+            stEl.style.color = '#fca5a5';
+          }
+        });
+      }
+    });
+  }
+
+  if (bc) {
+    bc.addEventListener('message', ev => {
+      if (ev.data && ev.data.type === 'judge_score') applyIncomingJudgeScore(ev.data);
+    });
+  }
+
   loadSaved();
-  if (isTvMode && wirelessEnabled) connectWireless(true);
+  if (wirelessEnabled) connectWireless(true);
   updateSyncUi();
   render();
-  if (!isTvMode && wirelessEnabled) broadcastSync('state');
+  if (isJudgeMode) renderJudgeTerminal();
+  if (!isTvMode && !isJudgeMode && wirelessEnabled) broadcastSync('state');
 })();
 </script>
 </body>
