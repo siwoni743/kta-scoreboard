@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KTA 전광판">
+<meta name="mobile-web-app-capable" content="yes">
 <title>KTA 격파 전자 채점</title>
 <style>
   :root {
@@ -1226,38 +1230,90 @@
   let bc = null;
   try { bc = new BroadcastChannel('kta_board_sync_v3'); } catch (_) {}
 
-  // Wireless sync via ntfy.sh (HTTPS/WSS port 443)
+  // Wireless sync via ntfy.sh (HTTPS/WSS port 443) — auto-enabled on same default room
   const urlParams = new URLSearchParams(location.search);
-  let roomCode = (urlParams.get('room') || localStorage.getItem('kta_room_code_v1') || ('kta-' + Math.floor(1000 + Math.random() * 9000))).trim();
-  try { localStorage.setItem('kta_room_code_v1', roomCode); } catch (_) {}
-  let wirelessEnabled = isTvMode ? Boolean(urlParams.get('room')) : false;
+  const DEFAULT_ROOM = 'siwon-kta';
+  let roomCode = (urlParams.get('room') || localStorage.getItem('kta_room_code_v2') || DEFAULT_ROOM).trim();
+  try { localStorage.setItem('kta_room_code_v2', roomCode); } catch (_) {}
+  const canNetwork = location.protocol === 'https:' || location.protocol === 'http:';
+  let wirelessEnabled = canNetwork;
   let wsSync = null;
+  let reconnectTimer = null;
   let tvTickHandle = null;
   let lastRemoteTs = 0;
 
-  function connectWireless(enable) {
-    wirelessEnabled = enable;
-    if (wsSync) { try { wsSync.close(); } catch (_) {} wsSync = null; }
-    if (!enable || !roomCode) { updateSyncUi(); return; }
-    if (isTvMode) {
-      const topic = 'kta_board_' + encodeURIComponent(roomCode);
-      try {
-        wsSync = new WebSocket(`wss://ntfy.sh/${topic}/ws`);
-        wsSync.onmessage = ev => {
+  function fetchLatestRemoteState() {
+    if (!isTvMode || !wirelessEnabled || !roomCode || !canNetwork) return;
+    const topic = 'kta_board_' + encodeURIComponent(roomCode);
+    fetch(`https://ntfy.sh/${topic}/json?poll=1&since=10m`)
+      .then(r => r.text())
+      .then(txt => {
+        const lines = txt.trim().split('\n').filter(Boolean);
+        let latest = null;
+        for (const line of lines) {
           try {
-            const msg = JSON.parse(ev.data);
+            const msg = JSON.parse(line);
             if (msg.event === 'message' && msg.message) {
-              const payload = JSON.parse(msg.message);
-              if (payload && payload.ts && payload.ts > lastRemoteTs) {
-                lastRemoteTs = payload.ts;
-                applyTvPayload(payload);
-              }
+              const p = JSON.parse(msg.message);
+              if (p && p.ts && p.ts > lastRemoteTs) latest = p;
             }
           } catch (_) {}
-        };
-      } catch (_) {}
+        }
+        if (latest) {
+          lastRemoteTs = latest.ts;
+          applyTvPayload(latest);
+        }
+      }).catch(() => {});
+  }
+
+  function connectWireless(enable) {
+    wirelessEnabled = enable && canNetwork;
+    clearTimeout(reconnectTimer);
+    if (wsSync) { try { wsSync.onclose = null; wsSync.close(); } catch (_) {} wsSync = null; }
+    if (!wirelessEnabled || !roomCode) { updateSyncUi(); return; }
+    if (isTvMode) {
+      const topic = 'kta_board_' + encodeURIComponent(roomCode);
+      const openWs = () => {
+        if (!wirelessEnabled || !isTvMode) return;
+        try {
+          wsSync = new WebSocket(`wss://ntfy.sh/${topic}/ws?since=10m`);
+          wsSync.onmessage = ev => {
+            try {
+              const msg = JSON.parse(ev.data);
+              if (msg.event === 'message' && msg.message) {
+                const payload = JSON.parse(msg.message);
+                if (payload && payload.ts && payload.ts > lastRemoteTs) {
+                  lastRemoteTs = payload.ts;
+                  applyTvPayload(payload);
+                }
+              }
+            } catch (_) {}
+          };
+          wsSync.onclose = () => {
+            if (wirelessEnabled && isTvMode) {
+              reconnectTimer = setTimeout(openWs, 1500);
+            }
+          };
+          wsSync.onerror = () => {
+            try { wsSync.close(); } catch (_) {}
+          };
+        } catch (_) {
+          reconnectTimer = setTimeout(openWs, 2000);
+        }
+      };
+      openWs();
+      fetchLatestRemoteState();
     }
     updateSyncUi();
+  }
+
+  if (isTvMode && canNetwork) {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && wirelessEnabled) {
+        if (!wsSync || wsSync.readyState !== 1) connectWireless(true);
+        else fetchLatestRemoteState();
+      }
+    });
   }
 
   function updateSyncUi() {
@@ -2190,7 +2246,7 @@
 
     document.getElementById('inRoomCode').addEventListener('input', e => {
       roomCode = e.target.value.trim();
-      try { localStorage.setItem('kta_room_code_v1', roomCode); } catch (_) {}
+      try { localStorage.setItem('kta_room_code_v2', roomCode); } catch (_) {}
     });
 
     document.getElementById('btnToggleSync').addEventListener('click', () => {
@@ -2357,6 +2413,7 @@
   if (isTvMode && wirelessEnabled) connectWireless(true);
   updateSyncUi();
   render();
+  if (!isTvMode && wirelessEnabled) broadcastSync('state');
 })();
 </script>
 </body>
