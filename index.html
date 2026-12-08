@@ -1397,6 +1397,8 @@
       <span>🏆 실시간 순위표</span>
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
         <span style="font-size:12px; color:var(--muted);" id="rankCount">0명 등록</span>
+        <button class="btn sm" id="btnToFinal4" title="실격 제외 상위 4명을 결선 대진표로 이동">🏅 4강 결선</button>
+        <button class="btn sm" id="btnToFinal8" title="실격 제외 상위 8명을 결선 대진표로 이동">🏅 8강 결선</button>
         <button class="btn sm" id="btnBackupJson" title="대진표·순위표 전체 저장">💾 백업</button>
         <button class="btn sm" id="btnRestoreJson" title="백업 파일 불러오기">📂 복구</button>
         <input type="file" id="inRestoreFile" accept=".json" style="display:none;">
@@ -2434,6 +2436,7 @@
   }
   function fmtScore(n) { return Number(n || 0).toFixed(3); }
   function compareRanks(a, b) {
+    if (!!a.dq !== !!b.dq) return a.dq ? 1 : -1;
     if (Math.abs(b.final - a.final) > 1e-6) return b.final - a.final;
     if (a.isTech3 && b.isTech3 && Array.isArray(a.colAvgs) && Array.isArray(b.colAvgs)) {
       for (let c = 2; c >= 0; c--) {
@@ -2514,8 +2517,8 @@
         const key = `${r.player}|${r.org}|${r.final}`;
         const isJust = state.lastAddedPlayerKey && state.lastAddedPlayerKey === key;
         return `
-        <div class="rk-row ${idx === 0 ? 'top1' : ''} ${isJust ? 'just-added' : ''}">
-          <div class="rk-badge"><span>${idx + 1}</span></div>
+        <div class="rk-row ${!r.dq && idx === 0 ? 'top1' : ''} ${isJust ? 'just-added' : ''}" style="${r.dq ? 'opacity:0.72;' : ''}">
+          <div class="rk-badge" style="${r.dq ? 'background:#7f1d1d; color:#fecaca;' : ''}"><span>${r.dq ? '실격' : idx + 1}</span></div>
           <div class="rk-name">${escHtml(r.player)}</div>
           <div class="rk-org">${escHtml(r.org)}</div>
           <div class="rk-score">${fmtScore(r.final)}</div>
@@ -2788,16 +2791,16 @@
             </tr>`;
           }
           return `
-          <tr>
-            <td><strong>${i + 1}위</strong></td>
+          <tr style="${r.dq ? 'opacity:0.72;' : ''}">
+            <td><strong style="${r.dq ? 'color:#f87171;' : ''}">${r.dq ? '실격' : (i + 1) + '위'}</strong></td>
             <td>${escHtml(r.player)}</td>
             <td>${escHtml(r.org)}</td>
             <td>${escHtml(r.event)} · ${escHtml(r.division)}</td>
-            <td class="num" style="color:#cbd5e1;">${r.rawSum.toFixed(1)}</td>
-            <td class="num" style="color:${r.deduct > 0 ? '#f87171' : '#94a3b8'};">${r.deduct > 0 ? '-' + r.deduct : '0'}</td>
-            <td class="num">${fmtScore(r.final)}</td>
+            <td class="num" style="color:#cbd5e1;">${r.dq ? '-' : r.rawSum.toFixed(1)}</td>
+            <td class="num" style="color:${r.deduct > 0 ? '#f87171' : '#94a3b8'};">${r.dq ? '-' : (r.deduct > 0 ? '-' + r.deduct : '0')}</td>
+            <td class="num" style="${r.dq ? 'color:#f87171;' : ''}">${r.dq ? '실격' : fmtScore(r.final)}</td>
             <td style="text-align:center; white-space:nowrap;">
-              <button class="btn sm blue" data-rdetail="${origIdx}" style="padding:3px 6px; font-size:11px;">세부</button>
+              ${r.dq ? '' : `<button class="btn sm blue" data-rdetail="${origIdx}" style="padding:3px 6px; font-size:11px;">세부</button>`}
               <button class="btn sm" data-redit="${origIdx}" style="padding:3px 6px; font-size:11px;">수정</button>
               <button class="btn sm red" data-rdel="${origIdx}" style="padding:3px 6px; font-size:11px;">삭제</button>
             </td>
@@ -2922,6 +2925,21 @@
     state.scoringLocked = false;
     state.matchStatus = 'STOP';
     state.cmdOverlayText = '실격';
+    if (state.player && state.player.trim()) {
+      state.ranks.push({
+        player: state.player.trim(),
+        org: (state.org || '소속 미지정').trim(),
+        event: state.event,
+        division: state.division,
+        round: state.round,
+        rawSum: 0,
+        deduct: 0,
+        final: -1,
+        dq: true,
+        ts: Date.now()
+      });
+      saveKey(LS.ranks, state.ranks);
+    }
     render(); broadcastSync('state');
     showToast(toastMsg || `${state.player} 선수 실격 처리 — 다음 선수로 넘어갑니다.`);
     seqTimers.push(setTimeout(() => {
@@ -3449,7 +3467,7 @@
       const sorted = [...state.ranks].sort(compareRanks);
       const lines = [['순위', '선수명', '소속', '종목', '부별', '라운드', '원점수합계', '감점', '최종득점'].join(',')];
       sorted.forEach((r, i) => {
-        lines.push([i + 1, r.player, r.org, r.event, r.division, r.round, r.rawSum.toFixed(1), r.deduct > 0 ? -r.deduct : 0, fmtScore(r.final)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+        lines.push([r.dq ? '실격' : i + 1, r.player, r.org, r.event, r.division, r.round, r.dq ? '-' : r.rawSum.toFixed(1), r.dq ? '-' : (r.deduct > 0 ? -r.deduct : 0), r.dq ? '실격' : fmtScore(r.final)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
       });
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -3458,6 +3476,49 @@
       a.download = `격파_채점_순위표_${new Date().toISOString().slice(0,10)}.csv`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    function promoteTopToFinal(limit) {
+      const valid = [...state.ranks].filter(r => !r.dq).sort(compareRanks).slice(0, limit);
+      if (valid.length === 0) return showToast('결선으로 넘길 정상 점수 선수가 없어요');
+      state.round = '결선';
+      state.player = valid[0].player;
+      state.org = valid[0].org;
+      state.queue = valid.slice(1).map(r => ({ player: r.player, org: r.org }));
+      state.scores = [[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]];
+      state.singleScores = [null,null,null,null,null];
+      state.deduct = 0; state.activeJudge = 1; state.activeCrit = 0;
+      state.timeLeft = state.timeLimit;
+      state.mode = 1;
+      state.matchStatus = 'WAIT';
+      saveKey(LS.queue, state.queue);
+      saveKey(LS.scores, state.scores); saveKey(LS.singleScores, state.singleScores); saveKey(LS.deduct, state.deduct);
+      saveMeta(); render(); broadcastSync('state');
+      showToast(`🏅 상위 ${valid.length}명을 결선 대진표로 옮겼어요!`);
+    }
+    document.getElementById('btnToFinal4')?.addEventListener('click', () => promoteTopToFinal(4));
+    document.getElementById('btnToFinal8')?.addEventListener('click', () => promoteTopToFinal(8));
+
+    document.getElementById('inJudgeScore')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('btnApplyScore')?.click();
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (isTvMode || isJudgeMode) return;
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+      if (document.querySelector('.gate-backdrop.show, .admin-backdrop.show, .guide-backdrop.show, .modal-backdrop.show')) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (state.running) stopTimer();
+        else startTimer();
+      } else if (['1', '2', '3', '4'].includes(e.key)) {
+        state.mode = Number(e.key);
+        render(); broadcastSync('state');
+      }
     });
 
     document.getElementById('btnBackupJson')?.addEventListener('click', () => {
