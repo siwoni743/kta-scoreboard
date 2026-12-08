@@ -1551,7 +1551,7 @@
     document.getElementById('jsPlayerName').textContent = state.player || '-';
     document.getElementById('jsPlayerOrg').textContent = state.org || '-';
 
-    const pKey = `${state.org}|${state.player}|${state.event}`;
+    const pKey = `${state.org}|${state.player}|${state.event}|${state.division}|${state.round}`;
     const curMode = isTech3() ? 'tech3' : 'single';
     const needRebuildInputs = (pKey !== lastJudgePlayerKey) || (curMode !== lastJudgeRenderMode);
 
@@ -1584,11 +1584,11 @@
 
     const wrap = document.getElementById('jsInputs');
     if (isTech3()) {
-      const labels = ['1기술', '2기술', '3기술'];
-      wrap.innerHTML = labels.map((lb, idx) => `
+      const tNames = getTechNames();
+      wrap.innerHTML = tNames.map((tName, idx) => `
         <div class="js-crit-card">
           <div class="js-crit-top">
-            <span class="js-crit-title">${lb} (0.0 ~ 10.0)</span>
+            <span class="js-crit-title">${idx + 1}기술 · <span style="color:#fde047;">${escHtml(tName)}</span></span>
             <input type="number" step="0.1" min="0" max="10" inputmode="decimal" class="js-crit-input" data-jidx="${idx}" value="${judgeLocalVals[idx].toFixed(1)}">
           </div>
           <div class="js-step-row">
@@ -1838,6 +1838,60 @@
 
   function isTech3() {
     return TECH3_EVENTS.has(state.event);
+  }
+
+  function getTechNames() {
+    const ev = state.event;
+    const div = state.division || '';
+    const isFemale = /여/.test(div);
+    const isPrelim = state.round === '예선';
+    const isElem = /초등/.test(div);
+    const isMid = /중등/.test(div);
+
+    if (ev === '체공도약격파') {
+      if (isElem) return ['앞차기 3단계', '돌려차기 3단계', '-'];
+      if (isMid) {
+        return isFemale
+          ? ['뛰어 뒤차기 1단계', '앞차기 3단계', '돌려차기 3단계']
+          : ['돌려차기 3단계', '가위차기 3단계', '옆차기 3단계'];
+      }
+      if (isFemale) {
+        return isPrelim
+          ? ['앞차기 3단계', '돌려차기 3단계', '옆차기 3단계']
+          : ['옆차기 3단계', '고공 4단계', '돌려차기 4단계'];
+      }
+      return isPrelim
+        ? ['돌려차기 3단계', '가위차기 3단계', '옆차기 3단계']
+        : ['돌려차기 4단계', '가위차기 4단계', '옆차기 4단계'];
+    }
+    if (ev === '수직축 회전 격파') {
+      if (isElem) return ['뛰어 뒤 후려차기 1단계', '540도 뒤 후려차기 1단계', '-'];
+      if (isMid) {
+        return isFemale
+          ? ['뛰어 뒤 후려차기 1단계', '뛰어 540도 돌려차기 1단계', '540도 뒤 후려차기 1단계']
+          : ['외발 돌개차기 1단계', '뛰어 540도 돌려차기 1단계', '540도 뒤 후려차기 1단계'];
+      }
+      if (isFemale) {
+        return isPrelim
+          ? ['뛰어 540도 돌려차기 1단계', '540도 뒤 후려차기 1단계', '720도 돌려차기 1단계']
+          : ['뛰어 540도 돌려차기 1단계', '720도 돌려차기 1단계', '540도 뒤 후려차기 3단계'];
+      }
+      return isPrelim
+        ? ['뛰어 540도 돌려차기 1단계', '720도 돌려차기 1단계', '540도 뒤 후려차기 3단계']
+        : ['뛰어 540도 돌려차기 2단계', '540도 뒤 후려차기 3단계', '720도 돌려차기 3단계'];
+    }
+    if (ev === '수평축 회전 격파') {
+      if (isMid && !isFemale) return ['제자리 뒤 공중 돌아 앞차기 1단계', '제자리 뒤 공중 돌아 앞차기 2단계', '측전 뒤 공중 돌아 앞차기 1단계'];
+      if (isFemale) {
+        return isPrelim
+          ? ['제자리 뒤 공중 돌아 앞차기 1단계', '측전 뒤 공중 돌아 앞차기 1단계', '-']
+          : ['제자리 뒤 공중 돌아 앞차기 1단계', '측전 뒤 공중 돌아 앞차기 2단계', '-'];
+      }
+      return isPrelim
+        ? ['제자리 뒤 공중 돌아 앞차기 1단계', '뛰어 뒤 공중 돌아 앞차기 1단계', '측전 뒤 공중 돌아 앞차기 2단계']
+        : ['제자리 뒤 공중 돌아 앞차기 2단계', '뛰어 뒤 공중 돌아 앞차기 2단계', '측전 뒤 공중 돌아 앞차기 3단계'];
+    }
+    return ['1기술', '2기술', '3기술'];
   }
 
   function broadcastSync(action) {
@@ -2237,10 +2291,11 @@
       document.getElementById('matrix1Box').style.display = tech3 ? 'none' : 'block';
 
       if (tech3) {
+        const tNames = getTechNames();
         document.getElementById('scorerTitle').textContent = '⚖️ 5심 채점기 (1·2·3기술 · 기본70+30)';
         document.getElementById('scorerDesc').textContent = '심판 1~5번의 1·2·3기술 점수를 한눈에 입력하고 3심 절사평균(넷째 자리 버림)을 계산합니다.';
         const mEl = document.getElementById('judgeMatrix');
-        let html = `<div></div><div class="jm-head c0">1기술</div><div class="jm-head c1">2기술</div><div class="jm-head c2">3기술</div>`;
+        let html = `<div></div>` + tNames.map((tn, idx) => `<div class="jm-head c${idx}">${idx + 1}기술<div style="font-size:10px; font-weight:500; opacity:0.85; line-height:1.2; margin-top:2px;">${escHtml(tn)}</div></div>`).join('');
         for (let j = 1; j <= 5; j++) {
           html += `<div class="jm-jlabel">${j}심</div>`;
           for (let c = 0; c < 3; c++) {
@@ -2259,8 +2314,7 @@
           });
         });
 
-        const critLabels = ['1기술', '2기술', '3기술'];
-        document.getElementById('activeCellLbl').textContent = `${state.activeJudge}심 · ${critLabels[state.activeCrit]}`;
+        document.getElementById('activeCellLbl').textContent = `${state.activeJudge}심 · ${state.activeCrit + 1}기술 (${tNames[state.activeCrit]})`;
         const curVal = state.scores[state.activeJudge - 1][state.activeCrit];
         document.getElementById('inJudgeScore').value = curVal !== null ? curVal : '';
 
