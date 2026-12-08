@@ -968,6 +968,40 @@
     touch-action: manipulation;
   }
   .js-submit-btn:active { transform: scale(0.98); }
+  .js-submit-btn:disabled {
+    background: #334155;
+    color: #94a3b8;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .detail-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .detail-modal-backdrop.open { display: flex; }
+  .detail-modal {
+    width: 100%;
+    max-width: 520px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 18px;
+    color: #f8fafc;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+  .detail-modal table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .detail-modal th, .detail-modal td { padding: 7px 8px; border-bottom: 1px solid #1e293b; text-align: center; }
+  .detail-modal th { color: #94a3b8; font-size: 11px; }
+  .detail-modal td.valid { color: #fde047; font-weight: 800; }
+  .detail-modal td.dropped { color: #64748b; text-decoration: line-through; }
   .js-status {
     text-align: center;
     font-size: 13px;
@@ -1331,6 +1365,17 @@
   <div class="js-status" id="jsStatus">점수를 입력한 뒤 전송을 눌러 주세요</div>
 </div>
 
+<div class="detail-modal-backdrop" id="detailModalBackdrop">
+  <div class="detail-modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div style="font-size:16px; font-weight:900;" id="dmTitle">세부 채점 기록</div>
+      <button class="btn sm" id="dmCloseBtn">닫기 ✕</button>
+    </div>
+    <div id="dmMeta" style="font-size:12px; color:#94a3b8; margin-bottom:10px;"></div>
+    <div id="dmBody"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1382,11 +1427,14 @@
     cmdOverlayText: '',
     lastAddedPlayerKey: '',
     scoreRevealPending: false,
-    soundTarget: 'console'
+    soundTarget: 'console',
+    scoringLocked: false
   };
 
   let timerHandle = null;
   let seqTimers = [];
+  let entryWaitDelayTimer = null;
+  let entryWaitTickHandle = null;
   let publishTimer = null;
   let resetConfirmArmed = false;
   let tickerIdx = 0;
@@ -1477,11 +1525,25 @@
 
     if (pKey !== lastJudgePlayerKey) {
       lastJudgePlayerKey = pKey;
+      if (navigator.vibrate) { try { navigator.vibrate([120, 60, 120]); } catch (_) {} }
       const stEl = document.getElementById('jsStatus');
-      if (stEl) {
+      if (stEl && !state.scoringLocked) {
         stEl.textContent = '새 선수입니다! 점수를 입력하고 전송하세요';
         stEl.style.color = '#fde047';
       }
+    }
+
+    const subBtn = document.getElementById('jsSubmitBtn');
+    const stEl = document.getElementById('jsStatus');
+    if (subBtn) {
+      subBtn.disabled = !!state.scoringLocked;
+      subBtn.textContent = state.scoringLocked
+        ? '🔒 점수 발표 중 (잠금)'
+        : '📤 점수 전송 (본컴 · 전광판 반영)';
+    }
+    if (stEl && state.scoringLocked) {
+      stEl.textContent = '채점 발표 중입니다. 다음 선수 때 자동으로 풀려요';
+      stEl.style.color = '#fbbf24';
     }
 
     if (!needRebuildInputs) return;
@@ -1558,6 +1620,22 @@
     }
   }
 
+  function updateJudgeConnUi(status) {
+    if (!isJudgeMode) return;
+    const el = document.getElementById('jsConn');
+    if (!el) return;
+    if (status === 'connected') {
+      el.textContent = '🟢 연결됨';
+      el.style.color = '#86efac';
+    } else if (status === 'reconnecting') {
+      el.textContent = '🟡 재연결 중';
+      el.style.color = '#fde047';
+    } else {
+      el.textContent = '🔴 연결 끊김';
+      el.style.color = '#fca5a5';
+    }
+  }
+
   function connectWireless(enable) {
     wirelessEnabled = enable && canNetwork;
     clearTimeout(reconnectTimer);
@@ -1581,9 +1659,11 @@
       };
       const openWs = () => {
         if (!wirelessEnabled || (!isTvMode && !isJudgeMode)) return;
+        updateJudgeConnUi('reconnecting');
         try {
           wsSync = new WebSocket(`wss://ntfy.sh/${topic}/ws?since=10m`);
           wsSync.onopen = () => {
+            updateJudgeConnUi('connected');
             requestConsoleSync();
           };
           wsSync.onmessage = ev => {
@@ -1599,6 +1679,7 @@
             } catch (_) {}
           };
           wsSync.onclose = () => {
+            updateJudgeConnUi('disconnected');
             if (wirelessEnabled && (isTvMode || isJudgeMode)) {
               reconnectTimer = setTimeout(openWs, 1500);
             }
@@ -1707,7 +1788,8 @@
         cmdOverlayText: state.cmdOverlayText,
         lastAddedPlayerKey: state.lastAddedPlayerKey,
         scoreRevealPending: state.scoreRevealPending,
-        soundTarget: state.soundTarget
+        soundTarget: state.soundTarget,
+        scoringLocked: state.scoringLocked
       }
     };
     if (bc) { try { bc.postMessage(payload); } catch (_) {} }
@@ -2060,6 +2142,7 @@
     bState.classList.remove('stop');
     if (state.matchStatus === 'START') bState.textContent = 'START';
     else if (state.matchStatus === 'STOP') { bState.textContent = 'STOP'; bState.classList.add('stop'); }
+    else if (state.matchStatus === 'ENTRY') bState.textContent = '입장대기';
     else bState.textContent = '';
 
     if (!isTvMode) {
@@ -2251,12 +2334,16 @@
             <td class="num" style="color:#cbd5e1;">${r.rawSum.toFixed(1)}</td>
             <td class="num" style="color:${r.deduct > 0 ? '#f87171' : '#94a3b8'};">${r.deduct > 0 ? '-' + r.deduct : '0'}</td>
             <td class="num">${fmtScore(r.final)}</td>
-            <td style="text-align:center;">
+            <td style="text-align:center; white-space:nowrap;">
+              <button class="btn sm blue" data-rdetail="${origIdx}" style="padding:3px 6px; font-size:11px;">세부</button>
               <button class="btn sm" data-redit="${origIdx}" style="padding:3px 6px; font-size:11px;">수정</button>
               <button class="btn sm red" data-rdel="${origIdx}" style="padding:3px 6px; font-size:11px;">삭제</button>
             </td>
           </tr>`;
         }).join('');
+        tbody.querySelectorAll('[data-rdetail]').forEach(b => {
+          b.onclick = () => openRankDetail(Number(b.dataset.rdetail));
+        });
         tbody.querySelectorAll('[data-redit]').forEach(b => {
           b.onclick = () => { editingRankId = Number(b.dataset.redit); render(); };
         });
@@ -2352,7 +2439,51 @@
     }
   }
 
+  function cancelEntryWait(restoreLimit) {
+    clearTimeout(entryWaitDelayTimer);
+    clearInterval(entryWaitTickHandle);
+    entryWaitDelayTimer = null;
+    entryWaitTickHandle = null;
+    if (restoreLimit && state.matchStatus === 'ENTRY') {
+      state.matchStatus = 'WAIT';
+      state.timeLeft = state.timeLimit;
+    }
+  }
+
+  function triggerDisqualify(toastMsg) {
+    cancelEntryWait(false);
+    clearInterval(timerHandle);
+    seqTimers.forEach(clearTimeout);
+    seqTimers = [];
+    try { auds.seqAll.pause(); auds.seqAll.currentTime = 0; } catch (_) {}
+    state.running = false;
+    state.scoringLocked = false;
+    state.matchStatus = 'STOP';
+    state.cmdOverlayText = '실격';
+    render(); broadcastSync('state');
+    showToast(toastMsg || `${state.player} 선수 실격 처리 — 다음 선수로 넘어갑니다.`);
+    seqTimers.push(setTimeout(() => {
+      state.cmdOverlayText = '';
+      state.scores = [[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]];
+      state.singleScores = [null,null,null,null,null];
+      state.deduct = 0; state.activeJudge = 1; state.activeCrit = 0;
+      state.timeLeft = state.timeLimit;
+      state.matchStatus = 'WAIT';
+      if (state.queue.length > 0) {
+        const next = state.queue.shift();
+        state.player = next.player;
+        state.org = next.org;
+        saveKey(LS.queue, state.queue);
+        saveMeta();
+      }
+      saveKey(LS.scores, state.scores); saveKey(LS.singleScores, state.singleScores); saveKey(LS.deduct, state.deduct);
+      state.mode = 1;
+      render(); broadcastSync('state');
+    }, 1800));
+  }
+
   function startTimer() {
+    cancelEntryWait(true);
     clearInterval(timerHandle);
     state.running = true;
     state.mode = 2;
@@ -2369,6 +2500,7 @@
   }
 
   function stopTimer() {
+    cancelEntryWait(true);
     clearInterval(timerHandle);
     seqTimers.forEach(clearTimeout);
     seqTimers = [];
@@ -2380,12 +2512,14 @@
   }
 
   function resetTimer() {
+    cancelEntryWait(false);
     clearInterval(timerHandle);
     seqTimers.forEach(clearTimeout);
     seqTimers = [];
     try { auds.seqAll.pause(); auds.seqAll.currentTime = 0; } catch (_) {}
     state.cmdOverlayText = '';
     state.running = false;
+    state.scoringLocked = false;
     state.timeLeft = state.timeLimit;
     state.matchStatus = 'WAIT';
     render(); broadcastSync('state');
@@ -2451,10 +2585,34 @@
     document.getElementById('btnResetTimer').addEventListener('click', resetTimer);
 
     document.getElementById('btnTestChuljeon').addEventListener('click', () => {
+      cancelEntryWait(false);
+      clearInterval(timerHandle);
+      state.running = false;
+      state.scoringLocked = false;
       playAud('chuljeon');
       broadcastSync('play:chuljeon');
+      showToast('출전! 5초 뒤 1분 입장 타이머가 시작됩니다 (미입장 시 자동 실격)');
+      entryWaitDelayTimer = setTimeout(() => {
+        state.mode = 2;
+        state.matchStatus = 'ENTRY';
+        state.timeLeft = 60;
+        render(); broadcastSync('state');
+        entryWaitTickHandle = setInterval(() => {
+          state.timeLeft -= 1;
+          render();
+          if (state.timeLeft <= 0) {
+            triggerDisqualify('1분 미입장 자동 실격 — 다음 선수로 넘어갑니다.');
+            return;
+          }
+          broadcastSync(state.timeLeft % 5 === 0 ? 'tick' : 'tick_skip');
+        }, 1000);
+      }, 5000);
     });
-    document.getElementById('btnTestCharyeot').addEventListener('click', () => playAud('charyeot'));
+    document.getElementById('btnTestCharyeot').addEventListener('click', () => {
+      cancelEntryWait(true);
+      playAud('charyeot');
+      render(); broadcastSync('play:charyeot');
+    });
     document.getElementById('btnTestGyeongnye').addEventListener('click', () => playAud('gyeongnye'));
     document.getElementById('btnTestJunbi').addEventListener('click', () => playAud('junbi'));
     document.getElementById('btnTestSijak').addEventListener('click', () => playAud('sijak'));
@@ -2488,33 +2646,7 @@
     });
 
     document.getElementById('btnDisqualify').addEventListener('click', () => {
-      clearInterval(timerHandle);
-      seqTimers.forEach(clearTimeout);
-      seqTimers = [];
-      try { auds.seqAll.pause(); auds.seqAll.currentTime = 0; } catch (_) {}
-      state.running = false;
-      state.matchStatus = 'STOP';
-      state.cmdOverlayText = '실격';
-      render(); broadcastSync('state');
-      showToast(`${state.player} 선수 실격 처리 — 다음 선수로 넘어갑니다.`);
-      seqTimers.push(setTimeout(() => {
-        state.cmdOverlayText = '';
-        state.scores = [[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]];
-        state.singleScores = [null,null,null,null,null];
-        state.deduct = 0; state.activeJudge = 1; state.activeCrit = 0;
-        state.timeLeft = state.timeLimit;
-        state.matchStatus = 'WAIT';
-        if (state.queue.length > 0) {
-          const next = state.queue.shift();
-          state.player = next.player;
-          state.org = next.org;
-          saveKey(LS.queue, state.queue);
-          saveMeta();
-        }
-        saveKey(LS.scores, state.scores); saveKey(LS.singleScores, state.singleScores); saveKey(LS.deduct, state.deduct);
-        state.mode = 1;
-        render(); broadcastSync('state');
-      }, 1800));
+      triggerDisqualify();
     });
 
     document.querySelectorAll('#timeLimitBtns button').forEach(b => {
@@ -2681,6 +2813,52 @@
       render();
     });
 
+    function openRankDetail(idx) {
+      const r = state.ranks[idx];
+      if (!r) return;
+      document.getElementById('dmTitle').textContent = `${r.player} (${r.org}) 세부 점수`;
+      document.getElementById('dmMeta').textContent = `${r.event} · ${r.division} · ${r.round} | 최종득점 ${fmtScore(r.final)} (감점 ${r.deduct > 0 ? '-' + r.deduct : '0'})`;
+      const body = document.getElementById('dmBody');
+      if (!r.scores && !r.singleScores) {
+        body.innerHTML = `<div style="color:#94a3b8; font-size:13px; padding:12px 0;">이전에 등록된 기록이라 세부 심판 점수가 저장되어 있지 않아요. (원점수 합계: ${r.rawSum.toFixed(1)}, 최종: ${fmtScore(r.final)})</div>`;
+      } else if (r.isTech3) {
+        const colDropped = [0, 1, 2].map(c => calcTrimmed3((r.scores || []).map(row => row[c])).dropped);
+        let tbl = `<table><thead><tr><th>심판</th><th>1기술</th><th>2기술</th><th>3기술</th></tr></thead><tbody>`;
+        for (let j = 0; j < 5; j++) {
+          tbl += `<tr><td><strong>${j + 1}심</strong></td>`;
+          for (let c = 0; c < 3; c++) {
+            const v = r.scores[j] ? r.scores[j][c] : null;
+            const cls = colDropped[c].has(j) ? 'dropped' : (v !== null ? 'valid' : '');
+            tbl += `<td class="${cls}">${v !== null ? Number(v).toFixed(1) : '-'}</td>`;
+          }
+          tbl += `</tr>`;
+        }
+        const avgs = r.colAvgs || [0, 0, 0];
+        tbl += `<tr style="background:#1e293b;"><td><strong>평균</strong></td><td class="valid">${Number(avgs[0]).toFixed(3)}</td><td class="valid">${Number(avgs[1]).toFixed(3)}</td><td class="valid">${Number(avgs[2]).toFixed(3)}</td></tr>`;
+        tbl += `</tbody></table>`;
+        tbl += `<div style="font-size:12px; color:#cbd5e1; line-height:1.7; margin-top:8px;">기본점수 <strong>70.000</strong> + 기술평균 합 <strong>${(avgs[0]+avgs[1]+avgs[2]).toFixed(3)}</strong> - 감점 <strong>${r.deduct}</strong> = <strong style="color:#fde047; font-size:14px;">${fmtScore(r.final)}</strong></div>`;
+        body.innerHTML = tbl;
+      } else {
+        const dropped = calcTrimmed3(r.singleScores || []).dropped;
+        let tbl = `<table><thead><tr><th>심판</th><th>점수 (100점 만점)</th><th>반영 여부</th></tr></thead><tbody>`;
+        for (let j = 0; j < 5; j++) {
+          const v = r.singleScores ? r.singleScores[j] : null;
+          const isDrop = dropped.has(j);
+          tbl += `<tr><td><strong>${j + 1}심</strong></td><td class="${isDrop ? 'dropped' : 'valid'}">${v !== null ? Number(v).toFixed(1) : '-'}</td><td>${isDrop ? '제외(최고/최저)' : '반영'}</td></tr>`;
+        }
+        tbl += `</tbody></table>`;
+        tbl += `<div style="font-size:12px; color:#cbd5e1; line-height:1.7; margin-top:8px;">원점수 합계 <strong>${r.rawSum.toFixed(1)}</strong> · 감점 <strong>${r.deduct}</strong> · 최종득점 <strong style="color:#fde047; font-size:14px;">${fmtScore(r.final)}</strong></div>`;
+        body.innerHTML = tbl;
+      }
+      document.getElementById('detailModalBackdrop').classList.add('open');
+    }
+    document.getElementById('dmCloseBtn').addEventListener('click', () => {
+      document.getElementById('detailModalBackdrop').classList.remove('open');
+    });
+    document.getElementById('detailModalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'detailModalBackdrop') document.getElementById('detailModalBackdrop').classList.remove('open');
+    });
+
     function registerCurrentToRank() {
       const calc = calcScores();
       const entry = {
@@ -2691,7 +2869,11 @@
         round: state.round,
         rawSum: calc.rawSum,
         deduct: state.deduct,
-        final: calc.final
+        final: calc.final,
+        isTech3: isTech3(),
+        scores: JSON.parse(JSON.stringify(state.scores)),
+        singleScores: state.singleScores.slice(),
+        colAvgs: calc.colAvgs ? calc.colAvgs.slice() : []
       };
       state.ranks.push(entry);
       state.lastAddedPlayerKey = `${entry.player}|${entry.org}|${entry.final}`;
@@ -2701,9 +2883,10 @@
     document.getElementById('btnPublishNext').addEventListener('click', () => {
       clearTimeout(publishTimer);
       state.mode = 3;
+      state.scoringLocked = true;
       state.scoreRevealPending = true;
       render(); broadcastSync('state');
-      showToast('채점표 표출 중 (3.5초 후 순위표 자동 등록)');
+      showToast('채점표 표출 중 · 심판 단말 잠금 (3.5초 후 순위표 자동 등록)');
       publishTimer = setTimeout(() => {
         state.scoreRevealPending = false;
         render(); broadcastSync('state');
@@ -2716,6 +2899,7 @@
             state.scores = [[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]];
             state.singleScores = [null,null,null,null,null];
             state.deduct = 0; state.activeJudge = 1; state.activeCrit = 0;
+            state.scoringLocked = false;
             resetTimer();
             if (state.queue.length > 0) {
               const next = state.queue.shift();
