@@ -1106,6 +1106,7 @@
       <button class="btn sm blue" id="btnFullscreen">전체화면 ⛶</button>
       <button class="btn sm" id="btnJudgeLinks">👨‍⚖️ 심판 링크</button>
       <button class="btn sm" id="btnToggleToolbar" title="무선·소리·팀변경">🔗 연결·설정</button>
+      <button class="btn sm" id="btnOpenGuide" title="사용법 보기">📖 사용법</button>
       <button class="btn sm" id="btnOpenFeedback" title="건의사항 보내기">💬 건의</button>
       <button class="btn sm" id="btnOpenAdmin" title="팀 신청·승인·건의 관리">⚙️ 관리</button>
     </div>
@@ -1394,8 +1395,11 @@
   <div class="card rank-list-card console-only">
     <div class="card-title">
       <span>🏆 실시간 순위표</span>
-      <div style="display:flex; align-items:center; gap:8px;">
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
         <span style="font-size:12px; color:var(--muted);" id="rankCount">0명 등록</span>
+        <button class="btn sm" id="btnBackupJson" title="대진표·순위표 전체 저장">💾 백업</button>
+        <button class="btn sm" id="btnRestoreJson" title="백업 파일 불러오기">📂 복구</button>
+        <input type="file" id="inRestoreFile" accept=".json" style="display:none;">
         <button class="btn sm" id="btnCsv">CSV 저장</button>
         <button class="btn sm red" id="btnResetAllCard">순위표 초기화</button>
       </div>
@@ -1501,7 +1505,48 @@
         </div>
         <div style="font-size:11px; color:#5ef272; margin-top:6px;">추가된 팀은 서버에 바로 저장되어 어느 기기에서나 초대 링크나 팀 코드로 즉시 입장할 수 있어요.</div>
       </div>
+      <div class="admin-sec">
+        <h3>🔑 관리자 비밀번호 변경</h3>
+        <div style="display:flex; gap:6px;">
+          <input class="gate-input" id="inNewAdminPw" type="password" placeholder="새 비밀번호 (4자 이상)" style="padding:8px; font-size:12px;">
+          <button class="btn sm" id="btnChangeAdminPw">변경</button>
+        </div>
+        <div style="font-size:11px; color:#94a3b8; margin-top:4px;">현재 브라우저에서 관리자 로그인 비밀번호를 바꿀 수 있습니다.</div>
+      </div>
     </div>
+  </div>
+</div>
+
+<!-- Guide Modal -->
+<div class="gate-backdrop" id="guideModal">
+  <div class="gate-card" style="max-width:480px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div style="font-size:16px; font-weight:800; color:#f8fafc;">📖 격파 채점 프로그램 사용법</div>
+      <button class="btn sm" id="btnCloseGuide">닫기 ✕</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px; font-size:13px; color:#e2e8f0; line-height:1.5;">
+      <div style="background:rgba(30,41,59,0.7); padding:10px 12px; border-radius:8px; border:1px solid #334155;">
+        <b>1. TV 전광판 띄우기</b><br>
+        • 같은 컴퓨터(HDMI): 상단 <b>📺 TV 전광판</b> 버튼 클릭<br>
+        • 다른 태블릿/폰: <b>🔗 연결·설정 → 🔗 TV주소</b> 복사 후 그 기기에서 열기
+      </div>
+      <div style="background:rgba(30,41,59,0.7); padding:10px 12px; border-radius:8px; border:1px solid #334155;">
+        <b>2. 심판 폰 연결 (1~5심)</b><br>
+        • 상단 <b>👨‍⚖️ 심판 링크</b> 눌러서 1심~5심 주소 복사 후 각 심판에게 전달<br>
+        • 심판 화면에서 점수 전송하면 본컴 채점표와 전광판 불빛이 즉시 켜져요.
+      </div>
+      <div style="background:rgba(30,41,59,0.7); padding:10px 12px; border-radius:8px; border:1px solid #334155;">
+        <b>3. 경기 진행 순서</b><br>
+        • 선수 선택 후 <b>출전</b> (5초 뒤 입장 타이머 자동 시작)<br>
+        • <b>▶ 경기시작</b>(구령+타이머) → 끝나면 <b>■ STOP</b> → <b>🏆 발표·등록·다음</b>
+      </div>
+      <div style="background:rgba(30,41,59,0.7); padding:10px 12px; border-radius:8px; border:1px solid #334155;">
+        <b>4. 대진표 · 데이터 백업</b><br>
+        • <b>📋 명단 한꺼번에 넣기</b> 또는 <b>🎲 자동 대진표 생성기</b>로 명단 등록<br>
+        • 대회 중에는 순위표 오른쪽 <b>💾 백업</b>으로 수시로 저장해 두세요!
+      </div>
+    </div>
+    <button class="gate-btn" id="btnOkGuide" style="margin-top:14px;">확인했어요</button>
   </div>
 </div>
 
@@ -1585,7 +1630,10 @@
   if (isJudgeMode) document.body.classList.add('judge-mode');
 
   const TECH3_EVENTS = new Set(['수평축 회전 격파', '수직축 회전 격파', '체공도약격파']);
-  const ADMIN_PASS = 'siwon2026';
+  const DEFAULT_ADMIN_PASS = 'gyeokpa2026!';
+  function getAdminPass() {
+    try { return localStorage.getItem('brk_admin_pw_v1') || DEFAULT_ADMIN_PASS; } catch (_) { return DEFAULT_ADMIN_PASS; }
+  }
   const REG_INBOX_TOPIC = 'brk_reg_siwon_2026_inbox';
   const TEAM_REGISTRY_TOPIC = 'brk_teams_registry_siwon_2026_v1';
   const APPROVED_TEAMS = {
@@ -3386,6 +3434,71 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
+    document.getElementById('btnBackupJson')?.addEventListener('click', () => {
+      const data = {
+        version: 1,
+        team: roomCode,
+        exportedAt: new Date().toISOString(),
+        state: {
+          court: state.court,
+          event: state.event,
+          division: state.division,
+          round: state.round,
+          timeLimit: state.timeLimit,
+          org: state.org,
+          player: state.player,
+          queue: state.queue,
+          ranks: state.ranks
+        }
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `격파_경기백업_${roomCode || 'demo'}_${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('경기 데이터를 JSON 파일로 백업했어요!');
+    });
+
+    document.getElementById('btnRestoreJson')?.addEventListener('click', () => {
+      document.getElementById('inRestoreFile')?.click();
+    });
+
+    document.getElementById('inRestoreFile')?.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const s = parsed && parsed.state ? parsed.state : parsed;
+          if (!s || (!Array.isArray(s.ranks) && !Array.isArray(s.queue))) {
+            return showToast('올바른 백업 파일이 아닙니다.');
+          }
+          if (s.court) state.court = s.court;
+          if (s.event) state.event = s.event;
+          if (s.division) state.division = s.division;
+          if (s.round) state.round = s.round;
+          if (s.timeLimit) state.timeLimit = s.timeLimit;
+          if (s.org) state.org = s.org;
+          if (s.player) state.player = s.player;
+          if (Array.isArray(s.queue)) state.queue = s.queue;
+          if (Array.isArray(s.ranks)) state.ranks = s.ranks;
+          saveState();
+          renderQueue();
+          renderRanks();
+          syncInputsFromState();
+          updateBoardAll();
+          showToast(`✅ 백업 복구 완료! (순위 ${state.ranks.length}명 · 대기 ${state.queue.length}명)`);
+        } catch (_) {
+          showToast('백업 파일을 읽는 중 오류가 났습니다.');
+        }
+      };
+      reader.readAsText(f);
+      e.target.value = '';
+    });
+
     function handleResetRanks(e) {
       const btn = e.currentTarget;
       const b2 = document.getElementById('btnResetAllCard');
@@ -3828,7 +3941,7 @@
   document.getElementById('btnCloseAdmin')?.addEventListener('click', () => adminModalEl?.classList.remove('show'));
   document.getElementById('btnAdminLogin')?.addEventListener('click', async () => {
     const pw = document.getElementById('inAdminPw').value;
-    if (pw === ADMIN_PASS) {
+    if (pw === getAdminPass()) {
       sessionStorage.setItem('brk_admin_ok', '1');
       document.getElementById('adminAuthBox').style.display = 'none';
       document.getElementById('adminBody').style.display = 'flex';
@@ -3840,6 +3953,27 @@
       document.getElementById('adminAuthErr').textContent = '비밀번호가 일치하지 않습니다.';
     }
   });
+  document.getElementById('btnChangeAdminPw')?.addEventListener('click', () => {
+    const np = (document.getElementById('inNewAdminPw')?.value || '').trim();
+    if (np.length < 4) return showToast('새 비밀번호를 4자 이상 입력해 주세요.');
+    try { localStorage.setItem('brk_admin_pw_v1', np); } catch (_) {}
+    document.getElementById('inNewAdminPw').value = '';
+    showToast('✅ 관리자 비밀번호가 변경되었어요.');
+  });
+
+  const guideModalEl = document.getElementById('guideModal');
+  document.getElementById('btnOpenGuide')?.addEventListener('click', () => guideModalEl?.classList.add('show'));
+  document.getElementById('btnCloseGuide')?.addEventListener('click', () => guideModalEl?.classList.remove('show'));
+  document.getElementById('btnOkGuide')?.addEventListener('click', () => guideModalEl?.classList.remove('show'));
+  if (!isTvMode && !isJudgeMode && roomCode && roomCode !== 'demo') {
+    try {
+      const seenKey = 'brk_guide_seen_' + roomCode;
+      if (!localStorage.getItem(seenKey)) {
+        localStorage.setItem(seenKey, '1');
+        setTimeout(() => guideModalEl?.classList.add('show'), 400);
+      }
+    } catch (_) {}
+  }
   document.getElementById('btnRefreshApps')?.addEventListener('click', async () => {
     await syncRemoteTeams();
     renderAdminTeams();
