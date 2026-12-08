@@ -1435,6 +1435,7 @@
   let wsJudgeSync = null;
   let judgeReconnectTimer = null;
   let lastJudgePlayerKey = '';
+  let lastJudgeRenderMode = '';
   let judgeLocalVals = [7.5, 7.5, 7.5];
   let judgeLocalSingle = 85.0;
 
@@ -1471,6 +1472,9 @@
     document.getElementById('jsPlayerOrg').textContent = state.org || '-';
 
     const pKey = `${state.org}|${state.player}|${state.event}`;
+    const curMode = isTech3() ? 'tech3' : 'single';
+    const needRebuildInputs = (pKey !== lastJudgePlayerKey) || (curMode !== lastJudgeRenderMode);
+
     if (pKey !== lastJudgePlayerKey) {
       lastJudgePlayerKey = pKey;
       const stEl = document.getElementById('jsStatus');
@@ -1479,6 +1483,9 @@
         stEl.style.color = '#fde047';
       }
     }
+
+    if (!needRebuildInputs) return;
+    lastJudgeRenderMode = curMode;
 
     const wrap = document.getElementById('jsInputs');
     if (isTech3()) {
@@ -1560,10 +1567,25 @@
     if (!wirelessEnabled || !roomCode) { updateSyncUi(); return; }
     const topic = 'kta_board_' + encodeURIComponent(roomCode);
     if (isTvMode || isJudgeMode) {
+      const requestConsoleSync = () => {
+        if (!wirelessEnabled || !roomCode) return;
+        const syncMsg = { type: 'sync_request', ts: Date.now() };
+        if (bc) { try { bc.postMessage(syncMsg); } catch (_) {} }
+        const jTopic = topic + '_judge';
+        try {
+          fetch(`https://ntfy.sh/${jTopic}`, {
+            method: 'POST',
+            body: JSON.stringify(syncMsg)
+          }).catch(() => {});
+        } catch (_) {}
+      };
       const openWs = () => {
         if (!wirelessEnabled || (!isTvMode && !isJudgeMode)) return;
         try {
           wsSync = new WebSocket(`wss://ntfy.sh/${topic}/ws?since=10m`);
+          wsSync.onopen = () => {
+            requestConsoleSync();
+          };
           wsSync.onmessage = ev => {
             try {
               const msg = JSON.parse(ev.data);
@@ -1572,7 +1594,6 @@
                 if (payload && payload.ts && payload.ts > lastRemoteTs) {
                   lastRemoteTs = payload.ts;
                   applyTvPayload(payload);
-                  if (isJudgeMode) renderJudgeTerminal();
                 }
               }
             } catch (_) {}
@@ -1605,6 +1626,8 @@
                 const payload = JSON.parse(msg.message);
                 if (payload && payload.type === 'judge_score') {
                   applyIncomingJudgeScore(payload);
+                } else if (payload && payload.type === 'sync_request') {
+                  broadcastSync('state');
                 }
               }
             } catch (_) {}
@@ -1701,20 +1724,24 @@
   }
 
   function applyTvPayload(payload) {
-    if (!isTvMode || !payload || !payload.state) return;
+    if ((!isTvMode && !isJudgeMode) || !payload || !payload.state) return;
     Object.assign(state, payload.state);
-    if (payload.action && payload.action.startsWith('play:')) {
-      playAud(payload.action.slice(5));
+    if (isTvMode) {
+      if (payload.action && payload.action.startsWith('play:')) {
+        playAud(payload.action.slice(5));
+      }
+      clearInterval(tvTickHandle);
+      if (state.running) {
+        tvTickHandle = setInterval(() => {
+          if (!state.running) { clearInterval(tvTickHandle); return; }
+          state.timeLeft -= 1;
+          render();
+        }, 1000);
+      }
+      render();
+    } else if (isJudgeMode) {
+      renderJudgeTerminal();
     }
-    clearInterval(tvTickHandle);
-    if (state.running) {
-      tvTickHandle = setInterval(() => {
-        if (!state.running) { clearInterval(tvTickHandle); return; }
-        state.timeLeft -= 1;
-        render();
-      }, 1000);
-    }
-    render();
   }
 
   if (bc) bc.onmessage = e => applyTvPayload(e.data);
@@ -1739,7 +1766,7 @@
       const q = localStorage.getItem(LS.queue);
       if (q) state.queue = JSON.parse(q);
       state.timeLeft = state.timeLimit || 60;
-      if (isTvMode) {
+      if (isTvMode || isJudgeMode) {
         const live = localStorage.getItem(LS.sync);
         if (live) applyTvPayload(JSON.parse(live));
       }
@@ -2785,6 +2812,7 @@
   if (bc) {
     bc.addEventListener('message', ev => {
       if (ev.data && ev.data.type === 'judge_score') applyIncomingJudgeScore(ev.data);
+      else if (ev.data && ev.data.type === 'sync_request' && !isTvMode && !isJudgeMode) broadcastSync('state');
     });
   }
 
