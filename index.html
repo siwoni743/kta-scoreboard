@@ -1378,6 +1378,7 @@
   </div>
 
   <div class="js-inputs" id="jsInputs"></div>
+  <div class="js-crit-card" id="jsDeductBox" style="display:none; gap:8px;"></div>
 
   <button class="js-submit-btn" id="jsSubmitBtn">📤 점수 전송 (본컴 · 전광판 반영)</button>
   <div class="js-status" id="jsStatus">점수를 입력한 뒤 전송을 눌러 주세요</div>
@@ -1504,28 +1505,41 @@
   let lastJudgeRenderMode = '';
   let judgeLocalVals = [7.5, 7.5, 7.5];
   let judgeLocalSingle = 85.0;
+  let judgeLocalDeduct = 0;
 
   function applyIncomingJudgeScore(payload) {
     if (isTvMode || isJudgeMode) return;
     const j = Number(payload && payload.judge);
     if (!(j >= 1 && j <= 5)) return;
     const jIdx = j - 1;
+    let updated = false;
     if (isTech3() && Array.isArray(payload.values) && payload.values.length === 3) {
       state.scores[jIdx] = payload.values.map(v => {
         const n = Number(v);
         return Number.isFinite(n) ? Math.max(0, Math.min(10, Math.round(n * 10) / 10)) : null;
       });
       saveKey(LS.scores, state.scores);
-      render(); broadcastSync('state');
-      showToast(`✅ ${j}심 점수 도착!`);
+      updated = true;
     } else if (!isTech3() && payload.single !== undefined && payload.single !== null) {
       const n = Number(payload.single);
       if (Number.isFinite(n)) {
         state.singleScores[jIdx] = Math.max(0, Math.min(100, Math.round(n * 10) / 10));
         saveKey(LS.singleScores, state.singleScores);
-        render(); broadcastSync('state');
-        showToast(`✅ ${j}심 점수 도착!`);
+        updated = true;
       }
+    }
+    if (j === 1 && payload.deduct !== undefined && payload.deduct !== null) {
+      const d = Number(payload.deduct);
+      if (Number.isFinite(d)) {
+        state.deduct = Math.max(0, Math.round(d));
+        saveKey(LS.deduct, state.deduct);
+        updated = true;
+      }
+    }
+    if (updated) {
+      render(); broadcastSync('state');
+      const dedTxt = (j === 1 && state.deduct > 0) ? ` (감점 -${state.deduct})` : '';
+      showToast(`✅ ${j}심 점수${dedTxt} 도착!`);
     }
   }
 
@@ -1543,6 +1557,7 @@
 
     if (pKey !== lastJudgePlayerKey) {
       lastJudgePlayerKey = pKey;
+      judgeLocalDeduct = 0;
       if (navigator.vibrate) { try { navigator.vibrate([120, 60, 120]); } catch (_) {} }
       const stEl = document.getElementById('jsStatus');
       if (stEl && !state.scoringLocked) {
@@ -1635,6 +1650,51 @@
           sInp.value = v.toFixed(1);
         });
       });
+    }
+
+    const dedBox = document.getElementById('jsDeductBox');
+    if (dedBox) {
+      if (judgeNum === 1) {
+        dedBox.style.display = 'flex';
+        const dedItems = isTech3()
+          ? [
+              ['미격파 (-3)', 3], ['넘어짐 (-5)', 5], ['시간초과 (-5)', 5], ['경계선 (-3)', 3],
+              ['보조 미세 (-1)', 1], ['보조 보통 (-2)', 2], ['보조 큼 (-3)', 3]
+            ]
+          : [
+              ['넘어짐 (-5)', 5], ['시간초과 (-5)', 5], ['경계선 (-3)', 3], ['디딤굽힘 (-5)', 5],
+              ['보조 미세 (-1)', 1], ['보조 보통 (-2)', 2], ['보조 큼 (-3)', 3]
+            ];
+        dedBox.innerHTML = `
+          <div class="js-crit-top">
+            <span class="js-crit-title">⚖️ 1심 공식 감점 (클릭 누적)</span>
+            <strong id="jsDedVal" style="color:${judgeLocalDeduct > 0 ? '#f87171' : '#94a3b8'}; font-size:16px;">${judgeLocalDeduct > 0 ? '-' + judgeLocalDeduct + '점' : '0점'}</strong>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${dedItems.map(([lbl, pt]) => `<button type="button" class="btn sm red" data-jded="${pt}" style="font-size:12px; padding:6px 9px;">${lbl}</button>`).join('')}
+            <button type="button" class="btn sm" id="btnJsDedReset" style="font-size:12px; padding:6px 9px;">감점 0</button>
+          </div>
+        `;
+        const updDedUi = () => {
+          const vEl = document.getElementById('jsDedVal');
+          if (vEl) {
+            vEl.textContent = judgeLocalDeduct > 0 ? `-${judgeLocalDeduct}점` : '0점';
+            vEl.style.color = judgeLocalDeduct > 0 ? '#f87171' : '#94a3b8';
+          }
+        };
+        dedBox.querySelectorAll('[data-jded]').forEach(b => {
+          b.addEventListener('click', () => {
+            judgeLocalDeduct += Number(b.dataset.jded);
+            updDedUi();
+          });
+        });
+        document.getElementById('btnJsDedReset').addEventListener('click', () => {
+          judgeLocalDeduct = 0;
+          updDedUi();
+        });
+      } else {
+        dedBox.style.display = 'none';
+      }
     }
   }
 
@@ -2624,19 +2684,21 @@
       clearInterval(timerHandle);
       state.running = false;
       state.scoringLocked = false;
+      const entrySec = state.event === '종합격파' ? 120 : 90;
+      const entryLabel = entrySec === 120 ? '2분' : '1분 30초';
       playAud('chuljeon');
       broadcastSync('play:chuljeon');
-      showToast('출전! 5초 뒤 1분 입장 타이머가 시작됩니다 (미입장 시 자동 실격)');
+      showToast(`출전! 5초 뒤 ${entryLabel} 입장 타이머가 시작됩니다 (미입장 시 자동 실격)`);
       entryWaitDelayTimer = setTimeout(() => {
         state.mode = 2;
         state.matchStatus = 'ENTRY';
-        state.timeLeft = 60;
+        state.timeLeft = entrySec;
         render(); broadcastSync('state');
         entryWaitTickHandle = setInterval(() => {
           state.timeLeft -= 1;
           render();
           if (state.timeLeft <= 0) {
-            triggerDisqualify('1분 미입장 자동 실격 — 다음 선수로 넘어갑니다.');
+            triggerDisqualify(`${entryLabel} 미입장 자동 실격 — 다음 선수로 넘어갑니다.`);
             return;
           }
           broadcastSync(state.timeLeft % 5 === 0 ? 'tick' : 'tick_skip');
@@ -3051,7 +3113,8 @@
         judge: judgeNum,
         ts: Date.now(),
         values: isTech3() ? judgeLocalVals.slice() : null,
-        single: isTech3() ? null : judgeLocalSingle
+        single: isTech3() ? null : judgeLocalSingle,
+        deduct: judgeNum === 1 ? judgeLocalDeduct : undefined
       };
       if (bc) { try { bc.postMessage(payload); } catch (_) {} }
       const stEl = document.getElementById('jsStatus');
