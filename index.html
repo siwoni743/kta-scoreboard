@@ -1414,7 +1414,7 @@
       <button class="gate-tab" id="tabGateApply">사용 신청하기</button>
     </div>
     <div class="gate-form" id="gateEnterPane">
-      <input class="gate-input" id="inGateCode" placeholder="발급받은 팀 코드 입력 (예: samcheonpo)" autocomplete="off">
+      <input class="gate-input" id="inGateCode" placeholder="팀 코드 또는 초대 링크 입력 (예: samcheonpo)" autocomplete="off">
       <button class="gate-btn" id="btnGateEnter">채점실 입장</button>
       <div style="font-size:11px; color:#64748b; text-align:center;">팀별로 점수와 순위표가 완전히 분리되어 저장됩니다.</div>
     </div>
@@ -1471,21 +1471,21 @@
           <input class="gate-input" id="inNewTeamOrg" placeholder="소속/팀명 (예: 부산고)" style="padding:8px; font-size:12px;">
           <button class="btn sm blue" id="btnAddTeam">추가</button>
         </div>
-        <div style="font-size:11px; color:#94a3b8; margin-top:6px;">추가된 팀은 이 기기에서 바로 테스트할 수 있으며, <b>영구 목록 반영</b>을 위해 복사된 내용을 뽀삐에게 보내면 모든 기기에 즉시 적용됩니다.</div>
+        <div style="font-size:11px; color:#5ef272; margin-top:6px;">추가된 팀은 서버에 바로 저장되어 어느 기기에서나 초대 링크나 팀 코드로 즉시 입장할 수 있어요.</div>
       </div>
     </div>
   </div>
 </div>
 
 <!-- Audio elements -->
-<audio id="audSeqAll" src="seq_all.mp3?v=20261209b" preload="auto"></audio>
-<audio id="audChuljeon" src="chuljeon.mp3?v=20261209b" preload="auto"></audio>
-<audio id="audCharyeot" src="charyeot.mp3?v=20261209b" preload="auto"></audio>
-<audio id="audGyeongnye" src="gyeongnye.mp3?v=20261209b" preload="auto"></audio>
-<audio id="audJunbi" src="junbi.mp3?v=20261209b" preload="auto"></audio>
-<audio id="audSijak" src="sijak.mp3?v=20261209b" preload="auto"></audio>
-<audio id="audBaro" src="baro.mp3?v=20261209b" preload="auto"></audio>
-<audio id="audToejang" src="toejang.mp3?v=20261209b" preload="auto"></audio>
+<audio id="audSeqAll" src="seq_all.mp3" preload="auto"></audio>
+<audio id="audChuljeon" src="chuljeon.mp3" preload="auto"></audio>
+<audio id="audCharyeot" src="charyeot.mp3" preload="auto"></audio>
+<audio id="audGyeongnye" src="gyeongnye.mp3" preload="auto"></audio>
+<audio id="audJunbi" src="junbi.mp3" preload="auto"></audio>
+<audio id="audSijak" src="sijak.mp3" preload="auto"></audio>
+<audio id="audBaro" src="baro.mp3" preload="auto"></audio>
+<audio id="audToejang" src="toejang.mp3" preload="auto"></audio>
 
 <!-- Judge Mobile Terminal (#judge1 ~ #judge5) -->
 <div class="judge-screen" id="judgeScreen">
@@ -1538,6 +1538,7 @@
   const TECH3_EVENTS = new Set(['수평축 회전 격파', '수직축 회전 격파', '체공도약격파']);
   const ADMIN_PASS = 'siwon2026';
   const REG_INBOX_TOPIC = 'brk_reg_siwon_2026_inbox';
+  const TEAM_REGISTRY_TOPIC = 'brk_teams_registry_siwon_2026_v1';
   const APPROVED_TEAMS = {
     'siwon': { org: '삼천포고등학교', name: '삼천포고 태권도부', active: true },
     'siwon-kta': { org: '삼천포고등학교', name: '삼천포고 태권도부', active: true }
@@ -1546,12 +1547,29 @@
   function getExtraTeams() {
     try { return JSON.parse(localStorage.getItem('brk_admin_extra_teams_v1') || '{}'); } catch (_) { return {}; }
   }
+  function saveExtraTeams(obj) {
+    try { localStorage.setItem('brk_admin_extra_teams_v1', JSON.stringify(obj)); } catch (_) {}
+  }
   function getAllTeams() {
     return Object.assign({}, APPROVED_TEAMS, getExtraTeams());
   }
+  function extractTeamCode(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    try {
+      if (s.includes('://') || s.includes('team=') || s.includes('room=')) {
+        const u = new URL(s.startsWith('http') ? s : 'https://x.local/' + s.replace(/^\?/, '?'));
+        const t = u.searchParams.get('team') || u.searchParams.get('room');
+        if (t) return t.trim().toLowerCase();
+      }
+    } catch (_) {}
+    const m = s.match(/[?&](?:team|room)=([^&#\s]+)/i);
+    if (m) return decodeURIComponent(m[1]).trim().toLowerCase();
+    return s.toLowerCase();
+  }
   function findTeamInfo(code) {
-    if (!code) return null;
-    const key = String(code).trim().toLowerCase();
+    const key = extractTeamCode(code);
+    if (!key) return null;
     const all = getAllTeams();
     return all[key] || null;
   }
@@ -3393,9 +3411,75 @@
   const adminModalEl = document.getElementById('adminModal');
   const isHashAdmin = location.hash === '#admin';
 
+  async function syncRemoteTeams() {
+    if (!canNetwork) return;
+    try {
+      const res = await fetch(`https://ntfy.sh/${TEAM_REGISTRY_TOPIC}/json?poll=1&since=all`);
+      const txt = await res.text();
+      const lines = txt.trim().split('\n').filter(Boolean);
+      const extra = getExtraTeams();
+      let changed = false;
+      for (const line of lines) {
+        try {
+          const msg = JSON.parse(line);
+          if (msg.event === 'message' && msg.message) {
+            const p = JSON.parse(msg.message);
+            if (p && p.code) {
+              const k = String(p.code).trim().toLowerCase();
+              if (p.action === 'delete') {
+                if (extra[k]) { delete extra[k]; changed = true; }
+              } else {
+                extra[k] = { org: p.org || k, name: p.name || p.org || k, active: p.active !== false };
+                changed = true;
+              }
+            }
+          }
+        } catch (_) {}
+      }
+      if (changed) saveExtraTeams(extra);
+    } catch (_) {}
+  }
+
+  async function publishTeamChange(code, org, active, action = 'upsert') {
+    const k = String(code).trim().toLowerCase();
+    const extra = getExtraTeams();
+    if (action === 'delete') {
+      delete extra[k];
+    } else {
+      extra[k] = { org, name: org, active: active !== false };
+    }
+    saveExtraTeams(extra);
+    if (canNetwork) {
+      try {
+        await fetch(`https://ntfy.sh/${TEAM_REGISTRY_TOPIC}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ code: k, org, name: org, active: active !== false, action, ts: Date.now() })
+        });
+      } catch (_) {}
+    }
+  }
+
   if (canNetwork && !isTvMode && !isJudgeMode && (!roomCode || !findTeamInfo(roomCode)?.active) && !isHashAdmin) {
     if (teamGateEl) teamGateEl.classList.add('show');
   }
+
+  // 공용 승인 팀 목록 동기화 후 URL/저장 팀 재확인
+  syncRemoteTeams().then(() => {
+    const target = rawQueryTeam || savedTeam;
+    if (canNetwork && !isTvMode && !isJudgeMode && !isHashAdmin && target && findTeamInfo(target)?.active) {
+      if (!roomCode) {
+        try { localStorage.setItem('brk_active_team_v1', target); } catch (_) {}
+        const base = location.href.split('#')[0].split('?')[0];
+        location.replace(`${base}?team=${encodeURIComponent(target)}`);
+        return;
+      }
+      if (teamGateEl) teamGateEl.classList.remove('show');
+      const info = findTeamInfo(roomCode);
+      if (badgeEl && info) badgeEl.textContent = `${info.name} (${roomCode})`;
+    }
+    if (adminModalEl?.classList.contains('show')) renderAdminTeams();
+  });
 
   document.getElementById('tabGateEnter')?.addEventListener('click', () => {
     document.getElementById('tabGateEnter').classList.add('active');
@@ -3412,10 +3496,14 @@
     document.getElementById('gateMsg').textContent = '';
   });
 
-  document.getElementById('btnGateEnter')?.addEventListener('click', () => {
-    const code = document.getElementById('inGateCode').value.trim().toLowerCase();
+  document.getElementById('btnGateEnter')?.addEventListener('click', async () => {
+    const rawInput = document.getElementById('inGateCode').value.trim();
+    const code = extractTeamCode(rawInput);
     const msgEl = document.getElementById('gateMsg');
-    if (!code) { msgEl.style.color = '#f87171'; msgEl.textContent = '팀 코드를 입력해 주세요.'; return; }
+    if (!code) { msgEl.style.color = '#f87171'; msgEl.textContent = '팀 코드 또는 초대 링크를 입력해 주세요.'; return; }
+    msgEl.style.color = '#94a3b8';
+    msgEl.textContent = '승인 여부를 확인하는 중...';
+    await syncRemoteTeams();
     const info = findTeamInfo(code);
     if (!info || !info.active) {
       msgEl.style.color = '#f87171';
@@ -3463,22 +3551,44 @@
     if (!tbody) return;
     const all = getAllTeams();
     const base = location.href.split('#')[0].split('?')[0];
-    tbody.innerHTML = Object.entries(all).map(([code, t]) => `
+    tbody.innerHTML = Object.entries(all).map(([code, t]) => {
+      const isBuiltin = !!APPROVED_TEAMS[code];
+      return `
       <tr>
         <td><b>${escHtml(code)}</b></td>
         <td>${escHtml(t.name)} <span style="color:#64748b;">(${escHtml(t.org)})</span></td>
         <td>${t.active ? '<span style="color:#5ef272;">사용 중</span>' : '<span style="color:#f87171;">정지</span>'}</td>
-        <td>
+        <td style="display:flex; gap:4px; flex-wrap:wrap;">
           <button class="btn sm" data-copy-team="${escHtml(code)}">링크 복사</button>
+          <button class="btn sm" data-copy-code="${escHtml(code)}">코드 복사</button>
+          ${!isBuiltin ? `<button class="btn sm" data-toggle-team="${escHtml(code)}">${t.active ? '정지' : '복구'}</button>` : ''}
         </td>
-      </tr>
-    `).join('');
+      </tr>`;
+    }).join('');
     tbody.querySelectorAll('[data-copy-team]').forEach(b => {
       b.addEventListener('click', () => {
         const u = `${base}?team=${encodeURIComponent(b.dataset.copyTeam)}`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(u).then(() => showToast('팀 전용 링크를 복사했어요!')).catch(() => showToast(u));
         } else showToast(u);
+      });
+    });
+    tbody.querySelectorAll('[data-copy-code]').forEach(b => {
+      b.addEventListener('click', () => {
+        const c = b.dataset.copyCode;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(c).then(() => showToast(`팀 코드(${c})를 복사했어요!`)).catch(() => showToast(c));
+        } else showToast(c);
+      });
+    });
+    tbody.querySelectorAll('[data-toggle-team]').forEach(b => {
+      b.addEventListener('click', async () => {
+        const c = b.dataset.toggleTeam;
+        const cur = getAllTeams()[c];
+        if (!cur) return;
+        await publishTeamChange(c, cur.org || cur.name, !cur.active, 'upsert');
+        renderAdminTeams();
+        showToast(cur.active ? `${c} 팀을 정지했어요.` : `${c} 팀을 다시 활성화했어요.`);
       });
     });
   }
@@ -3514,12 +3624,13 @@
       }).catch(() => { listEl.textContent = '신청 내역을 불러오지 못했습니다.'; });
   }
 
-  function openAdminModal() {
+  async function openAdminModal() {
     if (!adminModalEl) return;
     adminModalEl.classList.add('show');
     if (sessionStorage.getItem('brk_admin_ok') === '1') {
       document.getElementById('adminAuthBox').style.display = 'none';
       document.getElementById('adminBody').style.display = 'flex';
+      await syncRemoteTeams();
       renderAdminTeams();
       loadAdminApplications();
     }
@@ -3527,32 +3638,36 @@
 
   document.getElementById('btnOpenAdmin')?.addEventListener('click', openAdminModal);
   document.getElementById('btnCloseAdmin')?.addEventListener('click', () => adminModalEl?.classList.remove('show'));
-  document.getElementById('btnAdminLogin')?.addEventListener('click', () => {
+  document.getElementById('btnAdminLogin')?.addEventListener('click', async () => {
     const pw = document.getElementById('inAdminPw').value;
     if (pw === ADMIN_PASS) {
       sessionStorage.setItem('brk_admin_ok', '1');
       document.getElementById('adminAuthBox').style.display = 'none';
       document.getElementById('adminBody').style.display = 'flex';
+      await syncRemoteTeams();
       renderAdminTeams();
       loadAdminApplications();
     } else {
       document.getElementById('adminAuthErr').textContent = '비밀번호가 일치하지 않습니다.';
     }
   });
-  document.getElementById('btnRefreshApps')?.addEventListener('click', loadAdminApplications);
-  document.getElementById('btnAddTeam')?.addEventListener('click', () => {
-    const code = document.getElementById('inNewTeamCode').value.trim().toLowerCase();
-    const org = document.getElementById('inNewTeamOrg').value.trim();
-    if (!code || !org) return showToast('팀 코드와 소속을 입력해 주세요');
-    const extra = getExtraTeams();
-    extra[code] = { org, name: org, active: true };
-    try { localStorage.setItem('brk_admin_extra_teams_v1', JSON.stringify(extra)); } catch (_) {}
+  document.getElementById('btnRefreshApps')?.addEventListener('click', async () => {
+    await syncRemoteTeams();
     renderAdminTeams();
-    const reqText = `승인 팀 추가해줘: 코드=${code}, 소속=${org}`;
+    loadAdminApplications();
+  });
+  document.getElementById('btnAddTeam')?.addEventListener('click', async () => {
+    const code = document.getElementById('inNewTeamCode').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    const org = document.getElementById('inNewTeamOrg').value.trim();
+    if (!code || !org) return showToast('영문/숫자 팀 코드와 소속을 입력해 주세요');
+    await publishTeamChange(code, org, true, 'upsert');
+    renderAdminTeams();
+    const base = location.href.split('#')[0].split('?')[0];
+    const inviteUrl = `${base}?team=${encodeURIComponent(code)}`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(reqText).catch(() => {});
+      navigator.clipboard.writeText(inviteUrl).catch(() => {});
     }
-    showToast(`추가됨! 뽀삐에게 보낼 문구도 복사했어요`);
+    showToast(`✅ '${org}' (${code}) 등록 완료! 초대 링크도 복사했어요.`);
     document.getElementById('inNewTeamCode').value = '';
     document.getElementById('inNewTeamOrg').value = '';
   });
