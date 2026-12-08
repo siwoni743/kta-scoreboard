@@ -1148,6 +1148,7 @@
     </div>
 
     <div class="board-grid" id="boardGrid">
+      <button id="tvAudioUnlockBtn" style="display:none; position:fixed; right:14px; bottom:14px; z-index:9999; padding:10px 14px; border-radius:999px; border:1px solid rgba(250,204,21,0.7); background:rgba(15,23,42,0.88); color:#fde047; font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.45);">🔊 소리 켜기 (터치)</button>
       <!-- Command Overlay (차렷/경례/준비/시작) -->
       <div class="cmd-overlay" id="cmdOverlay">
         <div class="cmd-text" id="cmdText">차렷</div>
@@ -1670,6 +1671,7 @@
   function findTeamInfo(code) {
     const key = extractTeamCode(code);
     if (!key) return null;
+    if (key === 'demo' || /^demo-[a-z0-9]{4}$/.test(key)) return { org: '맛보기 체험', active: true };
     const all = getAllTeams();
     return all[key] || null;
   }
@@ -2342,8 +2344,36 @@
     try {
       a.muted = false;
       a.currentTime = 0;
-      a.play().catch(() => {});
+      const p = a.play();
+      if (p && p.then) {
+        p.then(() => {
+          const ub = document.getElementById('tvAudioUnlockBtn');
+          if (ub) ub.style.display = 'none';
+        }).catch(() => {});
+      }
     } catch (_) {}
+  }
+
+  if (isTvMode) {
+    const tvUnlockBtn = document.getElementById('tvAudioUnlockBtn');
+    if (tvUnlockBtn) {
+      tvUnlockBtn.style.display = 'block';
+      tvUnlockBtn.addEventListener('click', () => {
+        Object.values(auds).forEach(a => {
+          try {
+            a.muted = true;
+            const p = a.play();
+            if (p && p.then) {
+              p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; });
+            }
+          } catch (_) {}
+        });
+        tvUnlockBtn.textContent = '✅ 소리 켜짐!';
+        tvUnlockBtn.style.color = '#86efac';
+        tvUnlockBtn.style.borderColor = 'rgba(74,222,128,0.7)';
+        setTimeout(() => { tvUnlockBtn.style.display = 'none'; }, 1400);
+      });
+    }
   }
 
   function getHeaderCycleItems() {
@@ -3776,9 +3806,10 @@
   });
 
   document.getElementById('btnGateDemo')?.addEventListener('click', () => {
-    try { localStorage.setItem('brk_active_team_v1', 'demo'); } catch (_) {}
+    const demoCode = 'demo-' + Math.random().toString(36).slice(2, 6);
+    try { localStorage.setItem('brk_active_team_v1', demoCode); } catch (_) {}
     const base = location.href.split('#')[0].split('?')[0];
-    location.href = `${base}?team=demo`;
+    location.href = `${base}?team=${demoCode}`;
   });
 
   document.getElementById('btnGateApply')?.addEventListener('click', () => {
