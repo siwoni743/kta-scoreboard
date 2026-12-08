@@ -1441,6 +1441,7 @@
     <div class="gate-form" id="gateEnterPane">
       <input class="gate-input" id="inGateCode" placeholder="팀 코드 또는 초대 링크 입력 (예: samcheonpo)" autocomplete="off">
       <button class="gate-btn" id="btnGateEnter">채점실 입장</button>
+      <button class="gate-btn" id="btnGateDemo" style="background:linear-gradient(135deg,#0f766e,#14b8a6); margin-top:2px;">👀 맛보기 체험 (신청 없이 바로 보기)</button>
       <div style="font-size:11px; color:#64748b; text-align:center;">팀별로 점수와 순위표가 완전히 분리되어 저장됩니다.</div>
     </div>
     <div class="gate-form" id="gateApplyPane" style="display:none;">
@@ -1825,6 +1826,14 @@
     }
     if (updated) {
       render(); broadcastSync('state');
+      const ackPayload = { type: 'judge_ack', judge: j, txId: payload.txId || '', ts: Date.now() };
+      if (bc) { try { bc.postMessage(ackPayload); } catch (_) {} }
+      if (wirelessEnabled && roomCode && canNetwork) {
+        fetch(`https://ntfy.sh/brk_board_${encodeURIComponent(roomCode)}`, {
+          method: 'POST',
+          body: JSON.stringify(ackPayload)
+        }).catch(() => {});
+      }
       const dedTxt = (j === 1 && state.deduct > 0) ? ` (감점 -${state.deduct})` : '';
       showToast(`✅ ${j}심 점수${dedTxt} 도착!`);
     }
@@ -2222,7 +2231,24 @@
     }
   }
 
+  let pendingJudgeTxId = '';
+  let judgeAckTimer = null;
+
   function applyTvPayload(payload) {
+    if (isJudgeMode && payload && payload.type === 'judge_ack' && Number(payload.judge) === judgeNum) {
+      if (!pendingJudgeTxId || !payload.txId || payload.txId === pendingJudgeTxId) {
+        clearTimeout(judgeAckTimer);
+        pendingJudgeTxId = '';
+        const stEl = document.getElementById('jsStatus');
+        const nowStr = new Date().toTimeString().slice(0, 8);
+        if (stEl) {
+          stEl.textContent = `✅ 본컴 수신 완료! (${nowStr}) — 수정 후 다시 전송 가능`;
+          stEl.style.color = '#4ade80';
+        }
+        showToast('✅ 본컴에 점수가 정상 반영됐어요!');
+      }
+      return;
+    }
     if ((!isTvMode && !isJudgeMode) || !payload || !payload.state) return;
     Object.assign(state, payload.state);
     if (isTvMode) {
@@ -3523,28 +3549,39 @@
 
   if (isJudgeMode) {
     document.getElementById('jsSubmitBtn').addEventListener('click', () => {
+      const txId = Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      pendingJudgeTxId = txId;
+      clearTimeout(judgeAckTimer);
       const payload = {
         type: 'judge_score',
         judge: judgeNum,
+        txId,
         ts: Date.now(),
         values: isTech3() ? judgeLocalVals.slice() : null,
         single: isTech3() ? null : judgeLocalSingle,
         deduct: judgeNum === 1 ? judgeLocalDeduct : undefined
       };
-      if (bc) { try { bc.postMessage(payload); } catch (_) {} }
       const stEl = document.getElementById('jsStatus');
+      if (stEl) {
+        stEl.textContent = `⏳ ${judgeNum}심 점수 전송 중... (본컴 수신 확인 대기)`;
+        stEl.style.color = '#fde047';
+      }
+      judgeAckTimer = setTimeout(() => {
+        if (pendingJudgeTxId === txId) {
+          if (stEl) {
+            stEl.textContent = '⚠️ 본컴 수신 확인이 안 됐어요 — 와이파이 확인 후 다시 전송해 주세요';
+            stEl.style.color = '#fca5a5';
+          }
+        }
+      }, 4500);
+      if (bc) { try { bc.postMessage(payload); } catch (_) {} }
       if (wirelessEnabled && roomCode) {
         const jTopic = 'brk_board_' + encodeURIComponent(roomCode) + '_judge';
         fetch(`https://ntfy.sh/${jTopic}`, {
           method: 'POST',
           body: JSON.stringify(payload)
-        }).then(() => {
-          if (stEl) {
-            stEl.textContent = `✅ ${judgeNum}심 점수 전송 완료! (수정 후 다시 전송 가능)`;
-            stEl.style.color = '#86efac';
-          }
-          showToast(`${judgeNum}심 점수 전송 완료!`);
         }).catch(() => {
+          clearTimeout(judgeAckTimer);
           if (stEl) {
             stEl.textContent = '⚠️ 전송 실패 — 다시 눌러 주세요';
             stEl.style.color = '#fca5a5';
@@ -3675,6 +3712,12 @@
     try { localStorage.setItem('brk_active_team_v1', code); } catch (_) {}
     const base = location.href.split('#')[0].split('?')[0];
     location.href = `${base}?team=${encodeURIComponent(code)}`;
+  });
+
+  document.getElementById('btnGateDemo')?.addEventListener('click', () => {
+    try { localStorage.setItem('brk_active_team_v1', 'demo'); } catch (_) {}
+    const base = location.href.split('#')[0].split('?')[0];
+    location.href = `${base}?team=demo`;
   });
 
   document.getElementById('btnGateApply')?.addEventListener('click', () => {
