@@ -1103,6 +1103,7 @@
     </div>
     <div class="top-actions" style="flex-wrap:wrap;">
       <button class="btn sm amber" id="btnOpenTv">📺 TV 전광판</button>
+      <span id="demoTimerBadge" style="display:none; font-size:11px; font-weight:800; padding:4px 9px; border-radius:999px; background:rgba(245,158,11,0.2); border:1px solid rgba(245,158,11,0.6); color:#fde047;">⏳ 맛보기 05:00</span>
       <button class="btn sm blue" id="btnFullscreen">전체화면 ⛶</button>
       <button class="btn sm" id="btnJudgeLinks">👨‍⚖️ 심판 링크</button>
       <button class="btn sm" id="btnToggleToolbar" title="무선·소리·팀변경">🔗 연결·설정</button>
@@ -1429,6 +1430,17 @@
   </div>
 </div>
 
+<!-- Demo 5-Min Expired Overlay -->
+<div class="gate-backdrop" id="demoExpiredModal" style="z-index:10050;">
+  <div class="gate-card" style="text-align:center;">
+    <div style="font-size:34px; margin-bottom:6px;">⏰</div>
+    <h1 style="font-size:19px; margin:0 0 6px; color:#f8fafc;">5분 맛보기 체험이 끝났어요</h1>
+    <p style="font-size:13px; color:#cbd5e1; line-height:1.5; margin:0 0 14px;">실제 대회·팀 연습에서 계속 쓰시려면<br>무료 사용 신청으로 전용 팀 코드를 받아 주세요!</p>
+    <button class="gate-btn amber" id="btnDemoToApply">무료 사용 신청하러 가기</button>
+    <button class="gate-btn" id="btnDemoToEnter" style="margin-top:6px; background:#334155;">팀 코드로 입장하기</button>
+  </div>
+</div>
+
 <!-- Team Access Gate (shown when no team code selected) -->
 <div class="gate-backdrop" id="teamGate">
   <div class="gate-card">
@@ -1444,7 +1456,7 @@
     <div class="gate-form" id="gateEnterPane">
       <input class="gate-input" id="inGateCode" placeholder="팀 코드 또는 초대 링크 입력 (예: samcheonpo)" autocomplete="off">
       <button class="gate-btn" id="btnGateEnter">채점실 입장</button>
-      <button class="gate-btn" id="btnGateDemo" style="background:linear-gradient(135deg,#0f766e,#14b8a6); margin-top:2px;">👀 맛보기 체험 (신청 없이 바로 보기)</button>
+      <button class="gate-btn" id="btnGateDemo" style="background:linear-gradient(135deg,#0f766e,#14b8a6); margin-top:2px;">👀 5분 맛보기 체험 (기능 일부 제한)</button>
       <div style="font-size:11px; color:#64748b; text-align:center;">팀별로 점수와 순위표가 완전히 분리되어 저장됩니다.</div>
     </div>
     <div class="gate-form" id="gateApplyPane" style="display:none;">
@@ -1694,6 +1706,7 @@
   } else if ((isTvMode || isJudgeMode) && !rawQueryTeam) {
     roomCode = savedTeam || 'demo';
   }
+  const isDemoRoom = canNetwork && (roomCode === 'demo' || /^demo-[a-z0-9]{4}$/.test(roomCode));
 
   if (roomCode) {
     try { localStorage.setItem('brk_active_team_v1', roomCode); } catch (_) {}
@@ -3433,6 +3446,10 @@
     });
 
     function registerCurrentToRank() {
+      if (isDemoRoom && state.ranks.length >= 3) {
+        showToast('🔒 맛보기는 순위표 3명까지만 등록됩니다 (사용 신청 시 무제한)');
+        return;
+      }
       const calc = calcScores();
       const entry = {
         player: state.player || '무명',
@@ -3493,6 +3510,7 @@
     });
 
     document.getElementById('btnCsv').addEventListener('click', () => {
+      if (isDemoRoom) return showToast('🔒 CSV 저장은 정식 팀 승인 후 사용할 수 있어요');
       if (state.ranks.length === 0) return showToast('저장할 순위 기록이 없어요');
       const sorted = [...state.ranks].sort(compareRanks);
       const lines = [['순위', '선수명', '소속', '종목', '부별', '라운드', '원점수합계', '감점', '최종득점'].join(',')];
@@ -3509,6 +3527,7 @@
     });
 
     function promoteTopToFinal(limit) {
+      if (isDemoRoom) return showToast('🔒 결선 넘기기는 정식 팀 승인 후 사용할 수 있어요');
       const valid = [...state.ranks].filter(r => !r.dq).sort(compareRanks).slice(0, limit);
       if (valid.length === 0) return showToast('결선으로 넘길 정상 점수 선수가 없어요');
       state.round = '결선';
@@ -3552,6 +3571,7 @@
     });
 
     document.getElementById('btnBackupJson')?.addEventListener('click', () => {
+      if (isDemoRoom) return showToast('🔒 백업·복구는 정식 팀 승인 후 사용할 수 있어요');
       const data = {
         version: 1,
         team: roomCode,
@@ -3842,6 +3862,45 @@
   document.getElementById('btnSwitchTeam')?.addEventListener('click', () => {
     if (teamGateEl) teamGateEl.classList.add('show');
   });
+
+  if (isDemoRoom && !isTvMode && !isJudgeMode) {
+    const DEMO_LIMIT_MS = 5 * 60 * 1000;
+    const demoStartKey = `brk_demo_start_${roomCode}`;
+    let demoStart = Number((() => { try { return localStorage.getItem(demoStartKey); } catch (_) { return 0; } })());
+    if (!demoStart) {
+      demoStart = Date.now();
+      try { localStorage.setItem(demoStartKey, String(demoStart)); } catch (_) {}
+      setTimeout(() => showToast('⏳ 5분 맛보기 체험 중! (5분 뒤 종료 · 순위 3명 및 저장 기능 제한)'), 400);
+    }
+    const badgeEl = document.getElementById('demoTimerBadge');
+    const expModal = document.getElementById('demoExpiredModal');
+    if (badgeEl) badgeEl.style.display = 'inline-block';
+
+    const tickDemo = () => {
+      const rem = Math.max(0, DEMO_LIMIT_MS - (Date.now() - demoStart));
+      const sec = Math.ceil(rem / 1000);
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      if (badgeEl) badgeEl.textContent = `⏳ 맛보기 ${mm}:${ss}`;
+      if (rem <= 0 && expModal) {
+        expModal.classList.add('show');
+        clearInterval(demoInt);
+      }
+    };
+    tickDemo();
+    const demoInt = setInterval(tickDemo, 1000);
+
+    document.getElementById('btnDemoToApply')?.addEventListener('click', () => {
+      if (expModal) expModal.classList.remove('show');
+      if (teamGateEl) teamGateEl.classList.add('show');
+      document.getElementById('tabGateApply')?.click();
+    });
+    document.getElementById('btnDemoToEnter')?.addEventListener('click', () => {
+      if (expModal) expModal.classList.remove('show');
+      if (teamGateEl) teamGateEl.classList.add('show');
+      document.getElementById('tabGateEnter')?.click();
+    });
+  }
 
   function renderAdminTeams() {
     const tbody = document.getElementById('adminTeamRows');
