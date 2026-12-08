@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="KTA 전광판">
+<meta name="apple-mobile-web-app-title" content="격파 채점">
 <meta name="mobile-web-app-capable" content="yes">
-<title>KTA 격파 전자 채점</title>
+<title>격파 채점 프로그램</title>
 <style>
   :root {
     --bg: #0b0d12;
@@ -98,19 +98,70 @@
     padding: 10px 14px;
   }
   .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .kta-badge {
-    background: linear-gradient(135deg, #dc2626, #991b1b);
+  .brand-badge {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
     color: #fff;
     font-weight: 900;
-    font-size: 13px;
-    letter-spacing: 0.08em;
-    padding: 4px 8px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    padding: 5px 9px;
     border-radius: 6px;
     flex-shrink: 0;
   }
   .brand-title { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .brand-sub { font-size: 11px; color: var(--muted); }
   .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  /* Team Access Gate & Admin Modal */
+  .gate-backdrop {
+    position: fixed; inset: 0; z-index: 9990;
+    background: radial-gradient(circle at top, #182235 0%, #090b10 70%);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+    overflow-y: auto;
+  }
+  .gate-backdrop.show { display: flex; }
+  .gate-card {
+    width: 100%; max-width: 440px;
+    background: #141821; border: 1px solid #2c3548; border-radius: 16px;
+    padding: 22px 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .gate-head { display: flex; flex-direction: column; gap: 4px; text-align: center; }
+  .gate-head h1 { margin: 0; font-size: 20px; font-weight: 800; color: #f8fafc; }
+  .gate-head p { margin: 0; font-size: 12px; color: #94a3b8; }
+  .gate-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #0b0e14; padding: 4px; border-radius: 10px; border: 1px solid #232a3b; }
+  .gate-tab {
+    background: transparent; border: none; color: #94a3b8; padding: 9px 8px;
+    border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .gate-tab.active { background: #1e293b; color: #facc15; }
+  .gate-form { display: flex; flex-direction: column; gap: 10px; }
+  .gate-input {
+    width: 100%; background: #0b1120; border: 1px solid #2e384d; color: #f8fafc;
+    border-radius: 9px; padding: 11px 12px; font-size: 14px; font-family: inherit; outline: none;
+  }
+  .gate-input:focus { border-color: #3b82f6; }
+  .gate-btn {
+    width: 100%; background: #2563eb; border: none; color: #fff; font-weight: 800;
+    font-size: 14px; padding: 12px; border-radius: 10px; cursor: pointer; font-family: inherit;
+  }
+  .gate-btn.amber { background: #d97706; }
+  .gate-msg { font-size: 12px; text-align: center; color: #93c5fd; min-height: 16px; }
+  .admin-backdrop {
+    position: fixed; inset: 0; z-index: 9995; background: rgba(0,0,0,0.78);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .admin-backdrop.show { display: flex; }
+  .admin-card {
+    width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto;
+    background: #141821; border: 1px solid #334155; border-radius: 14px;
+    padding: 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .admin-sec { background: #0d111a; border: 1px solid #232a3b; border-radius: 10px; padding: 12px; }
+  .admin-sec h3 { margin: 0 0 8px 0; font-size: 13px; color: #facc15; }
+  .admin-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .admin-table th, .admin-table td { padding: 7px 6px; border-bottom: 1px solid #1e293b; text-align: left; }
+  .admin-table th { color: #94a3b8; font-weight: 700; }
 
   /* Mode Steps */
   .mode-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
@@ -1029,10 +1080,10 @@
   <!-- Top Header -->
   <div class="topbar">
     <div class="brand">
-      <div class="kta-badge">KTA</div>
+      <div class="brand-badge">격파</div>
       <div style="min-width:0;">
-        <div class="brand-title">대한태권도협회 격파대회 전자 채점 시스템</div>
-        <div class="brand-sub">노트북 콘솔 ↔ TV 전광판 듀얼 연동</div>
+        <div class="brand-title">격파 채점 프로그램</div>
+        <div class="brand-sub">대한태권도협회 경기규칙 반영 · <span id="activeTeamBadge" style="color:#93c5fd; font-weight:700;">삼천포고 태권도부</span></div>
       </div>
     </div>
     <div class="top-actions" style="flex-wrap:wrap;">
@@ -1042,6 +1093,8 @@
       <button class="btn sm" id="btnJudgeLinks">👨‍⚖️ 심판 링크</button>
       <button class="btn sm amber" id="btnOpenTv">📺 TV 전광판 새 창</button>
       <button class="btn sm blue" id="btnFullscreen">전광판만 보기 ⛶</button>
+      <button class="btn sm" id="btnSwitchTeam" title="팀 코드 변경">팀 변경</button>
+      <button class="btn sm" id="btnOpenAdmin" title="팀 신청·승인 관리">⚙️ 관리</button>
     </div>
   </div>
 
@@ -1068,7 +1121,7 @@
   <div class="board-shell" id="boardShell">
     <button class="exit-fs-btn" id="btnExitFs">콘솔 보기 ✕</button>
     <div class="board-status-bar">
-      <span>KTA 공식 중계 전광판 <strong id="statusLabel">1: 경기 대기</strong></span>
+      <span>실시간 중계 전광판 <strong id="statusLabel">1: 경기 대기</strong></span>
       <span id="eventSummaryMini">수평축 회전 격파 · 남자고등부 2학년부 · 결선</span>
     </div>
 
@@ -1302,7 +1355,7 @@
 
       <!-- Deductions (dynamic by event) -->
       <div class="field-group">
-        <div class="field-label">KTA 공식 감점 선택 (클릭 누적 / 전광판 표출)</div>
+        <div class="field-label">공식 경기규칙 감점 선택 (클릭 누적 / 전광판 표출)</div>
         <div class="btn-row" id="deductBtns"></div>
       </div>
 
@@ -1344,6 +1397,82 @@
           <tr><td colspan="8" style="text-align:center; color:var(--muted); padding:16px;">등록된 선수가 없습니다.</td></tr>
         </tbody>
       </table>
+    </div>
+  </div>
+</div>
+
+<!-- Team Access Gate (shown when no team code selected) -->
+<div class="gate-backdrop" id="teamGate">
+  <div class="gate-card">
+    <div class="gate-head">
+      <div style="font-size:12px; font-weight:800; color:#60a5fa;">대한태권도협회 경기규칙 반영</div>
+      <h1>격파 채점 프로그램</h1>
+      <p>팀별 독립 채점실 · 전광판/심판 무선 연동</p>
+    </div>
+    <div class="gate-tabs">
+      <button class="gate-tab active" id="tabGateEnter">팀 코드 입장</button>
+      <button class="gate-tab" id="tabGateApply">사용 신청하기</button>
+    </div>
+    <div class="gate-form" id="gateEnterPane">
+      <input class="gate-input" id="inGateCode" placeholder="발급받은 팀 코드 입력 (예: samcheonpo)" autocomplete="off">
+      <button class="gate-btn" id="btnGateEnter">채점실 입장</button>
+      <div style="font-size:11px; color:#64748b; text-align:center;">팀별로 점수와 순위표가 완전히 분리되어 저장됩니다.</div>
+    </div>
+    <div class="gate-form" id="gateApplyPane" style="display:none;">
+      <input class="gate-input" id="inAppOrg" placeholder="소속 (학교 / 도장 / 팀명)" autocomplete="off">
+      <input class="gate-input" id="inAppName" placeholder="신청자 이름 (코치 / 담당자)" autocomplete="off">
+      <input class="gate-input" id="inAppPhone" placeholder="연락처 (전화번호 또는 카톡 ID)" autocomplete="off">
+      <button class="gate-btn amber" id="btnGateApply">사용 신청 보내기</button>
+      <div style="font-size:11px; color:#64748b; text-align:center;">신청 접수 후 관리자 확인을 거쳐 전용 팀 코드를 발급해 드립니다.</div>
+    </div>
+    <div class="gate-msg" id="gateMsg"></div>
+  </div>
+</div>
+
+<!-- Admin Team Management Modal -->
+<div class="admin-backdrop" id="adminModal">
+  <div class="admin-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="font-size:15px; font-weight:800; color:#f8fafc;">⚙️ 팀 관리 · 사용 신청 현황</div>
+        <div style="font-size:11px; color:#94a3b8;">신청 소속 확인 및 팀 코드 관리</div>
+      </div>
+      <button class="btn sm" id="btnCloseAdmin">닫기 ✕</button>
+    </div>
+    <div class="admin-sec" id="adminAuthBox">
+      <div style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">관리자 비밀번호를 입력하세요</div>
+      <div style="display:flex; gap:6px;">
+        <input class="gate-input" id="inAdminPw" type="password" placeholder="관리자 비밀번호" style="padding:8px 10px; font-size:13px;">
+        <button class="btn sm blue" id="btnAdminLogin">확인</button>
+      </div>
+      <div style="font-size:11px; color:#ef4444; margin-top:6px;" id="adminAuthErr"></div>
+    </div>
+    <div id="adminBody" style="display:none; flex-direction:column; gap:12px;">
+      <div class="admin-sec">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <h3 style="margin:0;">📩 최근 사용 신청 목록</h3>
+          <button class="btn sm" id="btnRefreshApps">새로고침</button>
+        </div>
+        <div id="adminAppList" style="font-size:12px; color:#94a3b8;">불러오는 중...</div>
+      </div>
+      <div class="admin-sec">
+        <h3>✅ 등록된 사용 팀 목록</h3>
+        <div style="overflow-x:auto;">
+          <table class="admin-table">
+            <thead><tr><th>팀 코드</th><th>소속 / 팀명</th><th>상태</th><th>동작</th></tr></thead>
+            <tbody id="adminTeamRows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="admin-sec">
+        <h3>➕ 새 팀 승인 코드 추가</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:6px;">
+          <input class="gate-input" id="inNewTeamCode" placeholder="영문 코드 (예: busan)" style="padding:8px; font-size:12px;">
+          <input class="gate-input" id="inNewTeamOrg" placeholder="소속/팀명 (예: 부산고)" style="padding:8px; font-size:12px;">
+          <button class="btn sm blue" id="btnAddTeam">추가</button>
+        </div>
+        <div style="font-size:11px; color:#94a3b8; margin-top:6px;">추가된 팀은 이 기기에서 바로 테스트할 수 있으며, <b>영구 목록 반영</b>을 위해 복사된 내용을 뽀삐에게 보내면 모든 기기에 즉시 적용됩니다.</div>
+      </div>
     </div>
   </div>
 </div>
@@ -1407,15 +1536,63 @@
   if (isJudgeMode) document.body.classList.add('judge-mode');
 
   const TECH3_EVENTS = new Set(['수평축 회전 격파', '수직축 회전 격파', '체공도약격파']);
+  const ADMIN_PASS = 'siwon2026';
+  const REG_INBOX_TOPIC = 'brk_reg_siwon_2026_inbox';
+  const APPROVED_TEAMS = {
+    'siwon': { org: '삼천포고등학교', name: '삼천포고 태권도부', active: true },
+    'siwon-kta': { org: '삼천포고등학교', name: '삼천포고 태권도부', active: true }
+  };
 
+  function getExtraTeams() {
+    try { return JSON.parse(localStorage.getItem('brk_admin_extra_teams_v1') || '{}'); } catch (_) { return {}; }
+  }
+  function getAllTeams() {
+    return Object.assign({}, APPROVED_TEAMS, getExtraTeams());
+  }
+  function findTeamInfo(code) {
+    if (!code) return null;
+    const key = String(code).trim().toLowerCase();
+    const all = getAllTeams();
+    return all[key] || null;
+  }
+
+  const urlParams = new URLSearchParams(location.search);
+  const canNetwork = location.protocol === 'https:' || location.protocol === 'http:';
+  const rawQueryTeam = (urlParams.get('team') || urlParams.get('room') || '').trim().toLowerCase();
+  const savedTeam = (() => { try { return (localStorage.getItem('brk_active_team_v1') || '').trim().toLowerCase(); } catch (_) { return ''; } })();
+
+  let roomCode = '';
+  if (!canNetwork) {
+    // Offline standalone PC HTML works immediately without gate
+    roomCode = rawQueryTeam || savedTeam || 'siwon';
+  } else if (rawQueryTeam && findTeamInfo(rawQueryTeam)?.active) {
+    roomCode = rawQueryTeam;
+  } else if (!isTvMode && !isJudgeMode && savedTeam && findTeamInfo(savedTeam)?.active) {
+    roomCode = savedTeam;
+  } else if ((isTvMode || isJudgeMode) && rawQueryTeam) {
+    roomCode = rawQueryTeam;
+  } else if ((isTvMode || isJudgeMode) && !rawQueryTeam) {
+    roomCode = savedTeam || 'siwon';
+  }
+
+  if (roomCode) {
+    try { localStorage.setItem('brk_active_team_v1', roomCode); } catch (_) {}
+  }
+  const activeTeamInfo = findTeamInfo(roomCode);
+  const badgeEl = document.getElementById('activeTeamBadge');
+  if (badgeEl) {
+    badgeEl.textContent = activeTeamInfo ? `${activeTeamInfo.name} (${roomCode})` : (roomCode || '미선택');
+  }
+
+  const ns = roomCode ? `brk_${roomCode}_` : 'brk_default_';
   const LS = {
-    meta: 'kta_meta_v3',
-    scores: 'kta_scores_v3',
-    singleScores: 'kta_single_scores_v3',
-    deduct: 'kta_deduct_v3',
-    ranks: 'kta_ranks_v3',
-    queue: 'kta_queue_v3',
-    sync: 'kta_live_sync_v3'
+    meta: ns + 'meta_v4',
+    scores: ns + 'scores_v4',
+    singleScores: ns + 'single_scores_v4',
+    deduct: ns + 'deduct_v4',
+    ranks: ns + 'ranks_v4',
+    queue: ns + 'queue_v4',
+    sync: ns + 'live_sync_v4'
   };
 
   let state = {
@@ -1460,15 +1637,10 @@
   let editingRankId = null;
 
   let bc = null;
-  try { bc = new BroadcastChannel('kta_board_sync_v3'); } catch (_) {}
+  try { bc = new BroadcastChannel(`brk_board_sync_${roomCode || 'default'}`); } catch (_) {}
 
-  // Wireless sync via ntfy.sh (HTTPS/WSS port 443) — auto-enabled on same default room
-  const urlParams = new URLSearchParams(location.search);
-  const DEFAULT_ROOM = 'siwon-kta';
-  let roomCode = (urlParams.get('room') || localStorage.getItem('kta_room_code_v2') || DEFAULT_ROOM).trim();
-  try { localStorage.setItem('kta_room_code_v2', roomCode); } catch (_) {}
-  const canNetwork = location.protocol === 'https:' || location.protocol === 'http:';
-  let wirelessEnabled = canNetwork;
+  // Wireless sync via ntfy.sh (HTTPS/WSS port 443) — isolated per team code
+  let wirelessEnabled = canNetwork && !!roomCode;
   let wsSync = null;
   let reconnectTimer = null;
   let tvTickHandle = null;
@@ -1476,7 +1648,7 @@
 
   function fetchLatestRemoteState() {
     if ((!isTvMode && !isJudgeMode) || !wirelessEnabled || !roomCode || !canNetwork) return;
-    const topic = 'kta_board_' + encodeURIComponent(roomCode);
+    const topic = 'brk_board_' + encodeURIComponent(roomCode);
     fetch(`https://ntfy.sh/${topic}/json?poll=1&since=10m`)
       .then(r => r.text())
       .then(txt => {
@@ -1721,7 +1893,7 @@
     if (wsSync) { try { wsSync.onclose = null; wsSync.close(); } catch (_) {} wsSync = null; }
     if (wsJudgeSync) { try { wsJudgeSync.onclose = null; wsJudgeSync.close(); } catch (_) {} wsJudgeSync = null; }
     if (!wirelessEnabled || !roomCode) { updateSyncUi(); return; }
-    const topic = 'kta_board_' + encodeURIComponent(roomCode);
+    const topic = 'brk_board_' + encodeURIComponent(roomCode);
     if (isTvMode || isJudgeMode) {
       const requestConsoleSync = () => {
         if (!wirelessEnabled || !roomCode) return;
@@ -1925,7 +2097,7 @@
     if (bc) { try { bc.postMessage(payload); } catch (_) {} }
     try { localStorage.setItem(LS.sync, JSON.stringify(payload)); } catch (_) {}
     if (wirelessEnabled && roomCode && action !== 'tick_skip') {
-      const topic = 'kta_board_' + encodeURIComponent(roomCode);
+      const topic = 'brk_board_' + encodeURIComponent(roomCode);
       try {
         fetch(`https://ntfy.sh/${topic}`, {
           method: 'POST',
@@ -2704,8 +2876,9 @@
 
   if (!isTvMode) {
     document.getElementById('btnOpenTv').addEventListener('click', () => {
-      const url = location.href.split('#')[0] + '#tv';
-      const w = window.open(url, 'KTA_TV_BOARD', 'width=1280,height=720');
+      const base = location.href.split('#')[0].split('?')[0];
+      const url = `${base}?team=${encodeURIComponent(roomCode || 'siwon')}#tv`;
+      const w = window.open(url, 'BREAKING_TV_BOARD', 'width=1280,height=720');
       if (!w) showToast('PC 브라우저에서는 TV 전광판 새 창이 바로 열려요!');
       else { broadcastSync('state'); showToast('TV 전광판 창을 열었어요!'); }
     });
@@ -2891,9 +3064,9 @@
     });
 
     document.getElementById('btnCopyTvUrl').addEventListener('click', () => {
-      if (!roomCode) return showToast('방 코드를 입력해 주세요');
+      if (!roomCode) return showToast('팀 코드를 먼저 입력해 주세요');
       const base = location.href.split('#')[0].split('?')[0];
-      const tvUrl = `${base}?room=${encodeURIComponent(roomCode)}#tv`;
+      const tvUrl = `${base}?team=${encodeURIComponent(roomCode)}#tv`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(tvUrl).then(() => showToast('무선 TV 주소를 복사했어요!')).catch(() => showToast(tvUrl));
       } else {
@@ -2908,9 +3081,7 @@
       btn.addEventListener('click', () => {
         const j = btn.dataset.jcopy;
         const base = location.href.split('#')[0].split('?')[0];
-        const jUrl = roomCode && roomCode !== DEFAULT_ROOM
-          ? `${base}?room=${encodeURIComponent(roomCode)}#judge${j}`
-          : `${base}#judge${j}`;
+        const jUrl = `${base}?team=${encodeURIComponent(roomCode || 'siwon')}#judge${j}`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(jUrl).then(() => showToast(`${j}심 링크를 복사했어요!`)).catch(() => showToast(jUrl));
         } else {
@@ -3143,7 +3314,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `KTA_격파_순위표_${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = `격파_채점_순위표_${new Date().toISOString().slice(0,10)}.csv`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
@@ -3183,7 +3354,7 @@
       if (bc) { try { bc.postMessage(payload); } catch (_) {} }
       const stEl = document.getElementById('jsStatus');
       if (wirelessEnabled && roomCode) {
-        const jTopic = 'kta_board_' + encodeURIComponent(roomCode) + '_judge';
+        const jTopic = 'brk_board_' + encodeURIComponent(roomCode) + '_judge';
         fetch(`https://ntfy.sh/${jTopic}`, {
           method: 'POST',
           body: JSON.stringify(payload)
@@ -3216,6 +3387,177 @@
   render();
   if (isJudgeMode) renderJudgeTerminal();
   if (!isTvMode && !isJudgeMode && wirelessEnabled) broadcastSync('state');
+
+  // --- Team Gate & Admin Management ---
+  const teamGateEl = document.getElementById('teamGate');
+  const adminModalEl = document.getElementById('adminModal');
+  const isHashAdmin = location.hash === '#admin';
+
+  if (canNetwork && !isTvMode && !isJudgeMode && (!roomCode || !findTeamInfo(roomCode)?.active) && !isHashAdmin) {
+    if (teamGateEl) teamGateEl.classList.add('show');
+  }
+
+  document.getElementById('tabGateEnter')?.addEventListener('click', () => {
+    document.getElementById('tabGateEnter').classList.add('active');
+    document.getElementById('tabGateApply').classList.remove('active');
+    document.getElementById('gateEnterPane').style.display = 'flex';
+    document.getElementById('gateApplyPane').style.display = 'none';
+    document.getElementById('gateMsg').textContent = '';
+  });
+  document.getElementById('tabGateApply')?.addEventListener('click', () => {
+    document.getElementById('tabGateApply').classList.add('active');
+    document.getElementById('tabGateEnter').classList.remove('active');
+    document.getElementById('gateApplyPane').style.display = 'flex';
+    document.getElementById('gateEnterPane').style.display = 'none';
+    document.getElementById('gateMsg').textContent = '';
+  });
+
+  document.getElementById('btnGateEnter')?.addEventListener('click', () => {
+    const code = document.getElementById('inGateCode').value.trim().toLowerCase();
+    const msgEl = document.getElementById('gateMsg');
+    if (!code) { msgEl.style.color = '#f87171'; msgEl.textContent = '팀 코드를 입력해 주세요.'; return; }
+    const info = findTeamInfo(code);
+    if (!info || !info.active) {
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = '승인되지 않았거나 사용 정지된 팀 코드입니다. 사용 신청을 먼저 진행해 주세요.';
+      return;
+    }
+    try { localStorage.setItem('brk_active_team_v1', code); } catch (_) {}
+    const base = location.href.split('#')[0].split('?')[0];
+    location.href = `${base}?team=${encodeURIComponent(code)}`;
+  });
+
+  document.getElementById('btnGateApply')?.addEventListener('click', () => {
+    const org = document.getElementById('inAppOrg').value.trim();
+    const name = document.getElementById('inAppName').value.trim();
+    const phone = document.getElementById('inAppPhone').value.trim();
+    const msgEl = document.getElementById('gateMsg');
+    if (!org || !name || !phone) {
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = '소속, 이름, 연락처를 모두 입력해 주세요.';
+      return;
+    }
+    const payload = { org, name, phone, ts: Date.now() };
+    fetch(`https://ntfy.sh/${REG_INBOX_TOPIC}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    }).then(() => {
+      msgEl.style.color = '#5ef272';
+      msgEl.textContent = '✅ 신청이 접수되었어요! 관리자 확인 후 전용 팀 코드를 안내해 드립니다.';
+      document.getElementById('inAppOrg').value = '';
+      document.getElementById('inAppName').value = '';
+      document.getElementById('inAppPhone').value = '';
+    }).catch(() => {
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = '전송 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.';
+    });
+  });
+
+  document.getElementById('btnSwitchTeam')?.addEventListener('click', () => {
+    if (teamGateEl) teamGateEl.classList.add('show');
+  });
+
+  function renderAdminTeams() {
+    const tbody = document.getElementById('adminTeamRows');
+    if (!tbody) return;
+    const all = getAllTeams();
+    const base = location.href.split('#')[0].split('?')[0];
+    tbody.innerHTML = Object.entries(all).map(([code, t]) => `
+      <tr>
+        <td><b>${escHtml(code)}</b></td>
+        <td>${escHtml(t.name)} <span style="color:#64748b;">(${escHtml(t.org)})</span></td>
+        <td>${t.active ? '<span style="color:#5ef272;">사용 중</span>' : '<span style="color:#f87171;">정지</span>'}</td>
+        <td>
+          <button class="btn sm" data-copy-team="${escHtml(code)}">링크 복사</button>
+        </td>
+      </tr>
+    `).join('');
+    tbody.querySelectorAll('[data-copy-team]').forEach(b => {
+      b.addEventListener('click', () => {
+        const u = `${base}?team=${encodeURIComponent(b.dataset.copyTeam)}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(u).then(() => showToast('팀 전용 링크를 복사했어요!')).catch(() => showToast(u));
+        } else showToast(u);
+      });
+    });
+  }
+
+  function loadAdminApplications() {
+    const listEl = document.getElementById('adminAppList');
+    if (!listEl) return;
+    listEl.textContent = '불러오는 중...';
+    fetch(`https://ntfy.sh/${REG_INBOX_TOPIC}/json?poll=1&since=72h`)
+      .then(r => r.text())
+      .then(txt => {
+        const lines = txt.trim().split('\n').filter(Boolean);
+        const apps = [];
+        for (const line of lines) {
+          try {
+            const msg = JSON.parse(line);
+            if (msg.event === 'message' && msg.message) {
+              const p = JSON.parse(msg.message);
+              if (p && p.org) apps.push(p);
+            }
+          } catch (_) {}
+        }
+        if (apps.length === 0) {
+          listEl.textContent = '최근 72시간 내 접수된 사용 신청이 없습니다.';
+          return;
+        }
+        apps.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        listEl.innerHTML = `<table class="admin-table"><thead><tr><th>시간</th><th>소속</th><th>신청자</th><th>연락처</th></tr></thead><tbody>` +
+          apps.map(a => {
+            const d = a.ts ? new Date(a.ts).toLocaleString('ko-KR', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '-';
+            return `<tr><td>${escHtml(d)}</td><td><b>${escHtml(a.org)}</b></td><td>${escHtml(a.name)}</td><td>${escHtml(a.phone)}</td></tr>`;
+          }).join('') + `</tbody></table>`;
+      }).catch(() => { listEl.textContent = '신청 내역을 불러오지 못했습니다.'; });
+  }
+
+  function openAdminModal() {
+    if (!adminModalEl) return;
+    adminModalEl.classList.add('show');
+    if (sessionStorage.getItem('brk_admin_ok') === '1') {
+      document.getElementById('adminAuthBox').style.display = 'none';
+      document.getElementById('adminBody').style.display = 'flex';
+      renderAdminTeams();
+      loadAdminApplications();
+    }
+  }
+
+  document.getElementById('btnOpenAdmin')?.addEventListener('click', openAdminModal);
+  document.getElementById('btnCloseAdmin')?.addEventListener('click', () => adminModalEl?.classList.remove('show'));
+  document.getElementById('btnAdminLogin')?.addEventListener('click', () => {
+    const pw = document.getElementById('inAdminPw').value;
+    if (pw === ADMIN_PASS) {
+      sessionStorage.setItem('brk_admin_ok', '1');
+      document.getElementById('adminAuthBox').style.display = 'none';
+      document.getElementById('adminBody').style.display = 'flex';
+      renderAdminTeams();
+      loadAdminApplications();
+    } else {
+      document.getElementById('adminAuthErr').textContent = '비밀번호가 일치하지 않습니다.';
+    }
+  });
+  document.getElementById('btnRefreshApps')?.addEventListener('click', loadAdminApplications);
+  document.getElementById('btnAddTeam')?.addEventListener('click', () => {
+    const code = document.getElementById('inNewTeamCode').value.trim().toLowerCase();
+    const org = document.getElementById('inNewTeamOrg').value.trim();
+    if (!code || !org) return showToast('팀 코드와 소속을 입력해 주세요');
+    const extra = getExtraTeams();
+    extra[code] = { org, name: org, active: true };
+    try { localStorage.setItem('brk_admin_extra_teams_v1', JSON.stringify(extra)); } catch (_) {}
+    renderAdminTeams();
+    const reqText = `승인 팀 추가해줘: 코드=${code}, 소속=${org}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(reqText).catch(() => {});
+    }
+    showToast(`추가됨! 뽀삐에게 보낼 문구도 복사했어요`);
+    document.getElementById('inNewTeamCode').value = '';
+    document.getElementById('inNewTeamOrg').value = '';
+  });
+
+  if (isHashAdmin) openAdminModal();
 })();
 </script>
 </body>
