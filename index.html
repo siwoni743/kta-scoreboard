@@ -1241,6 +1241,34 @@
         </div>
         <div id="queueList" style="font-size:12px; color:var(--muted);">대기 선수 없음</div>
       </div>
+
+      <!-- New: Auto Bracket Generator -->
+      <div class="field-group" style="border-top: 1px solid var(--border); padding-top: 10px; margin-top: 4px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="field-label" style="margin-bottom:0; color:#93c5fd;">🎲 자동 대진표 생성기</div>
+          <span style="font-size:11px; color:var(--muted);" id="drawCount">0명 대기</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="inDrawName" placeholder="이름" style="flex:1;">
+          <input type="text" id="inDrawOrg" placeholder="소속" style="flex:1;">
+          <button class="btn sm" id="btnAddDraw">담기</button>
+        </div>
+        <div id="drawPoolList" style="font-size:11px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px;"></div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-top:2px;">
+          <div style="display:flex; gap:10px; align-items:center; font-size:11px; color:#cbd5e1;">
+            <label style="display:flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="checkbox" id="chkSpreadOrg" checked> 같은 소속 떨어뜨리기
+            </label>
+            <label style="display:flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="checkbox" id="chkDrawReplace" checked> 기존 명단 새로 채우기
+            </label>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn sm red" id="btnClearDraw" style="font-size:11px; padding:4px 8px;">비우기</button>
+            <button class="btn sm primary" id="btnMakeBracket" style="font-size:11px; padding:4px 10px;">🎲 랜덤 대진표 생성</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Right: 5-Judge Touch Scorer & Deductions -->
@@ -1978,6 +2006,16 @@
     return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   }
   function fmtScore(n) { return Number(n || 0).toFixed(3); }
+  function compareRanks(a, b) {
+    if (Math.abs(b.final - a.final) > 1e-6) return b.final - a.final;
+    if (a.isTech3 && b.isTech3 && Array.isArray(a.colAvgs) && Array.isArray(b.colAvgs)) {
+      for (let c = 2; c >= 0; c--) {
+        const diff = (b.colAvgs[c] || 0) - (a.colAvgs[c] || 0);
+        if (Math.abs(diff) > 1e-6) return diff;
+      }
+    }
+    return (b.rawSum || 0) - (a.rawSum || 0);
+  }
   function escHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   }
@@ -2041,7 +2079,7 @@
 
     // Rank Screen (Mode 4)
     const rkList = document.getElementById('rkList');
-    const sortedForBoard = [...state.ranks].sort((a, b) => b.final - a.final || b.rawSum - a.rawSum);
+    const sortedForBoard = [...state.ranks].sort(compareRanks);
     if (sortedForBoard.length === 0) {
       rkList.innerHTML = `<div style="color:#94a3b8; font-size:15px; text-align:center; padding:40px 12px;">아직 순위표에 등록된 선수가 없습니다.</div>`;
     } else {
@@ -2182,7 +2220,11 @@
         document.getElementById('deductBtns').innerHTML = `
           <button class="btn sm red" data-ded="3">미격파 (-3)</button>
           <button class="btn sm red" data-ded="5">넘어짐 (-5)</button>
-          <button class="btn sm red" data-ded="1">시간초과 (-1)</button>
+          <button class="btn sm red" data-ded="5">시간초과 (-5)</button>
+          <button class="btn sm red" data-ded="3">경계선 (-3)</button>
+          <button class="btn sm red" data-ded="1">보조 (-1)</button>
+          <button class="btn sm red" data-ded="2">보조 (-2)</button>
+          <button class="btn sm red" data-ded="3">보조 (-3)</button>
           <button class="btn sm" id="btnResetDeduct">감점 0</button>
         `;
 
@@ -2227,9 +2269,13 @@
         `;
 
         document.getElementById('deductBtns').innerHTML = `
-          <button class="btn sm red" data-ded="1">미격파 (-1)</button>
-          <button class="btn sm red" data-ded="3">착지·손짚음 (-3)</button>
           <button class="btn sm red" data-ded="5">넘어짐 (-5)</button>
+          <button class="btn sm red" data-ded="5">시간초과 (-5)</button>
+          <button class="btn sm red" data-ded="3">경계선 (-3)</button>
+          <button class="btn sm red" data-ded="5">디딤굽힘 (-5)</button>
+          <button class="btn sm red" data-ded="1">보조 (-1)</button>
+          <button class="btn sm red" data-ded="2">보조 (-2)</button>
+          <button class="btn sm red" data-ded="3">보조 (-3)</button>
           <button class="btn sm" id="btnResetDeduct">감점 0</button>
         `;
 
@@ -2290,7 +2336,7 @@
         });
       });
 
-      const sortedRanks = [...state.ranks].sort((a, b) => b.final - a.final || b.rawSum - a.rawSum);
+      const sortedRanks = [...state.ranks].sort(compareRanks);
       document.getElementById('rankCount').textContent = `${sortedRanks.length}명 등록`;
       const tbody = document.getElementById('rankTbody');
       if (sortedRanks.length === 0) {
@@ -2789,6 +2835,71 @@
       render();
     });
 
+    // Auto Bracket Generator logic
+    let drawPool = [];
+    function renderDrawPool() {
+      const cntEl = document.getElementById('drawCount');
+      const listEl = document.getElementById('drawPoolList');
+      if (cntEl) cntEl.textContent = `${drawPool.length}명 담김`;
+      if (!listEl) return;
+      if (drawPool.length === 0) {
+        listEl.innerHTML = '';
+        return;
+      }
+      listEl.innerHTML = drawPool.map((p, idx) => `
+        <span style="display:inline-flex; align-items:center; gap:4px; background:#1e293b; border:1px solid #334155; border-radius:999px; padding:2px 8px; color:#e2e8f0;">
+          ${escHtml(p.player)}<span style="color:#94a3b8;">(${escHtml(p.org)})</span>
+          <button type="button" data-ddel="${idx}" style="background:none; border:none; color:#f87171; cursor:pointer; font-weight:800; padding:0 2px;">×</button>
+        </span>
+      `).join('');
+      listEl.querySelectorAll('[data-ddel]').forEach(b => {
+        b.onclick = () => { drawPool.splice(Number(b.dataset.ddel), 1); renderDrawPool(); };
+      });
+    }
+    function addDrawItem() {
+      const nEl = document.getElementById('inDrawName');
+      const oEl = document.getElementById('inDrawOrg');
+      const p = nEl.value.trim();
+      const o = oEl.value.trim() || state.org || '-';
+      if (!p) return showToast('추첨할 선수 이름을 입력하세요');
+      drawPool.push({ player: p, org: o });
+      nEl.value = '';
+      oEl.value = '';
+      nEl.focus();
+      renderDrawPool();
+    }
+    document.getElementById('btnAddDraw').addEventListener('click', addDrawItem);
+    document.getElementById('inDrawName').addEventListener('keydown', e => { if (e.key === 'Enter') addDrawItem(); });
+    document.getElementById('inDrawOrg').addEventListener('keydown', e => { if (e.key === 'Enter') addDrawItem(); });
+    document.getElementById('btnClearDraw').addEventListener('click', () => {
+      drawPool = [];
+      renderDrawPool();
+    });
+    document.getElementById('btnMakeBracket').addEventListener('click', () => {
+      if (drawPool.length === 0) return showToast('먼저 이름·소속을 담아 주세요!');
+      let arr = drawPool.map(x => ({ ...x }));
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      if (document.getElementById('chkSpreadOrg').checked && arr.length > 2) {
+        for (let pass = 0; pass < 3; pass++) {
+          for (let i = 1; i < arr.length; i++) {
+            if (arr[i].org === arr[i - 1].org) {
+              const swapIdx = arr.findIndex((cand, k) => k > i && cand.org !== arr[i - 1].org);
+              if (swapIdx !== -1) [arr[i], arr[swapIdx]] = [arr[swapIdx], arr[i]];
+            }
+          }
+        }
+      }
+      const replaceMode = document.getElementById('chkDrawReplace').checked;
+      if (replaceMode) state.queue = arr;
+      else state.queue = state.queue.concat(arr);
+      saveKey(LS.queue, state.queue);
+      render();
+      showToast(`🎲 ${arr.length}명 랜덤 대진표 생성 완료!`);
+    });
+
     function openRankDetail(idx) {
       const r = state.ranks[idx];
       if (!r) return;
@@ -2897,7 +3008,7 @@
 
     document.getElementById('btnCsv').addEventListener('click', () => {
       if (state.ranks.length === 0) return showToast('저장할 순위 기록이 없어요');
-      const sorted = [...state.ranks].sort((a, b) => b.final - a.final || b.rawSum - a.rawSum);
+      const sorted = [...state.ranks].sort(compareRanks);
       const lines = [['순위', '선수명', '소속', '종목', '부별', '라운드', '원점수합계', '감점', '최종득점'].join(',')];
       sorted.forEach((r, i) => {
         lines.push([i + 1, r.player, r.org, r.event, r.division, r.round, r.rawSum.toFixed(1), r.deduct > 0 ? -r.deduct : 0, fmtScore(r.final)].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
