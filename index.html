@@ -2680,9 +2680,9 @@
     broadcastSync('play:seqAll');
     const steps = [
       { label: '차렷', delay: 0 },
-      { label: '경례', delay: 1200 },
-      { label: '준비', delay: 2400 },
-      { label: '시작', delay: 3600 }
+      { label: '경례', delay: 720 },
+      { label: '준비', delay: 2060 },
+      { label: '시작', delay: 2700 }
     ];
     steps.forEach((st, idx) => {
       if (idx > 0) {
@@ -2699,7 +2699,7 @@
     seqTimers.push(setTimeout(() => {
       state.cmdOverlayText = '';
       startTimer();
-    }, 4350));
+    }, 3250));
   }
 
   if (!isTvMode) {
