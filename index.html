@@ -1072,6 +1072,21 @@
     align-items: center;
   }
   .judge-links-box.show { display: flex; }
+  .sub-toolbar {
+    display: none;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .sub-toolbar.show { display: flex; }
+  .card {
+    box-shadow: 0 4px 18px rgba(0,0,0,0.22);
+  }
+  .card-desc { display: none; }
 </style>
 </head>
 <body>
@@ -1087,15 +1102,21 @@
       </div>
     </div>
     <div class="top-actions" style="flex-wrap:wrap;">
-      <button class="btn sm" id="btnSoundTarget" title="구령 소리 출력 위치">🔊 소리: 본컴만</button>
-      <button class="btn sm" id="btnToggleSync">무선 연결</button>
-      <button class="btn sm" id="btnCopyTvUrl" title="다른 기기에서 열 TV 주소 복사">🔗 TV주소</button>
-      <button class="btn sm" id="btnJudgeLinks">👨‍⚖️ 심판 링크</button>
-      <button class="btn sm amber" id="btnOpenTv">📺 TV 전광판 새 창</button>
-      <button class="btn sm blue" id="btnFullscreen">전광판만 보기 ⛶</button>
-      <button class="btn sm" id="btnSwitchTeam" title="팀 코드 변경">팀 변경</button>
-      <button class="btn sm" id="btnOpenAdmin" title="팀 신청·승인 관리">⚙️ 관리</button>
+      <button class="btn sm amber" id="btnOpenTv">📺 TV 전광판</button>
+      <button class="btn sm blue" id="btnFullscreen">전체화면 ⛶</button>
+      <button class="btn sm" id="btnToggleToolbar" title="무선·소리·심판링크·팀변경">🔗 연결·설정</button>
+      <button class="btn sm" id="btnOpenFeedback" title="건의사항 보내기">💬 건의</button>
+      <button class="btn sm" id="btnOpenAdmin" title="팀 신청·승인·건의 관리">⚙️ 관리</button>
     </div>
+  </div>
+
+  <!-- Collapsible Sub Toolbar -->
+  <div class="sub-toolbar console-only" id="subToolbar">
+    <button class="btn sm" id="btnSoundTarget" title="구령 소리 출력 위치">🔊 소리: 본컴만</button>
+    <button class="btn sm" id="btnToggleSync">무선 연결</button>
+    <button class="btn sm" id="btnCopyTvUrl" title="다른 기기에서 열 TV 주소 복사">🔗 TV주소</button>
+    <button class="btn sm" id="btnJudgeLinks">👨‍⚖️ 심판 링크</button>
+    <button class="btn sm" id="btnSwitchTeam" title="팀 코드 변경">팀 변경</button>
   </div>
 
   <!-- Judge Links Bar -->
@@ -1191,23 +1212,23 @@
   </div>
 
   <!-- Main Control Bar -->
-  <div class="card console-only">
-    <div class="btn-row">
-      <button class="btn primary" id="btnStartSeq">▶ 경기시작 (구령)</button>
-      <button class="btn blue" id="btnStartDirect">⚡ 타이머 바로시작</button>
+  <div class="card console-only" style="padding:12px 14px; gap:8px;">
+    <div class="btn-row" style="gap:6px;">
+      <button class="btn primary" id="btnStartSeq">▶ 경기시작</button>
+      <button class="btn blue" id="btnStartDirect">⚡ 바로시작</button>
       <button class="btn red" id="btnStop">■ STOP</button>
       <button class="btn" id="btnResetTimer">↺ 리셋</button>
-      <button class="btn amber" id="btnPublishNext">🏆 점수 발표 · 순위 등록 · 다음 선수</button>
+      <button class="btn amber" id="btnPublishNext">🏆 발표·등록·다음</button>
     </div>
-    <div class="btn-row">
-      <button class="btn sm" id="btnTestChuljeon" style="background:#1e3a5f; border-color:#38bdf8;">🔊 출전</button>
-      <button class="btn sm" id="btnTestCharyeot">🔊 차렷</button>
-      <button class="btn sm" id="btnTestGyeongnye">🔊 경례</button>
-      <button class="btn sm" id="btnTestJunbi">🔊 준비</button>
-      <button class="btn sm" id="btnTestSijak">🔊 시작</button>
-      <button class="btn sm" id="btnTestBaro" style="background:#334155; border-color:#64748b;">🔊 바로</button>
-      <button class="btn sm" id="btnTestToejang" style="background:#334155; border-color:#64748b;">🔊 퇴장</button>
-      <button class="btn sm red" id="btnDisqualify">🚫 실격</button>
+    <div class="btn-row" style="gap:5px; padding-top:4px; border-top:1px solid rgba(255,255,255,0.06);">
+      <button class="btn sm" id="btnTestChuljeon">출전</button>
+      <button class="btn sm" id="btnTestCharyeot">차렷</button>
+      <button class="btn sm" id="btnTestGyeongnye">경례</button>
+      <button class="btn sm" id="btnTestJunbi">준비</button>
+      <button class="btn sm" id="btnTestSijak">시작</button>
+      <button class="btn sm" id="btnTestBaro">바로</button>
+      <button class="btn sm" id="btnTestToejang">퇴장</button>
+      <button class="btn sm red" id="btnDisqualify" style="margin-left:auto;">🚫 실격</button>
     </div>
   </div>
 
@@ -1456,6 +1477,13 @@
         <div id="adminAppList" style="font-size:12px; color:#94a3b8;">불러오는 중...</div>
       </div>
       <div class="admin-sec">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <h3 style="margin:0;">💬 들어온 건의사항</h3>
+          <button class="btn sm" id="btnRefreshFeedback">새로고침</button>
+        </div>
+        <div id="adminFeedbackList" style="font-size:12px; color:#94a3b8;">불러오는 중...</div>
+      </div>
+      <div class="admin-sec">
         <h3>✅ 등록된 사용 팀 목록</h3>
         <div style="overflow-x:auto;">
           <table class="admin-table">
@@ -1474,6 +1502,27 @@
         <div style="font-size:11px; color:#5ef272; margin-top:6px;">추가된 팀은 서버에 바로 저장되어 어느 기기에서나 초대 링크나 팀 코드로 즉시 입장할 수 있어요.</div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Feedback Modal -->
+<div class="gate-backdrop" id="feedbackModal">
+  <div class="gate-card" style="max-width:440px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div style="font-size:16px; font-weight:800; color:#f8fafc;">💬 건의사항 보내기</div>
+      <button class="btn sm" id="btnCloseFeedback">닫기 ✕</button>
+    </div>
+    <div style="font-size:12px; color:#94a3b8; margin-bottom:12px;">불편한 점, 오류, 추가했으면 하는 기능을 적어 보내주시면 관리자가 확인합니다.</div>
+    <div class="gate-field">
+      <label class="gate-label">소속 / 작성자 (선택)</label>
+      <input class="gate-input" id="inFeedbackWho" placeholder="예: 삼천포고 홍길동">
+    </div>
+    <div class="gate-field">
+      <label class="gate-label">건의 내용</label>
+      <textarea class="gate-input" id="inFeedbackText" rows="4" placeholder="내용을 자유롭게 적어주세요" style="resize:vertical; font-family:inherit;"></textarea>
+    </div>
+    <button class="gate-btn" id="btnSendFeedback">건의사항 전송</button>
+    <div class="gate-msg" id="feedbackMsg" style="color:#5ef272;"></div>
   </div>
 </div>
 
@@ -3616,13 +3665,91 @@
           return;
         }
         apps.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-        listEl.innerHTML = `<table class="admin-table"><thead><tr><th>시간</th><th>소속</th><th>신청자</th><th>연락처</th></tr></thead><tbody>` +
-          apps.map(a => {
+        listEl.innerHTML = `<table class="admin-table"><thead><tr><th>시간</th><th>소속</th><th>신청자</th><th>연락처</th><th>승인</th></tr></thead><tbody>` +
+          apps.map((a, idx) => {
             const d = a.ts ? new Date(a.ts).toLocaleString('ko-KR', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '-';
-            return `<tr><td>${escHtml(d)}</td><td><b>${escHtml(a.org)}</b></td><td>${escHtml(a.name)}</td><td>${escHtml(a.phone)}</td></tr>`;
+            return `<tr><td>${escHtml(d)}</td><td><b>${escHtml(a.org)}</b></td><td>${escHtml(a.name)}</td><td>${escHtml(a.phone)}</td><td><button class="btn sm blue" data-approve-org="${escHtml(a.org)}" data-approve-idx="${idx}">승인</button></td></tr>`;
           }).join('') + `</tbody></table>`;
+        listEl.querySelectorAll('[data-approve-org]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const orgVal = btn.dataset.approveOrg || '';
+            const orgInput = document.getElementById('inNewTeamOrg');
+            const codeInput = document.getElementById('inNewTeamCode');
+            if (orgInput) orgInput.value = orgVal;
+            if (codeInput) {
+              codeInput.focus();
+              showToast(`'${orgVal}' 소속을 채웠어요! 영문 팀 코드만 넣고 추가를 누르세요.`);
+            }
+          });
+        });
       }).catch(() => { listEl.textContent = '신청 내역을 불러오지 못했습니다.'; });
   }
+
+  const FEEDBACK_INBOX_TOPIC = 'brk_feedback_siwon_2026_inbox';
+  function loadAdminFeedbacks() {
+    const fbEl = document.getElementById('adminFeedbackList');
+    if (!fbEl) return;
+    fbEl.textContent = '불러오는 중...';
+    fetch(`https://ntfy.sh/${FEEDBACK_INBOX_TOPIC}/json?poll=1&since=168h`)
+      .then(r => r.text())
+      .then(txt => {
+        const lines = txt.trim().split('\n').filter(Boolean);
+        const items = [];
+        for (const line of lines) {
+          try {
+            const msg = JSON.parse(line);
+            if (msg.event === 'message' && msg.message) {
+              const p = JSON.parse(msg.message);
+              if (p && p.text) items.push(p);
+            }
+          } catch (_) {}
+        }
+        if (items.length === 0) {
+          fbEl.textContent = '최근 접수된 건의사항이 없습니다.';
+          return;
+        }
+        items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        fbEl.innerHTML = `<table class="admin-table"><thead><tr><th>시간</th><th>작성자/팀</th><th>내용</th></tr></thead><tbody>` +
+          items.map(it => {
+            const d = it.ts ? new Date(it.ts).toLocaleString('ko-KR', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '-';
+            const who = [it.team, it.who].filter(Boolean).join(' · ') || '익명';
+            return `<tr><td>${escHtml(d)}</td><td><b>${escHtml(who)}</b></td><td style="white-space:pre-wrap; text-align:left;">${escHtml(it.text)}</td></tr>`;
+          }).join('') + `</tbody></table>`;
+      }).catch(() => { fbEl.textContent = '건의사항을 불러오지 못했습니다.'; });
+  }
+
+  document.getElementById('btnToggleToolbar')?.addEventListener('click', () => {
+    document.getElementById('subToolbar')?.classList.toggle('show');
+  });
+
+  const feedbackModalEl = document.getElementById('feedbackModal');
+  document.getElementById('btnOpenFeedback')?.addEventListener('click', () => {
+    document.getElementById('feedbackMsg').textContent = '';
+    feedbackModalEl?.classList.add('show');
+  });
+  document.getElementById('btnCloseFeedback')?.addEventListener('click', () => feedbackModalEl?.classList.remove('show'));
+  document.getElementById('btnSendFeedback')?.addEventListener('click', async () => {
+    const who = document.getElementById('inFeedbackWho').value.trim();
+    const text = document.getElementById('inFeedbackText').value.trim();
+    const msgEl = document.getElementById('feedbackMsg');
+    if (!text) {
+      msgEl.style.color = '#ef4444';
+      msgEl.textContent = '건의 내용을 입력해 주세요.';
+      return;
+    }
+    try {
+      await fetch(`https://ntfy.sh/${FEEDBACK_INBOX_TOPIC}`, {
+        method: 'POST',
+        body: JSON.stringify({ who, team: activeTeamCode, text, ts: Date.now() })
+      });
+      msgEl.style.color = '#5ef272';
+      msgEl.textContent = '✅ 건의사항이 관리자에게 전달되었습니다. 감사합니다!';
+      document.getElementById('inFeedbackText').value = '';
+    } catch (_) {
+      msgEl.style.color = '#ef4444';
+      msgEl.textContent = '전송에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+    }
+  });
 
   async function openAdminModal() {
     if (!adminModalEl) return;
@@ -3633,6 +3760,7 @@
       await syncRemoteTeams();
       renderAdminTeams();
       loadAdminApplications();
+      loadAdminFeedbacks();
     }
   }
 
@@ -3647,6 +3775,7 @@
       await syncRemoteTeams();
       renderAdminTeams();
       loadAdminApplications();
+      loadAdminFeedbacks();
     } else {
       document.getElementById('adminAuthErr').textContent = '비밀번호가 일치하지 않습니다.';
     }
@@ -3656,6 +3785,7 @@
     renderAdminTeams();
     loadAdminApplications();
   });
+  document.getElementById('btnRefreshFeedback')?.addEventListener('click', loadAdminFeedbacks);
   document.getElementById('btnAddTeam')?.addEventListener('click', async () => {
     const code = document.getElementById('inNewTeamCode').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
     const org = document.getElementById('inNewTeamOrg').value.trim();
