@@ -1098,7 +1098,7 @@
       <div class="brand-badge">격파</div>
       <div style="min-width:0;">
         <div class="brand-title">격파 채점 프로그램</div>
-        <div class="brand-sub">대한태권도협회 경기규칙 반영 · <span id="activeTeamBadge" style="color:#93c5fd; font-weight:700;">삼천포고 태권도부</span></div>
+        <div class="brand-sub">대한태권도협회 경기규칙 반영 · <span id="activeTeamBadge" style="color:#93c5fd; font-weight:700;">태권도부</span></div>
       </div>
     </div>
     <div class="top-actions" style="flex-wrap:wrap;">
@@ -1158,9 +1158,9 @@
         <div class="board-cell-orange" id="bDivision">수평축 회전 격파</div>
         <div class="board-cell-orange" id="bRound">결선</div>
       </div>
-      <div class="board-org-row" id="bOrg">삼천포고등학교</div>
+      <div class="board-org-row" id="bOrg">OO고등학교</div>
       <div class="board-main" id="boardMain">
-        <div class="board-player-name" id="bPlayer">이시원</div>
+        <div class="board-player-name" id="bPlayer">홍길동</div>
       </div>
       <div class="board-judges-col">
         <div class="j-lamp" id="lamp1">1</div>
@@ -1183,8 +1183,8 @@
           <div class="sc-top-cell" id="scHeaderText">수평축 회전 격파</div>
         </div>
         <div class="sc-sub">
-          <div class="sc-sub-cell" id="scOrg">삼천포고등학교</div>
-          <div class="sc-sub-cell" id="scPlayer">이시원</div>
+          <div class="sc-sub-cell" id="scOrg">OO고등학교</div>
+          <div class="sc-sub-cell" id="scPlayer">홍길동</div>
         </div>
         <div class="sc-body">
           <div class="sc-table" id="scTable"></div>
@@ -1289,11 +1289,11 @@
       <div class="grid-2">
         <div class="field-group">
           <div class="field-label">소속 (학교/도장)</div>
-          <input type="text" id="inOrg" value="삼천포고등학교">
+          <input type="text" id="inOrg" value="OO고등학교">
         </div>
         <div class="field-group">
           <div class="field-label">선수 성명</div>
-          <input type="text" id="inPlayer" value="이시원">
+          <input type="text" id="inPlayer" value="홍길동">
         </div>
       </div>
 
@@ -1303,7 +1303,7 @@
           <button class="btn sm" id="btnToggleBulk" style="font-size:11px; padding:3px 8px;">📋 명단 한꺼번에 넣기</button>
         </div>
         <div id="bulkBox" style="display:none; background:rgba(15,23,42,0.7); border:1px solid var(--border); border-radius:8px; padding:8px;">
-          <textarea id="inBulkQueue" rows="3" placeholder="한 줄에 한 명씩 붙여넣으세요&#10;예) 홍길동, 삼천포고등학교&#10;김철수 삼천포고" style="width:100%; background:#0b1120; color:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:6px 8px; font-size:12px; font-family:inherit; resize:vertical;"></textarea>
+          <textarea id="inBulkQueue" rows="3" placeholder="한 줄에 한 명씩 붙여넣으세요&#10;예) 홍길동, OO고등학교&#10;김철수 OO고" style="width:100%; background:#0b1120; color:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:6px 8px; font-size:12px; font-family:inherit; resize:vertical;"></textarea>
           <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:6px;">
             <button class="btn sm blue" id="btnAddBulk">일괄 추가</button>
           </div>
@@ -1515,7 +1515,7 @@
     <div style="font-size:12px; color:#94a3b8; margin-bottom:12px;">불편한 점, 오류, 추가했으면 하는 기능을 적어 보내주시면 관리자가 확인합니다.</div>
     <div class="gate-field">
       <label class="gate-label">소속 / 작성자 (선택)</label>
-      <input class="gate-input" id="inFeedbackWho" placeholder="예: 삼천포고 홍길동">
+      <input class="gate-input" id="inFeedbackWho" placeholder="예: OO고 홍길동">
     </div>
     <div class="gate-field">
       <label class="gate-label">건의 내용</label>
@@ -1543,7 +1543,7 @@
       <div class="js-badge" id="jsBadge">1심</div>
       <div>
         <div style="font-size:13px; font-weight:800; color:#f8fafc;">심판 전자 채점</div>
-        <div style="font-size:11px; color:var(--muted);" id="jsRoomLabel">방: siwon-kta</div>
+        <div style="font-size:11px; color:var(--muted);" id="jsRoomLabel">방: demo</div>
       </div>
     </div>
     <div class="js-conn" id="jsConn">🟢 연결됨</div>
@@ -1551,8 +1551,8 @@
 
   <div class="js-player-card">
     <div class="js-player-meta" id="jsPlayerMeta">수평축 회전 격파 · 남자고등부 2학년부 · 결선</div>
-    <div class="js-player-name" id="jsPlayerName">이시원</div>
-    <div class="js-player-org" id="jsPlayerOrg">삼천포고등학교</div>
+    <div class="js-player-name" id="jsPlayerName">홍길동</div>
+    <div class="js-player-org" id="jsPlayerOrg">OO고등학교</div>
   </div>
 
   <div class="js-inputs" id="jsInputs"></div>
@@ -1631,7 +1631,7 @@
   let roomCode = '';
   if (!canNetwork) {
     // Offline standalone PC HTML works immediately without gate
-    roomCode = rawQueryTeam || savedTeam || 'siwon';
+    roomCode = rawQueryTeam || savedTeam || 'demo';
   } else if (rawQueryTeam && findTeamInfo(rawQueryTeam)?.active) {
     roomCode = rawQueryTeam;
   } else if (!isTvMode && !isJudgeMode && savedTeam && findTeamInfo(savedTeam)?.active) {
@@ -1639,7 +1639,7 @@
   } else if ((isTvMode || isJudgeMode) && rawQueryTeam) {
     roomCode = rawQueryTeam;
   } else if ((isTvMode || isJudgeMode) && !rawQueryTeam) {
-    roomCode = savedTeam || 'siwon';
+    roomCode = savedTeam || 'demo';
   }
 
   if (roomCode) {
@@ -1668,8 +1668,8 @@
     division: '남자고등부 2학년부',
     round: '결선',
     event: '수평축 회전 격파',
-    org: '삼천포고등학교',
-    player: '이시원',
+    org: 'OO고등학교',
+    player: '홍길동',
     timeLimit: 60,
     timeLeft: 60,
     running: false,
@@ -2944,7 +2944,7 @@
   if (!isTvMode) {
     document.getElementById('btnOpenTv').addEventListener('click', () => {
       const base = location.href.split('#')[0].split('?')[0];
-      const url = `${base}?team=${encodeURIComponent(roomCode || 'siwon')}#tv`;
+      const url = `${base}?team=${encodeURIComponent(roomCode || 'demo')}#tv`;
       const w = window.open(url, 'BREAKING_TV_BOARD', 'width=1280,height=720');
       if (!w) showToast('PC 브라우저에서는 TV 전광판 새 창이 바로 열려요!');
       else { broadcastSync('state'); showToast('TV 전광판 창을 열었어요!'); }
@@ -3148,7 +3148,7 @@
       btn.addEventListener('click', () => {
         const j = btn.dataset.jcopy;
         const base = location.href.split('#')[0].split('?')[0];
-        const jUrl = `${base}?team=${encodeURIComponent(roomCode || 'siwon')}#judge${j}`;
+        const jUrl = `${base}?team=${encodeURIComponent(roomCode || 'demo')}#judge${j}`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(jUrl).then(() => showToast(`${j}심 링크를 복사했어요!`)).catch(() => showToast(jUrl));
         } else {
@@ -3642,47 +3642,107 @@
     });
   }
 
-  function loadAdminApplications() {
+  const HANDLED_APPS_TOPIC = 'brk_handled_apps_siwon_2026_v1';
+  let pendingApproveAppKey = '';
+
+  function getHandledAppsLocal() {
+    try { return JSON.parse(localStorage.getItem('brk_handled_apps_v1') || '{}'); } catch (_) { return {}; }
+  }
+  function saveHandledAppsLocal(obj) {
+    try { localStorage.setItem('brk_handled_apps_v1', JSON.stringify(obj)); } catch (_) {}
+  }
+  async function syncHandledApps() {
+    if (!canNetwork) return getHandledAppsLocal();
+    const map = getHandledAppsLocal();
+    try {
+      const r = await fetch(`https://ntfy.sh/${HANDLED_APPS_TOPIC}/json?poll=1&since=168h`);
+      const txt = await r.text();
+      for (const line of txt.trim().split('\n').filter(Boolean)) {
+        try {
+          const msg = JSON.parse(line);
+          if (msg.event === 'message' && msg.message) {
+            const p = JSON.parse(msg.message);
+            if (p && p.key) map[p.key] = p.status || 'done';
+          }
+        } catch (_) {}
+      }
+      saveHandledAppsLocal(map);
+    } catch (_) {}
+    return map;
+  }
+  async function markAppHandled(key, status) {
+    if (!key) return;
+    const map = getHandledAppsLocal();
+    map[key] = status;
+    saveHandledAppsLocal(map);
+    if (canNetwork) {
+      try {
+        await fetch(`https://ntfy.sh/${HANDLED_APPS_TOPIC}`, {
+          method: 'POST',
+          body: JSON.stringify({ key, status, ts: Date.now() })
+        });
+      } catch (_) {}
+    }
+  }
+
+  async function loadAdminApplications() {
     const listEl = document.getElementById('adminAppList');
     if (!listEl) return;
     listEl.textContent = '불러오는 중...';
-    fetch(`https://ntfy.sh/${REG_INBOX_TOPIC}/json?poll=1&since=72h`)
-      .then(r => r.text())
-      .then(txt => {
-        const lines = txt.trim().split('\n').filter(Boolean);
-        const apps = [];
-        for (const line of lines) {
-          try {
-            const msg = JSON.parse(line);
-            if (msg.event === 'message' && msg.message) {
-              const p = JSON.parse(msg.message);
-              if (p && p.org) apps.push(p);
+    try {
+      const [handledMap, txt] = await Promise.all([
+        syncHandledApps(),
+        fetch(`https://ntfy.sh/${REG_INBOX_TOPIC}/json?poll=1&since=72h`).then(r => r.text())
+      ]);
+      const lines = txt.trim().split('\n').filter(Boolean);
+      const apps = [];
+      for (const line of lines) {
+        try {
+          const msg = JSON.parse(line);
+          if (msg.event === 'message' && msg.message) {
+            const p = JSON.parse(msg.message);
+            if (p && p.org) {
+              const key = `${p.ts || 0}_${p.phone || p.name || p.org}`;
+              if (!handledMap[key]) apps.push(Object.assign({}, p, { _key: key }));
             }
-          } catch (_) {}
-        }
-        if (apps.length === 0) {
-          listEl.textContent = '최근 72시간 내 접수된 사용 신청이 없습니다.';
-          return;
-        }
-        apps.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-        listEl.innerHTML = `<table class="admin-table"><thead><tr><th>시간</th><th>소속</th><th>신청자</th><th>연락처</th><th>승인</th></tr></thead><tbody>` +
-          apps.map((a, idx) => {
-            const d = a.ts ? new Date(a.ts).toLocaleString('ko-KR', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '-';
-            return `<tr><td>${escHtml(d)}</td><td><b>${escHtml(a.org)}</b></td><td>${escHtml(a.name)}</td><td>${escHtml(a.phone)}</td><td><button class="btn sm blue" data-approve-org="${escHtml(a.org)}" data-approve-idx="${idx}">승인</button></td></tr>`;
-          }).join('') + `</tbody></table>`;
-        listEl.querySelectorAll('[data-approve-org]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const orgVal = btn.dataset.approveOrg || '';
-            const orgInput = document.getElementById('inNewTeamOrg');
-            const codeInput = document.getElementById('inNewTeamCode');
-            if (orgInput) orgInput.value = orgVal;
-            if (codeInput) {
-              codeInput.focus();
-              showToast(`'${orgVal}' 소속을 채웠어요! 영문 팀 코드만 넣고 추가를 누르세요.`);
-            }
-          });
+          }
+        } catch (_) {}
+      }
+      if (apps.length === 0) {
+        listEl.textContent = '대기 중인 사용 신청이 없습니다.';
+        return;
+      }
+      apps.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      listEl.innerHTML = `<table class="admin-table"><thead><tr><th>시간</th><th>소속</th><th>신청자</th><th>연락처</th><th>처리</th></tr></thead><tbody>` +
+        apps.map(a => {
+          const d = a.ts ? new Date(a.ts).toLocaleString('ko-KR', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '-';
+          return `<tr><td>${escHtml(d)}</td><td><b>${escHtml(a.org)}</b></td><td>${escHtml(a.name)}</td><td>${escHtml(a.phone)}</td><td style="white-space:nowrap;"><button class="btn sm blue" data-approve-org="${escHtml(a.org)}" data-app-key="${escHtml(a._key)}">승인</button> <button class="btn sm red" data-reject-key="${escHtml(a._key)}" data-reject-org="${escHtml(a.org)}">거절</button></td></tr>`;
+        }).join('') + `</tbody></table>`;
+      listEl.querySelectorAll('[data-approve-org]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const orgVal = btn.dataset.approveOrg || '';
+          pendingApproveAppKey = btn.dataset.appKey || '';
+          const orgInput = document.getElementById('inNewTeamOrg');
+          const codeInput = document.getElementById('inNewTeamCode');
+          if (orgInput) orgInput.value = orgVal;
+          if (codeInput) {
+            codeInput.focus();
+            showToast(`'${orgVal}' 소속을 채웠어요! 아래에 영문 팀 코드를 입력하고 추가를 누르면 승인됩니다.`);
+          }
         });
-      }).catch(() => { listEl.textContent = '신청 내역을 불러오지 못했습니다.'; });
+      });
+      listEl.querySelectorAll('[data-reject-key]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const k = btn.dataset.rejectKey || '';
+          const o = btn.dataset.rejectOrg || '';
+          await markAppHandled(k, 'rejected');
+          showToast(`'${o}' 신청을 거절 처리했어요.`);
+          loadAdminApplications();
+        });
+      });
+    } catch (_) {
+      listEl.textContent = '신청 내역을 불러오지 못했습니다.';
+    }
   }
 
   const FEEDBACK_INBOX_TOPIC = 'brk_feedback_siwon_2026_inbox';
@@ -3791,6 +3851,11 @@
     const org = document.getElementById('inNewTeamOrg').value.trim();
     if (!code || !org) return showToast('영문/숫자 팀 코드와 소속을 입력해 주세요');
     await publishTeamChange(code, org, true, 'upsert');
+    if (pendingApproveAppKey) {
+      await markAppHandled(pendingApproveAppKey, 'approved');
+      pendingApproveAppKey = '';
+      loadAdminApplications();
+    }
     renderAdminTeams();
     const base = location.href.split('#')[0].split('?')[0];
     const inviteUrl = `${base}?team=${encodeURIComponent(code)}`;
