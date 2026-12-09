@@ -1877,12 +1877,16 @@
       .then(txt => {
         const lines = (txt || '').trim().split('\n').filter(Boolean);
         let latest = null;
+        let maxTs = 0;
         for (const line of lines) {
           try {
             const msg = JSON.parse(line);
             if (msg.event === 'message' && msg.message) {
               const p = JSON.parse(msg.message);
-              if (p && p.state && p.ts) latest = p;
+              if (p && p.state && p.ts && p.ts > maxTs) {
+                maxTs = p.ts;
+                latest = p;
+              }
             }
           } catch (_) {}
         }
@@ -1908,21 +1912,25 @@
       return;
     }
     const topic = 'brk_board_' + encodeURIComponent(roomCode);
-    fetch(`https://ntfy.sh/${topic}/json?poll=1&since=30m`)
+    fetch(`https://ntfy.sh/${topic}/json?poll=1&since=10m`)
       .then(r => r.ok ? r.text() : '')
       .then(txt => {
         const lines = (txt || '').trim().split('\n').filter(Boolean);
         let latest = null;
+        let maxTs = lastRemoteTs;
         for (const line of lines) {
           try {
             const msg = JSON.parse(line);
             if (msg.event === 'message' && msg.message) {
               const p = JSON.parse(msg.message);
-              if (p && p.state && p.ts && p.ts >= lastRemoteTs) latest = p;
+              if (p && p.state && p.ts && p.ts >= maxTs) {
+                maxTs = p.ts;
+                latest = p;
+              }
             }
           } catch (_) {}
         }
-        if (latest) {
+        if (latest && latest.ts >= lastRemoteTs) {
           lastRemoteTs = latest.ts;
           applyTvPayload(latest);
           if (isJudgeMode) renderJudgeTerminal();
