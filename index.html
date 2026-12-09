@@ -1129,7 +1129,7 @@
     <button class="btn sm" data-jcopy="3">3심 복사</button>
     <button class="btn sm" data-jcopy="4">4심 복사</button>
     <button class="btn sm" data-jcopy="5">5심 복사</button>
-    <span style="font-size:11px; color:var(--muted);">주소 끝 #judge1 ~ #judge5</span>
+    <input id="judgeLinkPreview" type="text" readonly placeholder="버튼을 누르면 여기에 링크가 표시돼요" style="flex:1; min-width:220px; padding:4px 8px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#e2e8f0; font-size:11px;">
   </div>
 
   <!-- 4 Screen Modes -->
@@ -3265,30 +3265,56 @@
       }
     });
 
+    const PUBLIC_SITE_URL = 'https://siwoni743.github.io/kta-scoreboard/';
+    function getShareBaseUrl() {
+      return (location.protocol === 'https:' || location.protocol === 'http:')
+        ? location.href.split('#')[0].split('?')[0]
+        : PUBLIC_SITE_URL;
+    }
+    function copyTextSafe(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+    function fallbackCopy(text, okMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(ok ? okMsg : text);
+      } catch (_) {
+        showToast(text);
+      }
+    }
+
     document.getElementById('btnCopyTvUrl').addEventListener('click', () => {
       if (!roomCode) return showToast('팀 코드를 먼저 입력해 주세요');
-      const base = location.href.split('#')[0].split('?')[0];
-      const tvUrl = `${base}?team=${encodeURIComponent(roomCode)}#tv`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(tvUrl).then(() => showToast('무선 TV 주소를 복사했어요!')).catch(() => showToast(tvUrl));
-      } else {
-        showToast(tvUrl);
-      }
+      const tvUrl = `${getShareBaseUrl()}?team=${encodeURIComponent(roomCode)}#tv`;
+      copyTextSafe(tvUrl, '무선 TV 주소를 복사했어요!');
     });
 
     document.getElementById('btnJudgeLinks').addEventListener('click', () => {
-      document.getElementById('judgeLinksBox').classList.toggle('show');
+      const box = document.getElementById('judgeLinksBox');
+      box.classList.toggle('show');
+      const prev = document.getElementById('judgeLinkPreview');
+      if (box.classList.contains('show') && prev && !prev.value) {
+        prev.value = `${getShareBaseUrl()}?team=${encodeURIComponent(roomCode || 'siwon')}#judge1`;
+      }
     });
     document.querySelectorAll('[data-jcopy]').forEach(btn => {
       btn.addEventListener('click', () => {
         const j = btn.dataset.jcopy;
-        const base = location.href.split('#')[0].split('?')[0];
-        const jUrl = `${base}?team=${encodeURIComponent(roomCode || 'demo')}#judge${j}`;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(jUrl).then(() => showToast(`${j}심 링크를 복사했어요!`)).catch(() => showToast(jUrl));
-        } else {
-          showToast(jUrl);
-        }
+        const jUrl = `${getShareBaseUrl()}?team=${encodeURIComponent(roomCode || 'siwon')}#judge${j}`;
+        const prev = document.getElementById('judgeLinkPreview');
+        if (prev) { prev.value = jUrl; prev.focus(); prev.select(); }
+        copyTextSafe(jUrl, `${j}심 링크를 복사했어요!`);
       });
     });
 
