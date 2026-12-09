@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="격파 채점">
 <meta name="mobile-web-app-capable" content="yes">
-<title>격파 채점 프로그램</title>
+<title>쿨 스포츠 · 격파 전자 채점 프로그램</title>
 <style>
   :root {
     --bg: #0b0d12;
@@ -1105,13 +1105,14 @@
   <!-- Top Header -->
   <div class="topbar">
     <div class="brand">
-      <div class="brand-badge">격파</div>
+      <div class="brand-badge">쿨 스포츠</div>
       <div style="min-width:0;">
-        <div class="brand-title">격파 채점 프로그램</div>
+        <div class="brand-title">쿨 스포츠 · 격파 채점</div>
         <div class="brand-sub">대한태권도협회 경기규칙 반영 · <span id="activeTeamBadge" style="color:#93c5fd; font-weight:700;">태권도부</span></div>
       </div>
     </div>
     <div class="top-actions" style="flex-wrap:wrap;">
+      <span id="consoleNetBadge" title="클릭해서 서버 연결 테스트" style="font-size:11px; font-weight:700; padding:4px 9px; border-radius:999px; background:rgba(15,23,42,0.8); border:1px solid #334155; color:#94a3b8; cursor:pointer;">📡 대기 중</span>
       <button class="btn sm amber" id="btnOpenTv">📺 TV 전광판</button>
       <span id="demoTimerBadge" style="display:none; font-size:11px; font-weight:800; padding:4px 9px; border-radius:999px; background:rgba(245,158,11,0.2); border:1px solid rgba(245,158,11,0.6); color:#fde047;">⏳ 맛보기 05:00</span>
       <button class="btn sm blue" id="btnFullscreen">전체화면 ⛶</button>
@@ -1457,7 +1458,7 @@
   <div class="gate-card">
     <div class="gate-head">
       <div style="font-size:12px; font-weight:800; color:#60a5fa;">대한태권도협회 경기규칙 반영</div>
-      <h1>격파 채점 프로그램</h1>
+      <h1>쿨 스포츠 · 격파 채점</h1>
       <p>팀별 독립 채점실 · 전광판/심판 무선 연동</p>
     </div>
     <div class="gate-tabs">
@@ -1548,7 +1549,7 @@
 <div class="gate-backdrop" id="guideModal">
   <div class="gate-card" style="max-width:480px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <div style="font-size:16px; font-weight:800; color:#f8fafc;">📖 격파 채점 프로그램 사용법</div>
+      <div style="font-size:16px; font-weight:800; color:#f8fafc;">📖 쿨 스포츠 사용법</div>
       <button class="btn sm" id="btnCloseGuide">닫기 ✕</button>
     </div>
     <div style="display:flex; flex-direction:column; gap:10px; font-size:13px; color:#e2e8f0; line-height:1.5;">
@@ -1608,6 +1609,25 @@
 <audio id="audBaro" src="data:audio/mpeg;base64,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" preload="auto"></audio>
 <audio id="audToejang" src="data:audio/mpeg;base64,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" preload="auto"></audio>
 
+<!-- Console Auth Modal -->
+<div class="gate-backdrop" id="consoleAuthModal">
+  <div class="gate-card" style="max-width:380px;">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+      <span style="font-size:20px;">🔐</span>
+      <div style="font-size:17px; font-weight:800; color:#f8fafc;">쿨 스포츠 본컴 인증</div>
+    </div>
+    <div style="font-size:12px; color:#94a3b8; margin-bottom:14px; line-height:1.5;">
+      본컴 화면은 운영자만 열 수 있어요. 심판이나 다른 기기에서 실수로 열어 기록이 섞이는 걸 막기 위한 인증입니다.
+    </div>
+    <div class="gate-field">
+      <label class="gate-label">본컴 인증 번호</label>
+      <input class="gate-input" id="inConsolePin" type="password" placeholder="인증 번호를 입력하세요" autocomplete="off">
+    </div>
+    <button class="gate-btn" id="btnConsoleAuthSubmit">인증하고 본컴 열기</button>
+    <div id="consoleAuthErr" style="font-size:12px; color:#fca5a5; margin-top:8px; min-height:16px;"></div>
+  </div>
+</div>
+
 <!-- Judge Mobile Terminal (#judge1 ~ #judge5) -->
 <div class="judge-screen" id="judgeScreen">
   <div class="js-header">
@@ -1661,6 +1681,18 @@
   if (isTvMode) document.body.classList.add('tv-mode');
   if (isJudgeMode) document.body.classList.add('judge-mode');
 
+  const CONSOLE_PIN_HASH = '5cfb9469fb47fca3';
+  function hashPin(s) {
+    let h1 = 0x811c9dc5;
+    let h2 = 0x9e3779b9;
+    const salted = 'cool_sports_salt_2026:' + String(s || '');
+    for (let i = 0; i < salted.length; i++) {
+      const c = salted.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 ^ (c + 31), 0x85ebca6b) >>> 0;
+    }
+    return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+  }
   const TECH3_EVENTS = new Set(['수평축 회전 격파', '수직축 회전 격파', '체공도약격파']);
   const DEFAULT_ADMIN_PASS = 'gyeokpa2026!';
   function getAdminPass() {
@@ -1723,6 +1755,9 @@
     roomCode = savedTeam || 'demo';
   }
   const isDemoRoom = canNetwork && (roomCode === 'demo' || /^demo-[a-z0-9]{4}$/.test(roomCode));
+  let consoleAuthed = isTvMode || isJudgeMode || isDemoRoom || !canNetwork || (() => {
+    try { return sessionStorage.getItem('cool_console_auth_v1') === 'ok'; } catch (_) { return false; }
+  })();
 
   if (roomCode) {
     try { localStorage.setItem('brk_active_team_v1', roomCode); } catch (_) {}
@@ -1789,33 +1824,62 @@
   try { bc = new BroadcastChannel(`brk_board_sync_${roomCode || 'default'}`); } catch (_) {}
 
   // Wireless sync via ntfy.sh (HTTPS/WSS port 443) — isolated per team code
-  let wirelessEnabled = canNetwork && !!roomCode;
+  let wirelessEnabled = canNetwork && !!roomCode && consoleAuthed;
   let wsSync = null;
   let reconnectTimer = null;
   let tvTickHandle = null;
   let lastRemoteTs = 0;
+  let lastRemoteSeq = 0;
+  let localSeq = 0;
+
+  function setConsoleNetBadge(status, detail) {
+    const el = document.getElementById('consoleNetBadge');
+    if (!el) return;
+    if (status === 'ok') {
+      el.textContent = '🟢 서버 연결됨';
+      el.style.color = '#86efac';
+      el.style.borderColor = 'rgba(74,222,128,0.45)';
+    } else if (status === 'sending') {
+      el.textContent = '⏳ 전송 중...';
+      el.style.color = '#fde047';
+      el.style.borderColor = 'rgba(250,204,21,0.45)';
+    } else if (status === 'error') {
+      el.textContent = detail ? `🔴 ${detail}` : '🔴 연결 안 됨';
+      el.style.color = '#fca5a5';
+      el.style.borderColor = 'rgba(248,113,113,0.5)';
+    } else {
+      el.textContent = '📡 대기 중';
+      el.style.color = '#94a3b8';
+      el.style.borderColor = '#334155';
+    }
+  }
 
   let syncPostTimer = null;
   let lastSyncReqReplyTs = 0;
 
   function ntfyPostWithRetry(topic, bodyObj, onFail, attempt = 0) {
     const bodyStr = typeof bodyObj === 'string' ? bodyObj : JSON.stringify(bodyObj);
+    if (!isTvMode && !isJudgeMode) setConsoleNetBadge('sending');
     fetch(`https://ntfy.sh/${topic}`, {
       method: 'POST',
       body: bodyStr
     }).then(res => {
-      if (!res.ok) {
+      if (res.ok) {
+        if (!isTvMode && !isJudgeMode) setConsoleNetBadge('ok');
+      } else {
         if (attempt < 2) {
           setTimeout(() => ntfyPostWithRetry(topic, bodyStr, onFail, attempt + 1), (attempt + 1) * 1100);
-        } else if (onFail) {
-          onFail(res.status);
+        } else {
+          if (!isTvMode && !isJudgeMode) setConsoleNetBadge('error', res.status === 429 ? '과부하(429)' : `오류(${res.status})`);
+          if (onFail) onFail(res.status);
         }
       }
     }).catch(() => {
       if (attempt < 2) {
         setTimeout(() => ntfyPostWithRetry(topic, bodyStr, onFail, attempt + 1), (attempt + 1) * 1100);
-      } else if (onFail) {
-        onFail(0);
+      } else {
+        if (!isTvMode && !isJudgeMode) setConsoleNetBadge('error', '네트워크 차단');
+        if (onFail) onFail(0);
       }
     });
   }
@@ -2363,6 +2427,7 @@
     if (isTvMode || isJudgeMode) return;
     const payload = {
       ts: Date.now(),
+      seq: ++localSeq,
       action: action || 'state',
       state: {
         mode: state.mode,
@@ -3388,18 +3453,22 @@
       if (!state.running) state.timeLeft = autoSec;
       saveMeta(); render(); broadcastSync('state');
     });
-    document.getElementById('inDivision').addEventListener('input', e => {
-      state.division = e.target.value;
-      saveMeta(); render(); broadcastSync('state');
-    });
-    document.getElementById('inOrg').addEventListener('input', e => {
-      state.org = e.target.value;
-      saveMeta(); render(); broadcastSync('state');
-    });
-    document.getElementById('inPlayer').addEventListener('input', e => {
-      state.player = e.target.value;
-      saveMeta(); render(); broadcastSync('state');
-    });
+    const bindImeInput = (id, setter) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', e => {
+        setter(e.target.value);
+        saveMeta(); render();
+        if (!e.isComposing) broadcastSync('state');
+      });
+      el.addEventListener('compositionend', e => {
+        setter(e.target.value);
+        saveMeta(); render(); broadcastSync('state');
+      });
+    };
+    bindImeInput('inDivision', v => { state.division = v; });
+    bindImeInput('inOrg', v => { state.org = v; });
+    bindImeInput('inPlayer', v => { state.player = v; });
 
     document.getElementById('btnApplyScore').addEventListener('click', () => {
       const raw = document.getElementById('inJudgeScore').value;
@@ -3917,6 +3986,51 @@
         if (!isBlankNow) broadcastSync('state');
       }
     });
+  }
+
+  const netBadgeEl = document.getElementById('consoleNetBadge');
+  if (netBadgeEl) {
+    netBadgeEl.addEventListener('click', () => {
+      if (!wirelessEnabled || !roomCode) return showToast('무선 연결이 꺼져 있거나 인증 전이에요');
+      broadcastSync('test_ping');
+      showToast('📡 서버 연결 테스트 신호를 보냈어요!');
+    });
+  }
+
+  const consoleAuthModalEl = document.getElementById('consoleAuthModal');
+  function unlockConsoleWithAuth() {
+    consoleAuthed = true;
+    try { sessionStorage.setItem('cool_console_auth_v1', 'ok'); } catch (_) {}
+    if (consoleAuthModalEl) consoleAuthModalEl.classList.remove('open');
+    wirelessEnabled = canNetwork && !!roomCode;
+    if (wirelessEnabled) {
+      connectWireless(true);
+      const isInitialBlank = (state.player === '홍길동' && state.org === 'OO고등학교' && (!state.ranks || state.ranks.length === 0));
+      if (!restoreConsoleFromRemoteIfEmpty() && !isInitialBlank) {
+        broadcastSync('state');
+      }
+    }
+    updateSyncUi();
+  }
+  if (!isTvMode && !isJudgeMode && !consoleAuthed && roomCode && findTeamInfo(roomCode)?.active) {
+    if (consoleAuthModalEl) consoleAuthModalEl.classList.add('open');
+  }
+  const btnConsoleAuth = document.getElementById('btnConsoleAuthSubmit');
+  const inConsolePin = document.getElementById('inConsolePin');
+  if (btnConsoleAuth && inConsolePin) {
+    const tryConsolePin = () => {
+      const val = inConsolePin.value.trim();
+      const errEl = document.getElementById('consoleAuthErr');
+      if (hashPin(val) === CONSOLE_PIN_HASH) {
+        if (errEl) errEl.textContent = '';
+        unlockConsoleWithAuth();
+        showToast('🔓 본컴 인증 완료!');
+      } else {
+        if (errEl) errEl.textContent = '인증 번호가 맞지 않아요.';
+      }
+    };
+    btnConsoleAuth.addEventListener('click', tryConsolePin);
+    inConsolePin.addEventListener('keydown', e => { if (e.key === 'Enter') tryConsolePin(); });
   }
 
   loadSaved();
