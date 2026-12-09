@@ -2246,8 +2246,9 @@
                 if (payload && payload.type === 'judge_score') {
                   applyIncomingJudgeScore(payload);
                 } else if (payload && payload.type === 'sync_request') {
+                  const isBlankNow = (state.player === '홍길동' && state.org === 'OO고등학교' && (!state.ranks || state.ranks.length === 0));
                   const now = Date.now();
-                  if (now - lastSyncReqReplyTs > 2000) {
+                  if (!isBlankNow && now - lastSyncReqReplyTs > 2000) {
                     lastSyncReqReplyTs = now;
                     broadcastSync('sync_reply');
                   }
@@ -3911,7 +3912,10 @@
   if (bc) {
     bc.addEventListener('message', ev => {
       if (ev.data && ev.data.type === 'judge_score') applyIncomingJudgeScore(ev.data);
-      else if (ev.data && ev.data.type === 'sync_request' && !isTvMode && !isJudgeMode) broadcastSync('state');
+      else if (ev.data && ev.data.type === 'sync_request' && !isTvMode && !isJudgeMode) {
+        const isBlankNow = (state.player === '홍길동' && state.org === 'OO고등학교' && (!state.ranks || state.ranks.length === 0));
+        if (!isBlankNow) broadcastSync('state');
+      }
     });
   }
 
