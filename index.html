@@ -1087,7 +1087,17 @@
     box-shadow: 0 4px 18px rgba(0,0,0,0.22);
   }
   .card-desc { display: none; }
+  html.judge-mode .wrap, html.tv-mode .wrap { display: none !important; }
 </style>
+<script>
+(() => {
+  try {
+    const qp = new URLSearchParams(location.search);
+    if (location.hash === '#tv' || qp.get('view') === 'tv') document.documentElement.classList.add('tv-mode');
+    if (/^#judge[1-5]$/.test(location.hash) || /^[1-5]$/.test(qp.get('judge') || '')) document.documentElement.classList.add('judge-mode');
+  } catch (_) {}
+})();
+</script>
 </head>
 <body>
 
@@ -1642,9 +1652,11 @@
 
 <script>
 (() => {
-  const isTvMode = location.hash === '#tv';
+  const _qpInit = new URLSearchParams(location.search);
+  const isTvMode = location.hash === '#tv' || _qpInit.get('view') === 'tv';
   const judgeMatch = location.hash.match(/^#judge([1-5])$/);
-  const judgeNum = judgeMatch ? Number(judgeMatch[1]) : 0;
+  const _qJudge = _qpInit.get('judge');
+  const judgeNum = judgeMatch ? Number(judgeMatch[1]) : (/^[1-5]$/.test(_qJudge || '') ? Number(_qJudge) : 0);
   const isJudgeMode = judgeNum >= 1 && judgeNum <= 5;
   if (isTvMode) document.body.classList.add('tv-mode');
   if (isJudgeMode) document.body.classList.add('judge-mode');
@@ -3450,7 +3462,7 @@
 
     document.getElementById('btnCopyTvUrl').addEventListener('click', () => {
       if (!roomCode) return showToast('팀 코드를 먼저 입력해 주세요');
-      const tvUrl = `${getShareBaseUrl()}?team=${encodeURIComponent(roomCode)}#tv`;
+      const tvUrl = `${getShareBaseUrl()}?team=${encodeURIComponent(roomCode)}&view=tv#tv`;
       copyTextSafe(tvUrl, '무선 TV 주소를 복사했어요!');
     });
 
@@ -3459,13 +3471,13 @@
       box.classList.toggle('show');
       const prev = document.getElementById('judgeLinkPreview');
       if (box.classList.contains('show') && prev && !prev.value) {
-        prev.value = `${getShareBaseUrl()}?team=${encodeURIComponent(roomCode || 'siwon')}#judge1`;
+        prev.value = `${getShareBaseUrl()}?team=${encodeURIComponent(roomCode || 'siwon')}&judge=1#judge1`;
       }
     });
     document.querySelectorAll('[data-jcopy]').forEach(btn => {
       btn.addEventListener('click', () => {
         const j = btn.dataset.jcopy;
-        const jUrl = `${getShareBaseUrl()}?team=${encodeURIComponent(roomCode || 'siwon')}#judge${j}`;
+        const jUrl = `${getShareBaseUrl()}?team=${encodeURIComponent(roomCode || 'siwon')}&judge=${j}#judge${j}`;
         const prev = document.getElementById('judgeLinkPreview');
         if (prev) { prev.value = jUrl; prev.focus(); prev.select(); }
         copyTextSafe(jUrl, `${j}심 링크를 복사했어요!`);
@@ -3901,7 +3913,8 @@
   render();
   if (isJudgeMode) renderJudgeTerminal();
   if (!isTvMode && !isJudgeMode && wirelessEnabled) {
-    if (!restoreConsoleFromRemoteIfEmpty()) {
+    const isInitialBlank = (state.player === '홍길동' && state.org === 'OO고등학교' && (!state.ranks || state.ranks.length === 0));
+    if (!restoreConsoleFromRemoteIfEmpty() && !isInitialBlank) {
       broadcastSync('state');
     }
   }
