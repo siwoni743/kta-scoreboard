@@ -1149,6 +1149,7 @@
     </div>
 
     <div class="board-grid" id="boardGrid">
+      <button id="tvFullscreenBtn" style="display:none; position:fixed; right:14px; bottom:58px; z-index:9999; padding:8px 13px; border-radius:999px; border:1px solid rgba(148,163,184,0.55); background:rgba(15,23,42,0.82); color:#e2e8f0; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.45);">⛶ 전체화면</button>
       <button id="tvAudioUnlockBtn" style="display:none; position:fixed; right:14px; bottom:14px; z-index:9999; padding:10px 14px; border-radius:999px; border:1px solid rgba(250,204,21,0.7); background:rgba(15,23,42,0.88); color:#fde047; font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.45);">🔊 소리 켜기 (터치)</button>
       <!-- Command Overlay (차렷/경례/준비/시작) -->
       <div class="cmd-overlay" id="cmdOverlay">
@@ -1779,20 +1780,48 @@
   let tvTickHandle = null;
   let lastRemoteTs = 0;
 
-  function fetchLatestRemoteState() {
-    if ((!isTvMode && !isJudgeMode) || !wirelessEnabled || !roomCode || !canNetwork) return;
+  let syncPostTimer = null;
+  let lastSyncReqReplyTs = 0;
+
+  function ntfyPostWithRetry(topic, bodyObj, onFail, attempt = 0) {
+    const bodyStr = typeof bodyObj === 'string' ? bodyObj : JSON.stringify(bodyObj);
+    fetch(`https://ntfy.sh/${topic}`, {
+      method: 'POST',
+      body: bodyStr
+    }).then(res => {
+      if (!res.ok) {
+        if (attempt < 2) {
+          setTimeout(() => ntfyPostWithRetry(topic, bodyStr, onFail, attempt + 1), (attempt + 1) * 1100);
+        } else if (onFail) {
+          onFail(res.status);
+        }
+      }
+    }).catch(() => {
+      if (attempt < 2) {
+        setTimeout(() => ntfyPostWithRetry(topic, bodyStr, onFail, attempt + 1), (attempt + 1) * 1100);
+      } else if (onFail) {
+        onFail(0);
+      }
+    });
+  }
+
+  function fetchLatestRemoteState(onDone) {
+    if ((!isTvMode && !isJudgeMode) || !wirelessEnabled || !roomCode || !canNetwork) {
+      if (onDone) onDone(false);
+      return;
+    }
     const topic = 'brk_board_' + encodeURIComponent(roomCode);
-    fetch(`https://ntfy.sh/${topic}/json?poll=1&since=10m`)
-      .then(r => r.text())
+    fetch(`https://ntfy.sh/${topic}/json?poll=1&since=30m`)
+      .then(r => r.ok ? r.text() : '')
       .then(txt => {
-        const lines = txt.trim().split('\n').filter(Boolean);
+        const lines = (txt || '').trim().split('\n').filter(Boolean);
         let latest = null;
         for (const line of lines) {
           try {
             const msg = JSON.parse(line);
             if (msg.event === 'message' && msg.message) {
               const p = JSON.parse(msg.message);
-              if (p && p.ts && p.ts > lastRemoteTs) latest = p;
+              if (p && p.state && p.ts && p.ts >= lastRemoteTs) latest = p;
             }
           } catch (_) {}
         }
@@ -1800,8 +1829,11 @@
           lastRemoteTs = latest.ts;
           applyTvPayload(latest);
           if (isJudgeMode) renderJudgeTerminal();
+          if (onDone) onDone(true);
+        } else {
+          if (onDone) onDone(false);
         }
-      }).catch(() => {});
+      }).catch(() => { if (onDone) onDone(false); });
   }
 
   let wsJudgeSync = null;
@@ -1846,10 +1878,7 @@
       const ackPayload = { type: 'judge_ack', judge: j, txId: payload.txId || '', ts: Date.now() };
       if (bc) { try { bc.postMessage(ackPayload); } catch (_) {} }
       if (wirelessEnabled && roomCode && canNetwork) {
-        fetch(`https://ntfy.sh/brk_board_${encodeURIComponent(roomCode)}`, {
-          method: 'POST',
-          body: JSON.stringify(ackPayload)
-        }).catch(() => {});
+        ntfyPostWithRetry(`brk_board_${encodeURIComponent(roomCode)}`, ackPayload);
       }
       const dedTxt = (j === 1 && state.deduct > 0) ? ` (감점 -${state.deduct})` : '';
       showToast(`✅ ${j}심 점수${dedTxt} 도착!`);
@@ -2055,14 +2084,18 @@
           wsSync = new WebSocket(`wss://ntfy.sh/${topic}/ws?since=10m`);
           wsSync.onopen = () => {
             updateJudgeConnUi('connected');
-            requestConsoleSync();
+            fetchLatestRemoteState(got => {
+              if (!got) requestConsoleSync();
+            });
           };
           wsSync.onmessage = ev => {
             try {
               const msg = JSON.parse(ev.data);
               if (msg.event === 'message' && msg.message) {
                 const payload = JSON.parse(msg.message);
-                if (payload && payload.ts && payload.ts > lastRemoteTs) {
+                if (payload && payload.type === 'judge_ack') {
+                  applyTvPayload(payload);
+                } else if (payload && payload.state && payload.ts && payload.ts >= lastRemoteTs) {
                   lastRemoteTs = payload.ts;
                   applyTvPayload(payload);
                 }
@@ -2083,7 +2116,6 @@
         }
       };
       openWs();
-      fetchLatestRemoteState();
     } else {
       // Console mode: listen for incoming judge scores from #judge1 ~ #judge5
       const jTopic = topic + '_judge';
@@ -2099,7 +2131,11 @@
                 if (payload && payload.type === 'judge_score') {
                   applyIncomingJudgeScore(payload);
                 } else if (payload && payload.type === 'sync_request') {
-                  broadcastSync('state');
+                  const now = Date.now();
+                  if (now - lastSyncReqReplyTs > 2000) {
+                    lastSyncReqReplyTs = now;
+                    broadcastSync('sync_reply');
+                  }
                 }
               }
             } catch (_) {}
@@ -2239,12 +2275,19 @@
     try { localStorage.setItem(LS.sync, JSON.stringify(payload)); } catch (_) {}
     if (wirelessEnabled && roomCode && action !== 'tick_skip') {
       const topic = 'brk_board_' + encodeURIComponent(roomCode);
-      try {
-        fetch(`https://ntfy.sh/${topic}`, {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        }).catch(() => {});
-      } catch (_) {}
+      const isDebounced = (!action || action === 'state');
+      clearTimeout(syncPostTimer);
+      if (isDebounced) {
+        syncPostTimer = setTimeout(() => {
+          ntfyPostWithRetry(topic, payload, code => {
+            showToast(code === 429 ? '⚠️ 전송 요청이 많아 잠시 지연 중이에요 (자동 재시도)' : '⚠️ 무선 전송 연결이 불안정해요');
+          });
+        }, 350);
+      } else {
+        ntfyPostWithRetry(topic, payload, code => {
+          showToast(code === 429 ? '⚠️ 전송 요청이 많아 잠시 지연 중이에요 (자동 재시도)' : '⚠️ 무선 전송 연결이 불안정해요');
+        });
+      }
     }
   }
 
@@ -2368,6 +2411,22 @@
   }
 
   if (isTvMode) {
+    const tvFsBtn = document.getElementById('tvFullscreenBtn');
+    if (tvFsBtn) {
+      const syncFsBtn = () => {
+        tvFsBtn.style.display = document.fullscreenElement ? 'none' : 'block';
+      };
+      syncFsBtn();
+      document.addEventListener('fullscreenchange', syncFsBtn);
+      tvFsBtn.addEventListener('click', () => {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && el.requestFullscreen) {
+          el.requestFullscreen().catch(() => showToast('키보드 F11을 눌러 주세요'));
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+    }
     const tvUnlockBtn = document.getElementById('tvAudioUnlockBtn');
     if (tvUnlockBtn) {
       tvUnlockBtn.style.display = 'block';
@@ -3714,13 +3773,10 @@
       if (bc) { try { bc.postMessage(payload); } catch (_) {} }
       if (wirelessEnabled && roomCode) {
         const jTopic = 'brk_board_' + encodeURIComponent(roomCode) + '_judge';
-        fetch(`https://ntfy.sh/${jTopic}`, {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        }).catch(() => {
+        ntfyPostWithRetry(jTopic, payload, () => {
           clearTimeout(judgeAckTimer);
           if (stEl) {
-            stEl.textContent = '⚠️ 전송 실패 — 다시 눌러 주세요';
+            stEl.textContent = '⚠️ 전송 실패 (서버 혼잡/네트워크) — 2초 후 다시 눌러 주세요';
             stEl.style.color = '#fca5a5';
           }
         });
