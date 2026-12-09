@@ -1608,7 +1608,10 @@
         <div style="font-size:11px; color:var(--muted);" id="jsRoomLabel">방: demo</div>
       </div>
     </div>
-    <div class="js-conn" id="jsConn">🟢 연결됨</div>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <div class="js-conn" id="jsConn">🟢 연결됨</div>
+      <button id="jsManualSyncBtn" style="padding:4px 8px; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; font-size:11px; font-weight:700; cursor:pointer;">🔄</button>
+    </div>
   </div>
 
   <div class="js-player-card">
@@ -1805,6 +1808,88 @@
     });
   }
 
+  let tvPollTimer = null;
+  let judgePollTimer = null;
+  const processedJudgeTxIds = new Set();
+
+  function startBackupPolling() {
+    clearInterval(tvPollTimer);
+    clearInterval(judgePollTimer);
+    if (isTvMode || isJudgeMode) {
+      tvPollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible' && wirelessEnabled && roomCode && canNetwork) {
+          fetchLatestRemoteState();
+        }
+      }, 4000);
+    } else {
+      judgePollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible' && wirelessEnabled && roomCode && canNetwork) {
+          const jTopic = 'brk_board_' + encodeURIComponent(roomCode) + '_judge';
+          fetch(`https://ntfy.sh/${jTopic}/json?poll=1&since=30s`)
+            .then(r => r.ok ? r.text() : '')
+            .then(txt => {
+              const lines = (txt || '').trim().split('\n').filter(Boolean);
+              for (const line of lines) {
+                try {
+                  const msg = JSON.parse(line);
+                  if (msg.event === 'message' && msg.message) {
+                    const p = JSON.parse(msg.message);
+                    if (p && p.type === 'judge_score') applyIncomingJudgeScore(p);
+                  }
+                } catch (_) {}
+              }
+            }).catch(() => {});
+        }
+      }, 4000);
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && (isTvMode || isJudgeMode) && wirelessEnabled) {
+      fetchLatestRemoteState(got => {
+        if (!got && wsSync && wsSync.readyState !== 1) connectWireless(true);
+      });
+    }
+  });
+  window.addEventListener('focus', () => {
+    if ((isTvMode || isJudgeMode) && wirelessEnabled) fetchLatestRemoteState();
+  });
+
+  function restoreConsoleFromRemoteIfEmpty() {
+    if (isTvMode || isJudgeMode || !wirelessEnabled || !roomCode || !canNetwork) return false;
+    const hasLocal = !!(localStorage.getItem(LS.meta) || localStorage.getItem(LS.ranks));
+    if (hasLocal) return false;
+    const topic = 'brk_board_' + encodeURIComponent(roomCode);
+    fetch(`https://ntfy.sh/${topic}/json?poll=1&since=2h`)
+      .then(r => r.ok ? r.text() : '')
+      .then(txt => {
+        const lines = (txt || '').trim().split('\n').filter(Boolean);
+        let latest = null;
+        for (const line of lines) {
+          try {
+            const msg = JSON.parse(line);
+            if (msg.event === 'message' && msg.message) {
+              const p = JSON.parse(msg.message);
+              if (p && p.state && p.ts) latest = p;
+            }
+          } catch (_) {}
+        }
+        if (latest && latest.state) {
+          Object.assign(state, latest.state);
+          saveMeta();
+          saveKey(LS.scores, state.scores);
+          saveKey(LS.singleScores, state.singleScores);
+          saveKey(LS.deduct, state.deduct);
+          saveKey(LS.ranks, state.ranks);
+          render();
+          showToast('☁️ 직전 경기 기록을 복구했어요!');
+        } else {
+          broadcastSync('state');
+        }
+      }).catch(() => {});
+    return true;
+  }
+
   function fetchLatestRemoteState(onDone) {
     if ((!isTvMode && !isJudgeMode) || !wirelessEnabled || !roomCode || !canNetwork) {
       if (onDone) onDone(false);
@@ -1846,6 +1931,14 @@
 
   function applyIncomingJudgeScore(payload) {
     if (isTvMode || isJudgeMode) return;
+    if (payload && payload.txId) {
+      if (processedJudgeTxIds.has(payload.txId)) return;
+      processedJudgeTxIds.add(payload.txId);
+      if (processedJudgeTxIds.size > 200) {
+        const first = processedJudgeTxIds.values().next().value;
+        processedJudgeTxIds.delete(first);
+      }
+    }
     const j = Number(payload && payload.judge);
     if (!(j >= 1 && j <= 5)) return;
     const jIdx = j - 1;
@@ -2116,8 +2209,10 @@
         }
       };
       openWs();
+      startBackupPolling();
     } else {
       // Console mode: listen for incoming judge scores from #judge1 ~ #judge5
+      startBackupPolling();
       const jTopic = topic + '_judge';
       const openJudgeWs = () => {
         if (!wirelessEnabled || isTvMode || isJudgeMode) return;
@@ -3744,6 +3839,15 @@
   }
 
   if (isJudgeMode) {
+    const msBtn = document.getElementById('jsManualSyncBtn');
+    if (msBtn) {
+      msBtn.addEventListener('click', () => {
+        fetchLatestRemoteState(got => {
+          showToast(got ? '🔄 최신 선수 정보를 불러왔어요!' : '본컴에 연결 요청 중...');
+          if (!got) connectWireless(true);
+        });
+      });
+    }
     document.getElementById('jsSubmitBtn').addEventListener('click', () => {
       const txId = Date.now() + '-' + Math.random().toString(36).slice(2, 6);
       pendingJudgeTxId = txId;
@@ -3796,7 +3900,11 @@
   updateSyncUi();
   render();
   if (isJudgeMode) renderJudgeTerminal();
-  if (!isTvMode && !isJudgeMode && wirelessEnabled) broadcastSync('state');
+  if (!isTvMode && !isJudgeMode && wirelessEnabled) {
+    if (!restoreConsoleFromRemoteIfEmpty()) {
+      broadcastSync('state');
+    }
+  }
 
   // --- Team Gate & Admin Management ---
   const teamGateEl = document.getElementById('teamGate');
