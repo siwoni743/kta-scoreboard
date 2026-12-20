@@ -1,9 +1,9 @@
 // main.js — Neon Pet Plaza 3D 미리보기 오케스트레이터 (시나리오 · 카메라 · HTML HUD)
 import * as THREE from '../vendor/three.module.min.js';
-import { buildPlace, addGlow, getMaterial, GLOW_TEX, renderSurfaceCanvas } from './place.js?v=v7';
+import { buildPlace, addGlow, getMaterial, GLOW_TEX, renderSurfaceCanvas } from './place.js?v=v8';
 import {
   createPet, updatePet, createCharacter, makePillar, updatePillar, makeRing, updateRing, Confetti,
-} from './pets.js?v=v7';
+} from './pets.js?v=v8';
 
 const params = new URLSearchParams(location.search);
 const freeMode = params.get('free') === '1' || !params.has('shot');
@@ -298,6 +298,7 @@ function pickHud(opts) {
   }
   if (opts.caption) {
     showOverlay('caption');
+    $('caption').style.maxWidth = '';
     $('caption').innerHTML = opts.caption;
   }
 }
@@ -346,9 +347,9 @@ const scenarios = {
   showcase() {
     clearDyn();
     placeGroup.visible = false;
-    setCamera([0, 52, 68], [0, 2, -14], 42);
+    setCamera([0, 50, 66], [0, 0, -16], 44);
     // 도감 배경 바닥 + 뒤 배경판
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(190, 170), new THREE.MeshStandardMaterial({ color: '#221354', roughness: 0.45, metalness: 0.12 }));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(240, 220), new THREE.MeshStandardMaterial({ color: '#241558', roughness: 0.45, metalness: 0.12 }));
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(0, 0, -16);
     dyn.add(floor);
@@ -364,8 +365,8 @@ const scenarios = {
       bgx.beginPath(); bgx.arc(x, y, r, 0, Math.PI * 2); bgx.fill();
     }
     const bgTex = new THREE.CanvasTexture(bgC); bgTex.colorSpace = THREE.SRGBColorSpace;
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(260, 130), new THREE.MeshBasicMaterial({ map: bgTex, toneMapped: false }));
-    back.position.set(0, 56, -84);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(420, 220), new THREE.MeshBasicMaterial({ map: bgTex, toneMapped: false }));
+    back.position.set(0, 58, -124);
     dyn.add(back);
 
     const groups = [
@@ -376,8 +377,8 @@ const scenarios = {
       ['Mythic', json => json.species.filter(s => s.rarity === 'Mythic')],
     ];
     const tags = $('showcaseTags');
-    const colSpacing = 7.3;
-    const rowSpacing = 15.6;
+    const colSpacing = 9.2;
+    const rowSpacing = 17.0;
     const zStart = 18;
     let row = 0;
     for (const [rarity, filter] of groups) {
@@ -386,23 +387,23 @@ const scenarios = {
       const n = list.length;
       const z = zStart - row * rowSpacing;
       // 등급 행 바닥 네온 라인
-      const line = new THREE.Mesh(new THREE.BoxGeometry(45, 0.12, 0.35), getMaterial(rc, 'Neon', 0));
-      line.position.set(0, 0.07, z + 3.4);
+      const line = new THREE.Mesh(new THREE.BoxGeometry(54, 0.12, 0.4), getMaterial(rc, 'Neon', 0));
+      line.position.set(0, 0.07, z + 4.1);
       dyn.add(line);
-      addGlow(dyn, new THREE.Vector3(0, 0.3, z + 3.4), new THREE.Vector3(46, 3, 3), rc, 0.45);
+      addGlow(dyn, new THREE.Vector3(0, 0.3, z + 4.1), new THREE.Vector3(54, 3, 3), rc, 0.4);
       for (let i = 0; i < n; i++) {
         const sp = list[i];
         const x = (i - (n - 1) / 2) * colSpacing;
         // 받침대
-        const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.7, 0.55, 28), getMaterial('#2b1b5e', 'Marble', 0));
+        const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 3.2, 0.55, 28), getMaterial('#2b1b5e', 'Marble', 0));
         ped.position.set(x, 0.275, z);
         dyn.add(ped);
-        const ringM = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.12, 10, 48), getMaterial(rc, 'Neon', 0));
+        const ringM = new THREE.Mesh(new THREE.TorusGeometry(2.85, 0.13, 10, 48), getMaterial(rc, 'Neon', 0));
         ringM.rotation.x = Math.PI / 2;
         ringM.position.set(x, 0.58, z);
         dyn.add(ringM);
-        addGlow(dyn, new THREE.Vector3(x, 0.65, z), new THREE.Vector3(6.0, 2.0, 6.0), rc, 0.7);
-        const scale = rarity === 'Mythic' ? 1.5 : 1.6;
+        addGlow(dyn, new THREE.Vector3(x, 0.65, z), new THREE.Vector3(7.2, 2.2, 7.2), rc, 0.6);
+        const scale = rarity === 'Mythic' ? 1.72 : 1.86;
         const pet = addPet(sp.id, x, 0.56, z, { rotY: Math.PI, scale, shadow: false });
         if (pet) {
           pet.userData.baseY = 0.56;
@@ -415,39 +416,38 @@ const scenarios = {
         const rate = (PETS_JSON.rarities[rarity].CoinsPerSec || 1);
         tag.innerHTML = `<b>${sp.emoji} ${sp.name}</b><i>${RARITY_NAME[rarity]} · 🪙 ${rate}/초</i>`;
         tags.appendChild(tag);
-        orbitersTop.push({ tag, world: new THREE.Vector3(x, 0.1, z + 3.1) });
+        orbitersTop.push({ tag, world: new THREE.Vector3(x, 0.1, z + 3.75) });
       }
       row += 1;
     }
     hideOverlays();
     showOverlay('showcaseHead');
     showOverlay('showcaseTags');
-    showOverlay('caption');
-    $('caption').innerHTML = '<b>📖 펫 도감</b> — 일반 6 · 레어 6 · 에픽 6 · 전설 6 · 신화 4 (총 28종). 전설·신화는 날개·뿔·왕관·헤일로·회전 링·궤도 행성까지 실제 파츠 1,498개로 제작';
+    document.querySelector('#showcaseHead .sh-sub').innerHTML = '일반 6 · 레어 6 · 에픽 6 · 전설 6 · 신화 4 (총 28종) &nbsp;|&nbsp; 전설·신화는 날개·뿔·왕관·헤일로·회전 링·궤도 행성까지 실제 파츠 1,498개로 제작 &nbsp;|&nbsp; <b>PetsData.luau</b> 그대로 3D 렌더링';
   },
 
   hatch() {
     clearDyn();
     placeGroup.visible = true;
-    setCamera([0, 6.3, 31.5], [0, 4.4, 12], 52);
+    setCamera([0, 6.9, 33.5], [0, 4.3, 11.5], 52);
     addAmbientSparkles();
-    addChar(8.4, 0.62, 15.2, Math.PI - 0.18);
+    addChar(8.9, 0.62, 14.2, Math.PI - 0.15);
     // 부화 등장 펫 (무지개 유니콘) — 화면 왼쪽에 크게 등장
-    const hero = addPet('rainbow_unicorn', -6.8, 1.5, 13.6, { rotY: Math.PI + 0.32, scale: 1.42, shadowR: 2.0 });
-    floaters.push({ obj: hero, base: 1.5, amp: 0.32, speed: 3.0, isPet: true });
+    const hero = addPet('rainbow_unicorn', -7.9, 1.45, 12.8, { rotY: Math.PI + 0.3, scale: 1.45, shadowR: 2.0 });
+    floaters.push({ obj: hero, base: 1.45, amp: 0.32, speed: 3.0, isPet: true });
     // 따라다니는 펫 2마리 (캐릭터 옆)
-    const f1 = addPet('starlight_kitsune', 11.4, 0.25, 19.4, { rotY: Math.PI - 0.35, scale: 1.0 });
-    const f2 = addPet('seraph_angel_cat', 5.4, 0.25, 19.8, { rotY: Math.PI - 0.1, scale: 1.0 });
+    const f1 = addPet('starlight_kitsune', 12.1, 0.25, 17.0, { rotY: Math.PI - 0.35, scale: 0.95 });
+    const f2 = addPet('seraph_angel_cat', 6.2, 0.25, 17.5, { rotY: Math.PI - 0.1, scale: 0.95 });
     floaters.push({ obj: f1, base: 0.25, amp: 0.2, speed: 4.4 });
     floaters.push({ obj: f2, base: 0.25, amp: 0.2, speed: 4.0 });
     // 전설 부화 이펙트 (유니콘 위치)
-    addPillarFx(-6.8, 0.1, 13.6, '#FFB84D', 2.7, 30);
-    addPillarFx(-6.8, 0.1, 13.6, '#FFFFFF', 1.1, 36);
-    addRingFx(-6.8, 0.3, 13.6, '#FFB84D', 3.4);
-    addRingFx(-6.8, 0.3, 13.6, '#FF5CB8', 2.4);
-    addRingFx(-6.8,0.3, 13.6, '#7FE9FF', 4.4);
-    addConfetti(-6.8, 3.2, 13.6, { count: 170, upMin: 10, upMax: 28, spread: 10, lifeMin: 1.5, lifeMax: 2.8, size: 0.85 });
-    addGlow(dyn, new THREE.Vector3(-6.8, 1.6, 13.6), new THREE.Vector3(9, 6, 9), '#FFB84D', 0.45);
+    addPillarFx(-7.9, 0.1, 12.8, '#FFB84D', 2.6, 30);
+    addPillarFx(-7.9, 0.1, 12.8, '#FFF3B0', 1.0, 36);
+    addRingFx(-7.9, 0.3, 12.8, '#FFB84D', 3.4);
+    addRingFx(-7.9, 0.3, 12.8, '#FF5CB8', 2.4);
+    addRingFx(-7.9, 0.3, 12.8, '#7FE9FF', 4.4);
+    addConfetti(-7.9, 3.0, 12.8, { count: 150, upMin: 10, upMax: 26, spread: 9, lifeMin: 1.5, lifeMax: 2.8, size: 0.8 });
+    addGlow(dyn, new THREE.Vector3(-7.9, 1.6, 12.8), new THREE.Vector3(8, 5, 8), '#FFB84D', 0.35);
 
     pickHud({
       top: true, quests: true, bottom: true, coins: '🪙 12,450', boost: '🍀 행운 2배',
@@ -469,20 +469,20 @@ const scenarios = {
   altar() {
     clearDyn();
     placeGroup.visible = true;
-    setCamera([24, 17, 38], [62, 12.5, 0], 52);
+    setCamera([20, 15.5, 25], [62, 12.5, 0], 54);
     addAmbientSparkles();
     // 합체 이펙트 + 네온 펫 탄생
-    addPillarFx(62, 0.9, 0, '#FF4FD8', 3.3, 40);
-    addPillarFx(62, 0.9, 0, '#4FE8FF', 1.5, 50);
-    addPillarFx(62, 0.9, 0, '#FFFFFF', 0.6, 58);
-    addRingFx(62, 1.3, 0, '#FF4FD8', 9.5);
-    addRingFx(62, 1.3, 0, '#4FE8FF', 6.5);
-    addRingFx(62, 1.3, 0, '#FFE066', 12.5);
-    addConfetti(62, 2.6, 0, { count: 220, upMin: 14, upMax: 40, spread: 14, lifeMin: 1.6, lifeMax: 3.1, size: 1.0 });
-    addGlow(dyn, new THREE.Vector3(62, 6, 0), new THREE.Vector3(16, 12, 16), '#FF4FD8', 0.55);
-    const neonShiba = addPet('shiba', 55.2, 3.3, 4.8, { neon: true, rotY: Math.PI / 2 + 0.25, scale: 1.95, shadowR: 2.2 });
-    floaters.push({ obj: neonShiba, base: 3.3, amp: 0.4, speed: 2.8, isPet: true });
-    const neonKit = addPet('starlight_kitsune', 53.6, 1.25, -6.8, { neon: true, rotY: Math.PI / 2, scale: 1.45, shadowR: 2.0 });
+    addPillarFx(62, 0.9, 0, '#FF4FD8', 2.6, 36);
+    addPillarFx(62, 0.9, 0, '#4FE8FF', 1.2, 44);
+    addPillarFx(62, 0.9, 0, '#FFE066', 0.45, 52);
+    addRingFx(62, 1.3, 0, '#FF4FD8', 8.5);
+    addRingFx(62, 1.3, 0, '#4FE8FF', 5.8);
+    addRingFx(62, 1.3, 0, '#FFE066', 11.5);
+    addConfetti(62, 2.6, 0, { count: 170, upMin: 14, upMax: 38, spread: 12, lifeMin: 1.6, lifeMax: 3.1, size: 0.95 });
+    addGlow(dyn, new THREE.Vector3(62, 6, 0), new THREE.Vector3(11, 8, 11), '#FF4FD8', 0.32);
+    const neonShiba = addPet('shiba', 55.8, 3.2, 4.4, { neon: true, rotY: Math.PI / 2 + 0.25, scale: 1.85, shadowR: 2.2 });
+    floaters.push({ obj: neonShiba, base: 3.2, amp: 0.4, speed: 2.8, isPet: true });
+    const neonKit = addPet('starlight_kitsune', 52.6, 1.25, -7.2, { neon: true, rotY: Math.PI / 2, scale: 1.35, shadowR: 2.0 });
     floaters.push({ obj: neonKit, base: 1.25, amp: 0.28, speed: 3.4, isPet: true });
     pickHud({
       top: true, quests: true, bottom: true, coins: '🪙 18,900',
@@ -508,17 +508,18 @@ const scenarios = {
     renderTradeMock();
     showOverlay('tradeModal');
     $('tradeModal').classList.remove('side');
+    $('caption').style.maxWidth = '';
   },
 
   shop() {
     clearDyn();
     placeGroup.visible = true;
-    setCamera([21, 10.5, -33], [-4, 8.2, -61], 56);
+    setCamera([15, 11, -34], [8.5, 8.5, -62], 56);
     addAmbientSparkles();
     // 알 상점 앞 캐릭터 + 따라오는 펫
-    addChar(-7.5, 0.62, -47.0, 0.15);
-    addPet('cheese_cat', -12.0, 0.25, -51.0, { rotY: 0.3, scale: 1.15 });
-    addPet('pink_bunny', -3.6, 0.25, -51.4, { rotY: -0.2, scale: 1.15 });
+    addChar(-9.2, 0.62, -49.0, 0.2);
+    addPet('cheese_cat', -13.2, 0.25, -53.0, { rotY: 0.3, scale: 1.15 });
+    addPet('pink_bunny', -5.2, 0.25, -53.4, { rotY: -0.2, scale: 1.15 });
     pickHud({
       top: true, quests: false, bottom: false, coins: '🪙 12,450', boost: '🍀 행운 2배 · ⚡ 빠른 부화',
       caption: '<b>🏪 상점 · 알 진열대</b> — 왼쪽: 회전하는 알 4종 쇼케이스([E] 알 사기) · 오른쪽: 상점 모달(알/포션·부스트/VIP·로벅스 · Studio 테스트 모드)',
@@ -526,6 +527,7 @@ const scenarios = {
     renderShopGrid('robux');
     showOverlay('shopModal');
     $('shopModal').classList.add('side');
+    $('caption').style.maxWidth = '39vw';
   },
 };
 
@@ -577,8 +579,8 @@ async function main() {
   const fillBar = $('ld-fill');
   fillBar.style.width = '18%';
   const [xmlText, petsData] = await Promise.all([
-    fetch('Neon_Pet_Plaza.rbxlx?v=v7').then((r) => { if (!r.ok) throw new Error('rbxlx fetch ' + r.status); return r.text(); }),
-    fetch('pets.json?v=v7').then((r) => { if (!r.ok) throw new Error('pets.json fetch ' + r.status); return r.json(); }),
+    fetch('Neon_Pet_Plaza.rbxlx?v=v8').then((r) => { if (!r.ok) throw new Error('rbxlx fetch ' + r.status); return r.text(); }),
+    fetch('pets.json?v=v8').then((r) => { if (!r.ok) throw new Error('pets.json fetch ' + r.status); return r.json(); }),
   ]);
   PETS_JSON = petsData;
   for (const sp of petsData.species) speciesById[sp.id] = sp;

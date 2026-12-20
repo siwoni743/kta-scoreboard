@@ -1,6 +1,6 @@
 // pets.js — pets.json (PetsData.luau 와 같은 원본) 으로 3D 펫 모델 조립 · 캐릭터 · 축하 이펙트
 import * as THREE from '../vendor/three.module.min.js';
-import { getMaterial, getGlowMaterial } from './place.js?v=v7';
+import { getMaterial, getGlowMaterial } from './place.js?v=v8';
 
 const PET_GEO = {};
 function petGeo(q) {
@@ -66,14 +66,14 @@ export function createPet(species, opts = {}) {
   let glowCount = 0;
   for (const a of accentParts) {
     const maxDim = Math.max(a.p.s[0], a.p.s[1], a.p.s[2]);
-    if (glowCount >= 10) break;
-    if (maxDim > 2.4) continue;
+    if (glowCount >= 8) break;
+    if (maxDim > 2.0) continue;
     const sp = new THREE.Sprite(getGlowMaterial(a.hex));
-    const sc = Math.max(maxDim * 1.55, 0.7);
+    const sc = Math.max(maxDim * 1.45, 0.65);
     sp.scale.set(sc, sc, 1);
     sp.position.set(a.p.p[0], a.p.p[1], a.p.p[2]);
     sp.material = getGlowMaterial(a.hex).clone();
-    sp.material.opacity = 0.22;
+    sp.material.opacity = 0.18;
     if (a.p.orb) sp.userData.orbit = a.p.orb;
     glowAnchor.add(sp);
     glowCount += 1;
@@ -81,8 +81,8 @@ export function createPet(species, opts = {}) {
   if (opts.neon || species.fx.bright || species.rarity === 'Legendary' || species.rarity === 'Mythic') {
     // 발광 오라 (중심 큰 글로우)
     const aura = new THREE.Sprite(getGlowMaterial(species.fx.aura).clone());
-    aura.material.opacity = opts.neon ? 0.26 : 0.14;
-    const s = opts.neon ? 5.0 : 4.4;
+    aura.material.opacity = opts.neon ? 0.2 : 0.09;
+    const s = opts.neon ? 4.4 : 4.0;
     aura.scale.set(s, s, 1);
     aura.position.set(0, 1.5, 0);
     g.add(aura);
