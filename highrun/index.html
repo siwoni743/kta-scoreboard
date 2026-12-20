@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1420">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="HIGH RUN · 1인칭 3D 당구장 — 4구, 3쿠션, 8볼을 즐기는 극사실주의 웹 당구게임">
+  <title>HIGH RUN · 3D 당구장</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+
+  <!-- 로딩 화면 -->
+  <div id="loading">
+    <div class="logo">HIGH RUN<span>3D 당구장</span></div>
+  </div>
+
+  <!-- 플레이 HUD -->
+  <div id="hud" class="hidden">
+    <div id="hud-tl">
+      <div class="row">
+        <span class="pill mode" id="hud-mode">4구</span>
+        <span class="pill" id="hud-match">연습 모드</span>
+        <span class="pill" id="hud-target">목표 50점</span>
+      </div>
+      <div id="hud-scores">
+        <div class="pcard active" id="pcard-0"><span class="pname">PLAYER 1</span><b id="score-0">0</b></div>
+        <div class="pcard" id="pcard-1"><span class="pname">PLAYER 2</span><b id="score-1">0</b></div>
+      </div>
+      <div id="hud-level">
+        <span class="lv">LV.<b id="hud-lv">1</b></span>
+        <div class="xpbar"><i id="hud-xp"></i></div>
+        <span class="coins">🪙 <b id="hud-coins">0</b></span>
+      </div>
+    </div>
+
+    <div id="hud-tr">
+      <div class="row right">
+        <button class="ic-btn" id="btn-lock" title="마우스 포인터 락">🖱 마우스 락</button>
+        <button class="ic-btn" id="btn-sound" title="소리 켜기/끄기">🔊</button>
+        <button class="ic-btn" id="btn-shop" title="큐 상점">🎱 큐 상점</button>
+        <button class="ic-btn" id="btn-menu" title="메뉴">☰ 메뉴</button>
+      </div>
+      <div id="minimap-wrap" title="탑뷰 크게 보기"><canvas id="minimap" width="360" height="180"></canvas></div>
+    </div>
+
+    <div id="hud-tc">
+      <div id="turn-banner">내 차례</div>
+      <div id="toast"></div>
+      <div id="shot-result"></div>
+    </div>
+
+    <div id="spin-wrap">
+      <div id="spin-pad"><div id="spin-cross"></div><div id="spin-dot"></div></div>
+      <span class="lbl">당점</span>
+    </div>
+
+    <div id="hint">WASD/방향키 이동 · 드래그 시점 · 휠 줌 · Space 샷 · 우클릭 드래그 파워샷</div>
+
+    <div id="hud-br">
+      <div id="power-wrap">
+        <div id="power-track"><div id="power-fill"></div><div id="power-knob"></div></div>
+        <div class="power-labels"><b id="power-val">55</b><span>파워</span></div>
+      </div>
+      <button id="btn-shoot" class="shoot-btn" title="누르고 있으면 파워 충전 · 놓으면 샷"><span>샷</span><small>SPACE</small></button>
+    </div>
+
+    <div id="joystick"><div id="joy-knob"></div></div>
+  </div>
+
+  <!-- 시작 메뉴 -->
+  <div id="menu" class="overlay">
+    <div class="panel menu-panel">
+      <div class="brand">HIGH RUN <small>3D 당구장</small></div>
+      <p class="tagline">1인칭 극사실주의 3D 당구 · 4구 / 3쿠션 / 8볼</p>
+      <div class="section-title">종목 선택</div>
+      <div id="mode-cards" class="mode-cards"></div>
+      <div class="section-title">플레이 방식</div>
+      <div class="seg" id="match-seg">
+        <button data-match="practice" class="active">🎯 혼자 연습</button>
+        <button data-match="duel">👥 2인 대전</button>
+      </div>
+      <button id="btn-start" class="primary">게임 시작</button>
+      <button id="btn-resume" class="ghost hidden" style="width:100%;margin-top:8px;">▶ 진행 중인 게임으로 돌아가기</button>
+      <div class="row spread">
+        <button id="btn-menu-shop" class="ghost">🎱 큐 상점</button>
+        <button id="btn-menu-reset" class="ghost danger">세이브 초기화</button>
+      </div>
+      <div class="mini-help">
+        PC: WASD/방향키 이동 · 마우스 드래그 시점 회전 · 휠 줌 · Space 누르고 놓으면 샷 · 우클릭 드래그 파워샷<br>
+        모바일: 왼쪽 조이스틱 이동 · 오른쪽 드래그 시점 · 샷 버튼(누르고 충전) · 당점 패드 · 미니맵 탑뷰
+      </div>
+    </div>
+  </div>
+
+  <!-- 큐 상점 -->
+  <div id="shop" class="overlay hidden">
+    <div class="panel shop-panel">
+      <div class="shop-head">
+        <div>
+          <h2>🎱 큐대 상점</h2>
+          <p>코인과 레벨로 해금하고 장착하면 1인칭 화면의 큐대가 즉시 바뀝니다. · 광고 없음 · 무료 재화</p>
+        </div>
+        <div class="wallet">
+          <span class="lv">LV.<b id="shop-lv">1</b></span>
+          <span class="coins">🪙 <b id="shop-coins">0</b></span>
+        </div>
+      </div>
+      <div id="cue-list" class="cue-list"></div>
+      <div class="row spread">
+        <span class="shop-note" id="shop-note">득점하면 XP와 코인을 얻습니다 · 점수 10점당 코인 +5</span>
+        <button id="btn-shop-close" class="primary small">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 결과 모달 -->
+  <div id="result" class="overlay hidden">
+    <div class="panel result-panel">
+      <h2 id="result-title">승리!</h2>
+      <p id="result-desc"></p>
+      <div class="row center">
+        <button id="btn-result-again" class="primary small">한 게임 더</button>
+        <button id="btn-result-menu" class="ghost">메인 메뉴</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 콘솔 에러 추적 (실측 검증용)
+  window.__errs = [];
+  window.addEventListener('error', function (e) {
+    window.__errs.push('error: ' + (e.message || e.error || 'unknown'));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    window.__errs.push('rejection: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+  });
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
