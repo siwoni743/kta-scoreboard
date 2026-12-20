@@ -5957,8 +5957,8 @@
               <token name="TextXAlignment">2</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">🏆 NEON PET PLAZA 실시간 랭킹</string>
-              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>10</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>900</XS><XO>0</XO><YS>56</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>10</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>900</XO><YS>0</YS><YO>56</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -5980,8 +5980,8 @@
               <token name="TextXAlignment">0</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">💰 부자 랭킹 TOP 5</string>
-              <UDim2 name="Position"><XS>30</XS><XO>0</XO><YS>76</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>420</XS><XO>0</XO><YS>40</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>30</XO><YS>0</YS><YO>76</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>420</XO><YS>0</YS><YO>40</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -6007,8 +6007,8 @@
 3. -
 4. -
 5. -</string>
-              <UDim2 name="Position"><XS>30</XS><XO>0</XO><YS>124</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>420</XS><XO>0</XO><YS>260</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>30</XO><YS>0</YS><YO>124</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>420</XO><YS>0</YS><YO>260</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -6030,8 +6030,8 @@
               <token name="TextXAlignment">0</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">🌟 전설 · 신화 부화 소식</string>
-              <UDim2 name="Position"><XS>460</XS><XO>0</XO><YS>76</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>420</XS><XO>0</XO><YS>40</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>460</XO><YS>0</YS><YO>76</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>420</XO><YS>0</YS><YO>40</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -6054,8 +6054,8 @@
               <token name="TextYAlignment">0</token>
               <string name="Text">아직 전설 부화가 없습니다!
 첫 주인공이 되어 보세요 ✨</string>
-              <UDim2 name="Position"><XS>460</XS><XO>0</XO><YS>124</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>420</XS><XO>0</XO><YS>260</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>460</XO><YS>0</YS><YO>124</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>420</XO><YS>0</YS><YO>260</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -6768,8 +6768,8 @@
               <token name="TextXAlignment">2</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">🥚 알 상점 &amp; 부화소</string>
-              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>12</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>820</XS><XO>0</XO><YS>78</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>12</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>820</XO><YS>0</YS><YO>78</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -6791,8 +6791,8 @@
               <token name="TextXAlignment">2</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">알을 사면 5초 뒤 부화! · 전설·신화 펫은 서버 전체에 방송돼요</string>
-              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>92</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>820</XS><XO>0</XO><YS>38</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>92</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>820</XO><YS>0</YS><YO>38</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -7093,8 +7093,8 @@
                 <token name="TextXAlignment">2</token>
                 <token name="TextYAlignment">1</token>
                 <string name="Text">기본 알</string>
-                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>6</YS><YO>0</YO></UDim2>
-                <UDim2 name="Size"><XS>300</XS><XO>0</XO><YS>46</YS><YO>0</YO></UDim2>
+                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>6</YO></UDim2>
+                <UDim2 name="Size"><XS>0</XS><XO>300</XO><YS>0</YS><YO>46</YO></UDim2>
                 <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
                 <int name="ZIndex">1</int>
                 <float name="Rotation">0</float>
@@ -7116,8 +7116,8 @@
                 <token name="TextXAlignment">2</token>
                 <token name="TextYAlignment">1</token>
                 <string name="Text">🪙 150</string>
-                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>54</YS><YO>0</YO></UDim2>
-                <UDim2 name="Size"><XS>300</XS><XO>0</XO><YS>40</YS><YO>0</YO></UDim2>
+                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>54</YO></UDim2>
+                <UDim2 name="Size"><XS>0</XS><XO>300</XO><YS>0</YS><YO>40</YO></UDim2>
                 <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
                 <int name="ZIndex">1</int>
                 <float name="Rotation">0</float>
@@ -7450,8 +7450,8 @@
                 <token name="TextXAlignment">2</token>
                 <token name="TextYAlignment">1</token>
                 <string name="Text">레어 알</string>
-                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>6</YS><YO>0</YO></UDim2>
-                <UDim2 name="Size"><XS>300</XS><XO>0</XO><YS>46</YS><YO>0</YO></UDim2>
+                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>6</YO></UDim2>
+                <UDim2 name="Size"><XS>0</XS><XO>300</XO><YS>0</YS><YO>46</YO></UDim2>
                 <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
                 <int name="ZIndex">1</int>
                 <float name="Rotation">0</float>
@@ -7473,8 +7473,8 @@
                 <token name="TextXAlignment">2</token>
                 <token name="TextYAlignment">1</token>
                 <string name="Text">🪙 750</string>
-                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>54</YS><YO>0</YO></UDim2>
-                <UDim2 name="Size"><XS>300</XS><XO>0</XO><YS>40</YS><YO>0</YO></UDim2>
+                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>54</YO></UDim2>
+                <UDim2 name="Size"><XS>0</XS><XO>300</XO><YS>0</YS><YO>40</YO></UDim2>
                 <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
                 <int name="ZIndex">1</int>
                 <float name="Rotation">0</float>
@@ -7807,8 +7807,8 @@
                 <token name="TextXAlignment">2</token>
                 <token name="TextYAlignment">1</token>
                 <string name="Text">로얄 알</string>
-                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>6</YS><YO>0</YO></UDim2>
-                <UDim2 name="Size"><XS>300</XS><XO>0</XO><YS>46</YS><YO>0</YO></UDim2>
+                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>6</YO></UDim2>
+                <UDim2 name="Size"><XS>0</XS><XO>300</XO><YS>0</YS><YO>46</YO></UDim2>
                 <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
                 <int name="ZIndex">1</int>
                 <float name="Rotation">0</float>
@@ -7830,8 +7830,8 @@
                 <token name="TextXAlignment">2</token>
                 <token name="TextYAlignment">1</token>
                 <string name="Text">🪙 3,500</string>
-                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>54</YS><YO>0</YO></UDim2>
-                <UDim2 name="Size"><XS>300</XS><XO>0</XO><YS>40</YS><YO>0</YO></UDim2>
+                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>54</YO></UDim2>
+                <UDim2 name="Size"><XS>0</XS><XO>300</XO><YS>0</YS><YO>40</YO></UDim2>
                 <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
                 <int name="ZIndex">1</int>
                 <float name="Rotation">0</float>
@@ -8164,8 +8164,8 @@
                 <token name="TextXAlignment">2</token>
                 <token name="TextYAlignment">1</token>
                 <string name="Text">다이아몬드 알</string>
-                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>6</YS><YO>0</YO></UDim2>
-                <UDim2 name="Size"><XS>300</XS><XO>0</XO><YS>46</YS><YO>0</YO></UDim2>
+                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>6</YO></UDim2>
+                <UDim2 name="Size"><XS>0</XS><XO>300</XO><YS>0</YS><YO>46</YO></UDim2>
                 <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
                 <int name="ZIndex">1</int>
                 <float name="Rotation">0</float>
@@ -8187,8 +8187,8 @@
                 <token name="TextXAlignment">2</token>
                 <token name="TextYAlignment">1</token>
                 <string name="Text">💎 99 R$</string>
-                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>54</YS><YO>0</YO></UDim2>
-                <UDim2 name="Size"><XS>300</XS><XO>0</XO><YS>40</YS><YO>0</YO></UDim2>
+                <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>54</YO></UDim2>
+                <UDim2 name="Size"><XS>0</XS><XO>300</XO><YS>0</YS><YO>40</YO></UDim2>
                 <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
                 <int name="ZIndex">1</int>
                 <float name="Rotation">0</float>
@@ -9342,8 +9342,8 @@
               <token name="TextXAlignment">2</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">✨ 네온 합체 제단</string>
-              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>10</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>640</XS><XO>0</XO><YS>72</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>10</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>640</XO><YS>0</YS><YO>72</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -9365,8 +9365,8 @@
               <token name="TextXAlignment">2</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">같은 종류의 펫 4마리를 모아 네온 펫으로 진화! (코인 3배)</string>
-              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>84</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>640</XS><XO>0</XO><YS>36</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>84</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>640</XO><YS>0</YS><YO>36</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -9915,8 +9915,8 @@
               <token name="TextXAlignment">2</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">🧪 포션 &amp; VIP 부스</string>
-              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>10</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>720</XS><XO>0</XO><YS>72</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>10</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>720</XO><YS>0</YS><YO>72</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -9938,8 +9938,8 @@
               <token name="TextXAlignment">2</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">🐴 Ride 물약 · 🍀 행운 2배 · ⚡ 빠른 부화 · 👑 VIP 패스</string>
-              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>86</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>720</XS><XO>0</XO><YS>36</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>86</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>720</XO><YS>0</YS><YO>36</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -10088,8 +10088,8 @@
               <token name="TextXAlignment">2</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">🐴 Ride 물약</string>
-              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>4</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>360</XS><XO>0</XO><YS>44</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>4</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>360</XO><YS>0</YS><YO>44</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -10111,8 +10111,8 @@
               <token name="TextXAlignment">2</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">펫에 적용 → 타고 다니기!</string>
-              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>48</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>360</XS><XO>0</XO><YS>34</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>48</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>360</XO><YS>0</YS><YO>34</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -10261,8 +10261,8 @@
               <token name="TextXAlignment">2</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">🍀 행운 2배</string>
-              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>4</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>360</XS><XO>0</XO><YS>44</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>4</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>360</XO><YS>0</YS><YO>44</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -10284,8 +10284,8 @@
               <token name="TextXAlignment">2</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">희귀 펫 확률 업 (10분)</string>
-              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>48</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>360</XS><XO>0</XO><YS>34</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>48</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>360</XO><YS>0</YS><YO>34</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -10434,8 +10434,8 @@
               <token name="TextXAlignment">2</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">⚡ 빠른 부화</string>
-              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>4</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>360</XS><XO>0</XO><YS>44</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>4</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>360</XO><YS>0</YS><YO>44</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -10457,8 +10457,8 @@
               <token name="TextXAlignment">2</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">부화 시간 절반!</string>
-              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>48</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>360</XS><XO>0</XO><YS>34</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>48</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>360</XO><YS>0</YS><YO>34</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -14577,8 +14577,8 @@
               <token name="TextXAlignment">2</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">🌈 NEON PET PLAZA</string>
-              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>4</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>900</XS><XO>0</XO><YS>84</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>4</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>900</XO><YS>0</YS><YO>84</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>
@@ -14600,8 +14600,8 @@
               <token name="TextXAlignment">2</token>
               <token name="TextYAlignment">1</token>
               <string name="Text">알 까기 · 네온 합체 · 펫 거래 광장</string>
-              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>88</YS><YO>0</YO></UDim2>
-              <UDim2 name="Size"><XS>900</XS><XO>0</XO><YS>40</YS><YO>0</YO></UDim2>
+              <UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>88</YO></UDim2>
+              <UDim2 name="Size"><XS>0</XS><XO>900</XO><YS>0</YS><YO>40</YO></UDim2>
               <Vector2 name="AnchorPoint"><X>0</X><Y>0</Y></Vector2>
               <int name="ZIndex">1</int>
               <float name="Rotation">0</float>

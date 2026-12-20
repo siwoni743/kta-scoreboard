@@ -1,6 +1,6 @@
 // pets.js — pets.json (PetsData.luau 와 같은 원본) 으로 3D 펫 모델 조립 · 캐릭터 · 축하 이펙트
 import * as THREE from '../vendor/three.module.min.js';
-import { getMaterial, getGlowMaterial } from './place.js?v=v5';
+import { getMaterial, getGlowMaterial } from './place.js?v=v6';
 
 const PET_GEO = {};
 function petGeo(q) {
