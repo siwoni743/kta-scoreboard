@@ -535,7 +535,7 @@ export async function loadPlaceScene(url, hooks = {}) {
   scene.background = new THREE.Color(0x0a0f17);
 
   const root = doc.documentElement;
-  const info = { parts: 0, surfaceGuis: 0, labels: 0, skippedInvisible: 0, names: {}, partsByName: {}, partsByPath: {}, balls: [], leds: [], floorParts: [] };
+  const info = { parts: 0, surfaceGuis: 0, labels: 0, skippedInvisible: 0, names: {}, partsByName: {}, partsByPath: {}, balls: [], aoDiscs: [], leds: [], floorParts: [] };
   const matCache = new Map();
   let total = 0;
   function progress() {
@@ -718,14 +718,18 @@ export async function loadPlaceScene(url, hooks = {}) {
             mesh = new THREE.Mesh(new THREE.SphereGeometry(size[0] * 0.5, 36, 24), mat);
             mesh.castShadow = true;
             mesh.receiveShadow = true;
-            // 천 위 접촉 AO 디스크
+            // 천 위 접촉 AO 디스크 (v14: 공 직경 0.32 studs 에 맞춰 축소)
             const aoMat = new THREE.MeshBasicMaterial({ map: T.ao, transparent: true, opacity: 0.62, depthWrite: false, toneMapped: true });
-            const ao = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), aoMat);
+            const aoSize = Math.max(0.5, size[0] * 1.85);
+            const ao = new THREE.Mesh(new THREE.PlaneGeometry(aoSize, aoSize), aoMat);
             ao.rotation.x = -Math.PI / 2;
-            ao.position.set(posEl.X, posEl.Y - size[0] * 0.5 + 0.008, posEl.Z);
+            ao.position.set(posEl.X, posEl.Y - size[0] * 0.5 + 0.003, posEl.Z);
             ao.renderOrder = 1;
+            ao.name = curPath + ':AO';
             scene.add(ao);
-            info.balls.push({ x: posEl.X, y: posEl.Y, z: posEl.Z, color: rgb });
+            info.balls.push({ x: posEl.X, y: posEl.Y, z: posEl.Z, color: rgb, path: curPath });
+            if (!info.aoDiscs) info.aoDiscs = [];
+            info.aoDiscs.push({ mesh: ao, path: curPath });
           } else {
             let geo;
             if (shape === 0) {

@@ -159,3 +159,106 @@ canvas#scene.hidden { display: none; }
 /* ── 사진 느낌 비네트 ── */
 #vignette { position: fixed; inset: 0; pointer-events: none; z-index: 15;
   background: radial-gradient(120% 105% at 50% 46%, rgba(0,0,0,0) 58%, rgba(8,10,16,0.30) 100%); }
+
+/* ══════════ v14 1인칭 HUD: 상단 바 · 당구공 당점 UI · 집중 모드 ══════════ */
+#fp-hud .fph-top .vip { background: linear-gradient(90deg, #c9921a, #ffd34d); color: #241800; font-weight: 900;
+  padding: 0.25vh 0.55vw; border-radius: 2vh; font-size: 1.25vh; }
+#fp-hud .fph-vipnote { position: absolute; left: 1.2vw; top: 6.4vh; background: #ffd34d; color: #241800; font-weight: 900;
+  font-size: 1.2vh; padding: 0.45vh 0.7vw; border-radius: 0.5vh; box-shadow: 0 0.3vh 1vh rgba(0,0,0,.35); }
+
+.fph-topbar { position: absolute; top: 1.3vh; left: 50%; transform: translateX(-50%); display: flex; gap: 0.45vw;
+  background: rgba(11, 19, 34, .72); border: 1px solid rgba(90, 140, 210, .35); border-radius: 1vh; padding: 0.55vh 0.6vw;
+  pointer-events: auto; backdrop-filter: blur(4px); }
+.fph-topbar button { font-family: inherit; font-size: 1.3vh; font-weight: 800; color: #eaf2ff; background: #16233a;
+  border: 1px solid #2a4266; border-radius: 0.6vh; padding: 0.85vh 0.95vw; cursor: pointer; white-space: nowrap; }
+.fph-topbar button:hover { background: #1f3352; }
+.fph-topbar button.active { background: #3a2e10; border-color: #ffd34d; color: #ffe9a3; }
+.fph-topbar button.exit { background: #b93a32; border-color: #e26a5f; }
+.fph-topbar button.off { background: #2a2f3a; color: #8d99ad; }
+
+#fp-hud .fph-hint { position: absolute; top: 7.1vh; left: 50%; transform: translateX(-50%); bottom: auto;
+  background: rgba(11, 19, 34, .58); padding: 0.55vh 1.1vw; border-radius: 0.7vh; color: #eaf2ff; white-space: nowrap; font-size: 1.35vh; }
+.fph-focus-badge { position: absolute; top: 11.2vh; left: 50%; transform: translateX(-50%); background: rgba(60, 46, 12, .85);
+  border: 1px solid rgba(255, 211, 77, .55); color: #ffe9a3; font-size: 1.2vh; font-weight: 700; padding: 0.45vh 0.9vw; border-radius: 0.6vh; }
+.fph-legend { position: absolute; top: 15.2vh; left: 50%; transform: translateX(-50%); display: flex; gap: 0.9vw;
+  background: rgba(11, 19, 34, .55); padding: 0.5vh 0.9vw; border-radius: 0.6vh; font-size: 1.15vh; color: #cfe2ff; white-space: nowrap; }
+.fph-legend span { display: inline-flex; align-items: center; gap: 0.35vw; }
+.fph-legend .lg { display: inline-block; width: 1.6vw; height: 0.42vh; border-radius: 0.3vh; }
+.fph-legend .lg.aim { background: #3ac1ff; }
+.fph-legend .lg.ghost { width: 1.0vh; height: 1.0vh; border-radius: 50%; background: rgba(207, 239, 255, .45); border: 1px solid #9fe4ff; }
+.fph-legend .lg.obj { background: #ffb020; }
+.fph-legend .lg.b1 { background: #ff4fd8; }
+.fph-legend .lg.b2 { background: #ffd34d; }
+
+/* 당점 — 실제 당구공 모양(원형 그라데이션 · 하이라이트 · 빨간 타격점) */
+#fp-hud .fph-spin { left: 1.2vw; bottom: 2.4vh; width: 13.5vw; height: 29vh; flex-direction: column; gap: 0.6vh; }
+#fp-hud .fph-spin .ball { position: relative; width: 12.2vh; height: 12.2vh; border-radius: 50%; margin-top: 0.4vh;
+  background: radial-gradient(circle at 33% 28%, #ffffff 0%, #f6f7fa 26%, #d3d8e2 55%, #a3acba 78%, #6c7684 100%);
+  box-shadow: inset -0.55vh -0.75vh 1.3vh rgba(48, 58, 78, .42), inset 0.35vh 0.4vh 0.8vh rgba(255, 255, 255, .85), 0 0.55vh 1.4vh rgba(0, 0, 0, .5);
+  border: 0.22vh solid #7f8896; }
+#fp-hud .fph-spin .ball .dot { position: absolute; left: 62%; top: 36%; width: 2.7vh; height: 2.7vh; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff6b5e 0%, #e8261e 55%, #a3120c 100%); border: 0.3vh solid #ffffff;
+  transform: translate(-50%, -50%); box-shadow: 0 0 1.1vh rgba(232, 38, 30, .65), 0 0.2vh 0.5vh rgba(0, 0, 0, .5); }
+#fp-hud .fph-spin .hint { position: static; font-size: 1.12vh; color: #9fb3cc; }
+
+/* 테스트 샷 버튼 (Web Audio) — 우측 파워 패널 위 */
+#audio-test-shot { position: absolute; right: 1.2vw; bottom: 27.2vh; pointer-events: auto; cursor: pointer; font-family: inherit;
+  font-size: 1.25vh; font-weight: 800; color: #ffe9a3; background: linear-gradient(180deg, #2a3a5a, #16233a);
+  border: 1px solid #ffd34d; border-radius: 0.7vh; padding: 0.8vh 0.9vw; box-shadow: 0 0.4vh 1.2vh rgba(0, 0, 0, .4); }
+#audio-test-shot:hover { background: #31456c; }
+#fp-hud .fph-power .shot { cursor: pointer; pointer-events: auto; }
+
+/* ══════════ v14 큐대 상점 모달 미리보기 (뽑기 상자 · VIP 패스) ══════════ */
+#shop-ui { display: flex; align-items: center; justify-content: center; background: radial-gradient(120% 120% at 50% 0%, #14243c 0%, #070d17 70%); height: 100vh; }
+.sp-modal { width: 84vw; height: 88vh; background: #0b1322; border: 1px solid #22375a; border-radius: 1vh; padding: 1.2vh 1.2vw;
+  display: flex; flex-direction: column; box-shadow: 0 2vh 6vh rgba(0, 0, 0, .6); }
+.sp-head { display: flex; align-items: center; gap: 1vw; }
+.sp-title { font-size: 2vh; font-weight: 900; color: #fff; flex: 1; }
+.sp-coins { color: #ffd34d; font-weight: 900; font-size: 1.8vh; }
+.sp-close { background: #d93a32; color: #fff; width: 3vh; height: 3vh; display: inline-flex; align-items: center; justify-content: center; border-radius: 0.4vh; font-weight: 900; }
+.sp-tabs { display: flex; gap: 0.6vw; margin-top: 1.1vh; }
+.sp-tab { background: #16233a; color: #cfe2ff; padding: 0.9vh 1.6vw; border-radius: 0.6vh; font-weight: 800; font-size: 1.6vh; cursor: pointer; }
+.sp-tab.active { background: #1e9fe6; color: #fff; }
+.sp-panel { flex: 1; background: #0e1626; border-radius: 0.8vh; margin-top: 1vh; padding: 1.2vh 1.1vw; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+.sp-skinrow { display: flex; align-items: center; gap: 1vw; background: #16233a; border-radius: 0.6vh; padding: 0.9vh 1vw; margin-bottom: 0.55vh; font-size: 1.5vh; }
+.sp-skinrow b { width: 16%; color: #fff; }
+.sp-skinrow .fx { width: 30%; color: #9fd3ff; }
+.sp-skinrow .price { width: 18%; color: #ffd34d; text-align: center; font-weight: 800; }
+.sp-skinrow .sp-btn { width: 16%; margin-left: auto; text-align: center; padding: 0.8vh 0; }
+.sp-btn { display: inline-block; border-radius: 0.6vh; font-weight: 900; color: #241800; background: #f0a01e; cursor: pointer; text-align: center; }
+.sp-btn.orange { background: #f0a01e; color: #241800; }
+.sp-btn.pink { background: #d94a8c; color: #fff; }
+.sp-btn.gold { background: #d9a21b; color: #241800; padding: 1.2vh 1.6vw; font-size: 1.6vh; }
+.sp-btn.blue { background: #1e9fe6; color: #fff; padding: 1.2vh 1.4vw; font-size: 1.6vh; }
+.sp-btn.gray { background: #485468; color: #cfe2ff; }
+.sp-btn.dark { background: #16233a; color: #cfe2ff; border: 1px solid #2a4266; padding: 1vh 0.9vw; font-size: 1.4vh; }
+.sp-btn.goldborder { border-color: #ffd34d; color: #ffe9a3; background: #3a2e10; }
+.sp-gacha-title { font-size: 1.8vh; font-weight: 900; color: #fff; margin-bottom: 1vh; }
+.sp-gacha-grid { display: flex; gap: 1vw; flex: 0 0 42vh; }
+.sp-odds { flex: 1.4; background: #131f36; border-radius: 0.7vh; padding: 1.2vh 1.1vw; }
+.odds-row { display: flex; align-items: center; gap: 1vw; padding: 0.75vh 0.8vw; border-radius: 0.5vh; margin-bottom: 0.55vh; background: rgba(255, 255, 255, .04); font-size: 1.7vh; }
+.odds-row b { width: 7vw; }
+.odds-row.leg b { color: #ffd34d; }
+.odds-row.epic b { color: #c07dff; }
+.odds-row.rare b { color: #5abeff; }
+.odds-row.common b { color: #d2e1f0; }
+.odds-row span { color: #cfe2ff; }
+.sp-odds p { margin-top: 1.1vh; font-size: 1.3vh; color: #9fb3cc; line-height: 1.6; }
+.sp-resultbox { flex: 1; background: #131f36; border-radius: 0.7vh; padding: 1.2vh 1vw; display: flex; flex-direction: column; }
+.sp-resultbox small { color: #cfe2ff; font-size: 1.4vh; font-weight: 800; margin-bottom: 0.8vh; }
+#shop-result { font-family: inherit; color: #fff; font-size: 1.45vh; line-height: 1.65; white-space: pre-wrap; margin: 0; }
+.sp-btns { display: flex; gap: 0.9vw; margin-top: 1.4vh; }
+.sp-btn.big { flex: 0 0 24vw; padding: 1.5vh 1vw; font-size: 1.8vh; line-height: 1.45; }
+.sp-btn.big b { font-size: 2.2vh; }
+.sp-note { margin-top: auto; color: #6f8fb5; font-size: 1.3vh; line-height: 1.6; }
+.sp-vip-title { font-size: 1.9vh; font-weight: 900; color: #ffd34d; margin-bottom: 1vh; }
+.sp-vip-grid { display: flex; gap: 1vw; }
+.sp-benefits { flex: 1; background: #131f36; border-radius: 0.7vh; padding: 1.4vh 1.2vw; font-size: 1.8vh; line-height: 2.1; color: #fff; }
+.sp-vip-side { flex: 1.25; display: flex; flex-direction: column; gap: 0.9vh; }
+.sp-vip-status { background: #3c2e0c; color: #ffdc6e; font-weight: 800; font-size: 1.6vh; padding: 1.1vh 1vw; border-radius: 0.6vh; }
+.sp-vip-actions { display: flex; gap: 0.8vw; }
+.sp-vip-actions .sp-btn { flex: 1; }
+.sp-aimtoggle { background: #1b3a5c; color: #fff; font-weight: 800; font-size: 1.6vh; padding: 1vh 1vw; border-radius: 0.6vh; text-align: center; }
+.sp-product-title { color: #9fb3cc; font-size: 1.4vh; margin-top: 0.4vh; }
+.sp-products { display: flex; gap: 0.6vw; flex-wrap: wrap; }
+.sp-products .sp-btn { flex: 1 1 18%; }
