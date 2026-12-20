@@ -561,7 +561,7 @@ export async function loadPlaceScene(url, hooks = {}) {
       mat = new THREE.MeshPhysicalMaterial({
         color: 0xffffff, map: T.marble.map, roughnessMap: T.marble.roughnessMap, bumpMap: T.marble.bumpMap, bumpScale: 0.35,
         roughness: 0.30, metalness: 0.08, clearcoat: 0.45, clearcoatRoughness: 0.12,
-        envMapIntensity: 1.15, transparent, opacity,
+        envMapIntensity: 0.8, transparent, opacity,
       });
       mat.userData.uvTile = T.marble.tile;
     } else if (materialId === MAT_IDS.FABRIC) {
@@ -606,8 +606,8 @@ export async function loadPlaceScene(url, hooks = {}) {
       });
     } else if (materialId === MAT_IDS.GLASS) {
       mat = new THREE.MeshPhysicalMaterial({
-        color: col, roughness: 0.05, metalness: 0.0, transparent: true, opacity: Math.max(0.16, opacity * 0.72),
-        depthWrite: false, envMapIntensity: 1.6, clearcoat: 1.0, clearcoatRoughness: 0.04,
+        color: col, roughness: 0.04, metalness: 0.0, transparent: true, opacity: Math.max(0.12, opacity * 0.42),
+        depthWrite: false, envMapIntensity: 1.25, clearcoat: 1.0, clearcoatRoughness: 0.04,
         specularIntensity: 1.0, side: THREE.DoubleSide,
       });
     } else if (materialId === MAT_IDS.NEON) {
@@ -624,7 +624,7 @@ export async function loadPlaceScene(url, hooks = {}) {
       // SmoothPlastic / Plastic / 기타 — 새틴 플라스틱
       mat = new THREE.MeshPhysicalMaterial({
         color: col, roughness: 0.42, metalness: 0.05, clearcoat: 0.35, clearcoatRoughness: 0.25,
-        envMapIntensity: 0.85, transparent, opacity,
+        envMapIntensity: 0.5, transparent, opacity,
       });
     }
     matCache.set(key, mat);
@@ -803,11 +803,11 @@ export async function loadPlaceScene(url, hooks = {}) {
 
   // ── 조명 ──────────────────────────────────────────────────
   // 실내 형광등 느낌: 위에서 내려오는 키 라이트(그림자) + 부드러운 스카이 필 + 따뜻한 필.
-  const hemi = new THREE.HemisphereLight(0xfff8ef, 0xa99a80, 0.18);
+  const hemi = new THREE.HemisphereLight(0xfff8ef, 0xa99a80, 0.10);
   scene.add(hemi);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.02));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.015));
 
-  const key = new THREE.DirectionalLight(0xfff3e4, 0.84);
+  const key = new THREE.DirectionalLight(0xfff3e4, 0.86);
   key.position.set(16, 44, 10);
   key.target.position.set(0, 0, 0);
   key.castShadow = true;
@@ -819,17 +819,21 @@ export async function loadPlaceScene(url, hooks = {}) {
   key.shadow.normalBias = 0.06;
   scene.add(key, key.target);
 
-  const fill1 = new THREE.DirectionalLight(0xffeeda, 0.20);
-  fill1.position.set(-34, 30, 26);
-  scene.add(fill1);
-  const fill2 = new THREE.DirectionalLight(0xd9e6ff, 0.16);
-  fill2.position.set(-14, 26, -34);
-  scene.add(fill2);
-  const fill3 = new THREE.DirectionalLight(0xffffff, 0.10);
-  fill3.position.set(30, 20, -20);
-  scene.add(fill3);
+  // 벽 4면을 고르게 밝히는 형광등 확산광 (그림자 없음)
+  const fillN = new THREE.DirectionalLight(0xfff4e6, 0.34); // 남쪽에서 북쪽 벽으로
+  fillN.position.set(0, 24, 70);
+  scene.add(fillN);
+  const fillE = new THREE.DirectionalLight(0xfff1de, 0.40); // 서쪽에서 동쪽(황토 창가 벽)으로
+  fillE.position.set(-70, 22, 0);
+  scene.add(fillE);
+  const fillW = new THREE.DirectionalLight(0xfff2e2, 0.34); // 동쪽에서 서쪽(카운터 벽)으로
+  fillW.position.set(70, 22, 0);
+  scene.add(fillW);
+  const fillS = new THREE.DirectionalLight(0xdde8ff, 0.30); // 북쪽에서 남쪽 벽으로
+  fillS.position.set(0, 22, -70);
+  scene.add(fillS);
   // 천장 반사광(아래→위): 흰 천장 텍스와 테이블 하부를 밝혀 실내 반사광 느낌
-  const bounce = new THREE.DirectionalLight(0xfff8ee, 0.62);
+  const bounce = new THREE.DirectionalLight(0xfff8ee, 0.86);
   bounce.position.set(0, -30, 0);
   bounce.target.position.set(0, 10, 0);
   scene.add(bounce, bounce.target);
