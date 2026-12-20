@@ -1,6 +1,6 @@
 // preview.js — MVP_Billiard_Club.rbxlx 기반 Three.js 미리보기 (4개 뷰 + 자유 360° 뷰어)
 import * as THREE from '../vendor/three.module.min.js';
-import { loadPlaceScene, makeCameraFromPart } from './place.js?v=v9';
+import { loadPlaceScene, makeCameraFromPart } from './place.js?v=v10';
 
 const params = new URLSearchParams(location.search);
 const VIEW = params.get('view') || 'free';
@@ -280,6 +280,9 @@ async function main() {
   }
   if (ldFill) ldFill.style.width = '100%';
   document.getElementById('loading').classList.add('hidden');
+  if (IS_SHOT) {
+    document.body.style.cursor = 'none';
+  }
   window.__placeInfo = {
     parts: ctx.info.parts,
     surfaceGuis: ctx.info.surfaceGuis,
