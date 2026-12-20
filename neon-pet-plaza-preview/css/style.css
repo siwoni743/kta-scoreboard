@@ -154,8 +154,8 @@ button { font-family: inherit; cursor: pointer; border: none; }
   background: rgba(27, 20, 64, 0.82); border: 1.5px solid var(--rc, #fff); border-radius: 1.1vmin;
   padding: 0.35vmin 0.9vmin; box-shadow: 0 0 1.2vmin rgba(0,0,0,0.45);
 }
-.stag b { display: block; font-size: 1.72vmin; font-weight: 900; color: #fff; }
-.stag i { display: block; font-style: normal; font-size: 1.25vmin; font-weight: 800; color: var(--rc, #fff); letter-spacing: 0.06em; }
+.stag b { display: block; font-size: 1.5vmin; font-weight: 900; color: #fff; }
+.stag i { display: block; font-style: normal; font-size: 1.15vmin; font-weight: 800; color: var(--rc, #fff); letter-spacing: 0.05em; }
 .stag em { display: block; font-style: normal; font-size: 1.1vmin; font-weight: 600; color: #cfc8f0; }
 
 /* ── 모달 공용 ── */
@@ -185,7 +185,7 @@ button { font-family: inherit; cursor: pointer; border: none; }
 .t-slots { position: absolute; left: 2.6%; top: 15.5%; width: 43%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9vmin; }
 .t-slots.their { left: 54.4%; }
 .t-slot {
-  height: 11.2vmin; background: #2b1b5e; border: 1.6px solid #7fe9ff; border-radius: 1.1vmin;
+  height: 10.6vmin; background: #2b1b5e; border: 1.6px solid #7fe9ff; border-radius: 1.1vmin;
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
   font-size: 1.35vmin; font-weight: 800; line-height: 1.2; padding: 0.3vmin; overflow: hidden;
 }
@@ -193,9 +193,9 @@ button { font-family: inherit; cursor: pointer; border: none; }
 .t-slot .emoji { font-size: 2.7vmin; line-height: 1.05; }
 .t-slot.empty { color: #8c82be; font-size: 2.4vmin; }
 .t-slot.sel { box-shadow: 0 0 1.6vmin rgba(127, 233, 255, 0.6); }
-.t-list-title { position: absolute; left: 2.8%; top: 41.5%; font-size: 1.55vmin; font-weight: 700; color: #b8ffc8; }
+.t-list-title { position: absolute; left: 2.8%; top: 44%; font-size: 1.55vmin; font-weight: 700; color: #b8ffc8; }
 .t-list {
-  position: absolute; left: 2.6%; top: 45.5%; width: 43%; height: 40%; overflow: hidden;
+  position: absolute; left: 2.6%; top: 47.6%; width: 43%; height: 37.5%; overflow: hidden;
   background: rgba(18, 13, 51, 0.85); border-radius: 1vmin; padding: 0.7vmin; display: flex; flex-direction: column; gap: 0.5vmin;
 }
 .t-item { background: #2b1b5e; border-radius: 0.9vmin; padding: 0.55vmin 0.9vmin; font-size: 1.5vmin; font-weight: 800; display: flex; align-items: center; gap: 0.8vmin; }

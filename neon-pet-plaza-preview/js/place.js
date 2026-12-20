@@ -76,7 +76,7 @@ export function getMaterial(hex, matName, transparency = 0) {
 export function getGlowMaterial(hex) {
   if (spriteMatCache.has(hex)) return spriteMatCache.get(hex);
   const mat = new THREE.SpriteMaterial({
-    map: GLOW_TEX, color: new THREE.Color(hex), transparent: true, opacity: 0.3,
+    map: GLOW_TEX, color: new THREE.Color(hex), transparent: true, opacity: 0.24,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
   });
   spriteMatCache.set(hex, mat);
@@ -86,7 +86,7 @@ export function getGlowMaterial(hex) {
 export function addGlow(parent, pos, size, hex, strength = 1) {
   const s = new THREE.Sprite(getGlowMaterial(hex));
   const maxDim = Math.max(size.x, size.y, size.z);
-  const sc = maxDim * 1.75 * strength;
+  const sc = maxDim * 1.6 * strength;
   s.scale.set(sc, sc, 1);
   s.position.copy(pos);
   parent.add(s);
@@ -248,7 +248,7 @@ function renderSurfaceCanvas(canvasW, canvasH, labels) {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
   tex.needsUpdate = true;
-  return tex;
+  return { tex, canvas: c };
 }
 
 const FACE_INFO = {
@@ -262,7 +262,10 @@ const FACE_INFO = {
 };
 
 function buildSurfaceJob(job, group) {
-  const tex = renderSurfaceCanvas(job.canvas[0], job.canvas[1], job.labels);
+  const res = renderSurfaceCanvas(job.canvas[0], job.canvas[1], job.labels);
+  const tex = res.tex;
+  job.canvasEl = res.canvas;
+  job.planeInfo = null;
   const fi = FACE_INFO[job.face] ? FACE_INFO[job.face](job.size) : FACE_INFO[5](job.size);
   const geo = new THREE.PlaneGeometry(fi.w, fi.h);
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, side: THREE.FrontSide });
@@ -278,6 +281,7 @@ function buildSurfaceJob(job, group) {
   mesh.matrixWorldNeedsUpdate = true;
   mesh.renderOrder = 3;
   group.add(mesh);
+  job.planeInfo = { world: world.elements.slice(), meshName: mesh.name };
 }
 
 // ── 메인 파서 ─────────────────────────────────────────────────
@@ -385,5 +389,5 @@ export function buildPlace(scene, xmlText, opts = {}) {
   }
   for (const job of surfaceJobs) buildSurfaceJob(job, group);
 
-  return { group, named, stats };
+  return { group, named, stats, surfaceJobs };
 }

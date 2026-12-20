@@ -1,6 +1,6 @@
 // pets.js — pets.json (PetsData.luau 와 같은 원본) 으로 3D 펫 모델 조립 · 캐릭터 · 축하 이펙트
 import * as THREE from '../vendor/three.module.min.js';
-import { getMaterial, getGlowMaterial } from './place.js?v=v2';
+import { getMaterial, getGlowMaterial } from './place.js?v=v3';
 
 const PET_GEO = {};
 function petGeo(q) {
@@ -66,14 +66,14 @@ export function createPet(species, opts = {}) {
   let glowCount = 0;
   for (const a of accentParts) {
     const maxDim = Math.max(a.p.s[0], a.p.s[1], a.p.s[2]);
-    if (glowCount > 26) break;
-    if (maxDim > 6) continue;
+    if (glowCount >= 10) break;
+    if (maxDim > 2.4) continue;
     const sp = new THREE.Sprite(getGlowMaterial(a.hex));
-    const sc = Math.max(maxDim * 2.1, 0.85);
+    const sc = Math.max(maxDim * 1.55, 0.7);
     sp.scale.set(sc, sc, 1);
     sp.position.set(a.p.p[0], a.p.p[1], a.p.p[2]);
     sp.material = getGlowMaterial(a.hex).clone();
-    sp.material.opacity = 0.3;
+    sp.material.opacity = 0.22;
     if (a.p.orb) sp.userData.orbit = a.p.orb;
     glowAnchor.add(sp);
     glowCount += 1;
@@ -81,8 +81,8 @@ export function createPet(species, opts = {}) {
   if (opts.neon || species.fx.bright || species.rarity === 'Legendary' || species.rarity === 'Mythic') {
     // 발광 오라 (중심 큰 글로우)
     const aura = new THREE.Sprite(getGlowMaterial(species.fx.aura).clone());
-    aura.material.opacity = opts.neon ? 0.36 : 0.22;
-    const s = opts.neon ? 6.2 : 5.2;
+    aura.material.opacity = opts.neon ? 0.26 : 0.14;
+    const s = opts.neon ? 5.0 : 4.4;
     aura.scale.set(s, s, 1);
     aura.position.set(0, 1.5, 0);
     g.add(aura);
@@ -163,13 +163,13 @@ export function makePillar(colorHex, radius = 5, height = 60) {
   const grp = new THREE.Group();
   const outer = new THREE.Mesh(
     new THREE.CylinderGeometry(radius, radius * 1.15, height, 28, 1, true),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide, toneMapped: false })
   );
   outer.position.y = height / 2;
   grp.add(outer);
   const core = new THREE.Mesh(
     new THREE.CylinderGeometry(radius * 0.36, radius * 0.42, height * 0.92, 20, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide, toneMapped: false })
   );
   core.position.y = height * 0.46;
   grp.add(core);
@@ -181,7 +181,7 @@ export function updatePillar(pillar, t) {
   const d = pillar.userData;
   const k = 1 + Math.sin(t * 3.1) * 0.08;
   d.outer.scale.set(k, 1, k);
-  d.outer.material.opacity = 0.28 + 0.1 * Math.sin(t * 5.2);
+  d.outer.material.opacity = 0.11 + 0.04 * Math.sin(t * 5.2);
   d.core.scale.set(1 + Math.sin(t * 6.0 + 1) * 0.18, 1, 1 + Math.sin(t * 6.0 + 1) * 0.18);
 }
 
@@ -190,7 +190,7 @@ export function makeRing(colorHex, radius = 6) {
   const holder = new THREE.Group();
   const mesh = new THREE.Mesh(
     new THREE.TorusGeometry(1, 0.055, 10, 72),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
   );
   mesh.rotation.x = Math.PI / 2;
   mesh.scale.setScalar(radius);
@@ -204,7 +204,7 @@ export function updateRing(holder, t) {
   const cyc = ((t * 0.55 + d.phase) % 1);
   const s = d.baseRadius * (0.55 + cyc * 1.35);
   d.mesh.scale.setScalar(s);
-  d.mesh.material.opacity = 0.85 * (1 - cyc);
+  d.mesh.material.opacity = 0.6 * (1 - cyc);
 }
 
 // 폭죽 파티클 (연속 분사 — 스크린샷 순간에도 항상 반짝임)
