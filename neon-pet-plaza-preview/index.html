@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🥚 Neon Pet Plaza · Roblox 3D 미리보기 (Neon_Pet_Plaza.rbxlx)</title>
+  <link rel="stylesheet" href="css/style.css?v=v1">
+</head>
+<body data-shot="overview">
+  <canvas id="scene" aria-label="Neon Pet Plaza 3D 미리보기"></canvas>
+  <div id="vignette"></div>
+
+  <!-- 로딩 -->
+  <div id="loading">
+    <div class="ld-card">
+      <div class="ld-logo">🌈 NEON <span>PET PLAZA</span></div>
+      <div class="ld-sub">Neon_Pet_Plaza.rbxlx 파싱 · 28종 펫 모델 · 화려한 광장 구성 중…</div>
+      <div class="ld-bar"><i id="ld-fill"></i></div>
+    </div>
+  </div>
+
+  <!-- 시나리오 툴바 (자유 미리보기에서만) -->
+  <div id="toolbar" class="hidden">
+    <div class="tb-title">🥚 Neon Pet Plaza · <b>Neon_Pet_Plaza.rbxlx</b> 3D 미리보기</div>
+    <div class="tb-buttons">
+      <button data-shot="overview" class="active">🌈 광장 전경</button>
+      <button data-shot="showcase">📖 펫 도감 28종</button>
+      <button data-shot="hatch">✨ 전설 부화</button>
+      <button data-shot="altar">🔮 네온 제단</button>
+      <button data-shot="trade">🤝 거래 UI</button>
+      <button data-shot="shop">🏪 상점 UI</button>
+    </div>
+    <div class="tb-hint">드래그: 360° 회전 · 휠: 확대/축소 · 모든 3D 는 .rbxlx 파트 777개 + 28종 펫 파츠 1,498개를 그대로 렌더링</div>
+  </div>
+
+  <!-- ── 인게임 HUD (상단 한 줄 바 · 퀘스트 · 하단 버튼) ── -->
+  <div id="hudTop" class="hud hidden">
+    <div class="topbar">
+      <div class="coins" id="coinsLabel">🪙 12,450</div>
+      <div class="boost" id="boostLabel">🍀 행운 2배 · 🧪 Studio 테스트</div>
+      <div class="vip" id="vipTag">👑 VIP</div>
+      <div class="topbtns">
+        <button class="tb tb-pink">🥚 펫 가방</button>
+        <button class="tb tb-blue">🏪 상점</button>
+        <button class="tb tb-purple">🤝 거래</button>
+        <button class="tb tb-gold">✨ 네온 제단</button>
+        <button class="tb tb-navy">🔊 소리 ON</button>
+      </div>
+    </div>
+    <div class="guide">🕹 WASD 이동 · E 상호작용 · 상단 메뉴에서 가방 / 상점 / 거래 / 네온 제단</div>
+  </div>
+
+  <aside id="hudQuests" class="hud hidden">
+    <h3>📜 미니 퀘스트</h3>
+    <div class="quest">
+      <span>코인 10개 모으기</span>
+      <div class="bar"><i style="width:70%"></i></div>
+      <em>보상 🪙 +300</em>
+    </div>
+    <div class="quest">
+      <span>알 1개 까기</span>
+      <div class="bar"><i style="width:100%; background:#6BE36B"></i></div>
+      <em>완료! 다음 퀘스트로 교체됨</em>
+    </div>
+    <div class="quest">
+      <span>펫 쓰다듬기 또는 타기 1회</span>
+      <div class="bar"><i style="width:0%"></i></div>
+      <em>보상 🪙 +200</em>
+    </div>
+  </aside>
+
+  <div id="hudBottom" class="hud hidden">
+    <button class="act blue">🖐 펫 쓰다듬기</button>
+    <button class="act purple">🐴 타기</button>
+  </div>
+
+  <div id="banner" class="hidden">
+    <span id="bannerText">🌟 시원 님이 [전설] 무지개 유니콘 을(를) 부화했습니다!</span>
+  </div>
+
+  <div id="toast" class="hidden">❤️ 무지개 유니콘 를 쓰다듬었어요!</div>
+
+  <!-- ── 부화 결과 대형 카드 ── -->
+  <div id="hatchCard" class="hidden">
+    <div class="hc-rarity" id="hcRarity">✨ 전설 ✨</div>
+    <div class="hc-emoji" id="hcEmoji">🦄</div>
+    <div class="hc-name" id="hcName">무지개 유니콘</div>
+    <div class="hc-desc" id="hcDesc">NEW! 펫 가방에 추가되었습니다 ✨</div>
+    <div class="hc-stats" id="hcStats">🪙 +25 /초 · 전설 등급 · 무지개 갈기·날개·꼬리</div>
+    <div class="hc-btn">확인</div>
+    <div class="hc-new">NEW!</div>
+  </div>
+
+  <div id="hatchBar" class="hidden">
+    <span id="hatchLabel">🥚 로얄 알 부화 중... 2.4초</span>
+    <button id="hatchNow">⚡ 즉시 부화!</button>
+  </div>
+
+  <!-- ── 펫 도감 헤더 ── -->
+  <div id="showcaseHead" class="hidden">
+    <div class="sh-title">📖 펫 도감 <span>— 전체 28종</span></div>
+    <div class="sh-sub">일반 6 · 레어 6 · 에픽 6 · 전설 6 · 신화 4 &nbsp;|&nbsp; 실제 <b>PetsData.luau</b> 파츠 1,498개를 그대로 3D 렌더링</div>
+  </div>
+  <div id="showcaseTags"></div>
+
+  <!-- ── 거래 모달 ── -->
+  <div id="tradeModal" class="modal hidden">
+    <div class="panel trade-panel">
+      <div class="m-title">🤝 실시간 거래</div>
+      <div class="m-partner" id="tradePartner">상대: 트레이더 밀로 (NPC)</div>
+      <button class="m-close">닫기 ✕</button>
+      <div class="t-names">
+        <div class="t-my">나 <span class="ok">✅ 수락함</span></div>
+        <div class="t-their">트레이더 밀로 <span class="ok">✅ 수락함</span></div>
+      </div>
+      <div class="t-slots" id="mySlots"></div>
+      <div class="t-slots their" id="theirSlots"></div>
+      <div class="t-list-title">내 펫 · 물약 (눌러서 등록)</div>
+      <div class="t-list" id="tradeMyList"></div>
+      <div class="t-info" id="tradeInfo"></div>
+      <div class="t-status">⏳ 거래 성사까지...</div>
+      <div class="t-count">3</div>
+      <button class="t-btn accept">✅ 수락됨</button>
+      <button class="t-btn cancel">취소</button>
+    </div>
+  </div>
+
+  <!-- ── 상점 모달 ── -->
+  <div id="shopModal" class="modal hidden">
+    <div class="panel shop-panel">
+      <div class="m-title">🏪 상점</div>
+      <div class="m-coins">🪙 12,450</div>
+      <button class="m-close">닫기 ✕</button>
+      <div class="shop-tabs">
+        <button class="stab active" data-tab="eggs">🥚 알 상점</button>
+        <button class="stab" data-tab="potions">🧪 포션·부스트</button>
+        <button class="stab" data-tab="robux">👑 VIP·로벅스</button>
+      </div>
+      <div class="shop-grid" id="shopGrid"></div>
+      <div class="shop-hint">🧪 Studio 테스트 모드: 로벅스 상품도 무료로 체험할 수 있어요! (라이브 배포 시 Config.StudioTestMode = false)</div>
+    </div>
+  </div>
+
+  <div id="caption" class="hidden"></div>
+
+  <script type="module" src="js/main.js?v=v1"></script>
+</body>
+</html>

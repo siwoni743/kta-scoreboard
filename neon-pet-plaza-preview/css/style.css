@@ -1,0 +1,252 @@
+/* Neon Pet Plaza 미리보기 — 인게임 NeonPetGui 스타일 오버레이 */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #2b1b5e; }
+body {
+  font-family: "Gmarket Sans", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+  color: #fff; -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+.hidden { display: none !important; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#vignette {
+  position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(43, 12, 90, 0.42) 100%);
+}
+button { font-family: inherit; cursor: pointer; border: none; }
+
+/* ── 로딩 ── */
+#loading {
+  position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #6b3bd6 0%, #2b1b5e 55%, #140a36 100%);
+  transition: opacity 0.5s;
+}
+#loading.done { opacity: 0; pointer-events: none; }
+.ld-card { text-align: center; }
+.ld-logo { font-size: 5.4vmin; font-weight: 900; letter-spacing: 0.04em; color: #ffe066; text-shadow: 0 0 2.4vmin #ff4fd8, 0 0 1vmin #fff; }
+.ld-logo span { color: #7fe9ff; }
+.ld-sub { margin-top: 1.4vmin; font-size: 2vmin; color: #e8dcff; opacity: 0.9; }
+.ld-bar { margin: 2.6vmin auto 0; width: 46vmin; height: 1.2vmin; background: #140a36; border-radius: 99px; overflow: hidden; }
+.ld-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #ff5cb8, #ffe066, #4fe8ff); border-radius: 99px; transition: width 0.25s; }
+
+/* ── 툴바 ── */
+#toolbar {
+  position: fixed; left: 50%; bottom: 1.4vmin; transform: translateX(-50%); z-index: 60;
+  background: rgba(27, 20, 64, 0.9); border: 1px solid rgba(176, 124, 255, 0.65); border-radius: 1.6vmin;
+  padding: 1vmin 1.6vmin; display: flex; flex-direction: column; gap: 0.7vmin; align-items: center;
+}
+.tb-title { font-size: 1.8vmin; color: #ffe066; font-weight: 700; }
+.tb-title b { color: #fff; }
+.tb-buttons { display: flex; gap: 0.6vmin; }
+.tb-buttons button {
+  font-size: 1.6vmin; font-weight: 800; padding: 0.8vmin 1.3vmin; border-radius: 1.1vmin;
+  background: #2b1b5e; color: #fff; border: 1px solid rgba(255,255,255,0.25);
+}
+.tb-buttons button.active { background: linear-gradient(135deg, #ff5c9e, #b07cff); border-color: #fff; }
+.tb-hint { font-size: 1.35vmin; color: #cbb8ff; }
+
+/* ── 상단 바 ── */
+#hudTop { position: fixed; top: 1.4vmin; left: 1.2vmin; right: 1.2vmin; z-index: 20; }
+.topbar {
+  display: flex; align-items: center; gap: 1.6vmin; height: 7.4vmin; padding: 0 1.6vmin;
+  background: rgba(27, 20, 64, 0.86); border: 2px solid #b07cff; border-radius: 2.4vmin;
+  box-shadow: 0 0 2.4vmin rgba(176, 124, 255, 0.45), inset 0 0 1.6vmin rgba(79, 232, 255, 0.12);
+  backdrop-filter: blur(4px);
+}
+.topbar .coins { font-size: 3vmin; font-weight: 900; color: #ffe066; white-space: nowrap; text-shadow: 0 0 1.2vmin rgba(255, 224, 102, 0.55); }
+.topbar .boost { font-size: 1.75vmin; font-weight: 800; color: #b8ffc8; white-space: nowrap; }
+.topbar .vip {
+  font-size: 1.9vmin; font-weight: 900; color: #ffe066; background: #3b2a8f; padding: 0.5vmin 1.2vmin;
+  border-radius: 99px; white-space: nowrap; border: 1px solid #ffe066;
+}
+.topbtns { display: flex; gap: 1vmin; margin-left: auto; height: 5.2vmin; flex: 0 0 52%; }
+.topbtns .tb {
+  flex: 1 1 0; height: 100%; font-size: 1.85vmin; font-weight: 800; color: #fff; border-radius: 1.4vmin;
+  border: 1.5px solid rgba(255,255,255,0.55); white-space: nowrap;
+  box-shadow: 0 0.35vmin 0 rgba(0,0,0,0.28);
+}
+.tb-pink { background: linear-gradient(180deg, #ff7eb6, #ff4f92); }
+.tb-blue { background: linear-gradient(180deg, #6fd4ff, #3aa9f0); }
+.tb-purple { background: linear-gradient(180deg, #c493ff, #9460e8); }
+.tb-gold { background: linear-gradient(180deg, #ffd166, #ffab2e); color: #2b1b5e !important; }
+.tb-navy { background: linear-gradient(180deg, #5643a8, #33267a); }
+.guide {
+  display: inline-block; margin-top: 0.8vmin; font-size: 1.45vmin; font-weight: 700; color: #fff;
+  background: rgba(27, 20, 64, 0.62); padding: 0.6vmin 1.3vmin; border-radius: 99px;
+}
+
+/* ── 미니 퀘스트 ── */
+#hudQuests {
+  position: fixed; top: 10.4vmin; right: 1.2vmin; width: 21.5vw; z-index: 20;
+  background: rgba(27, 20, 64, 0.86); border: 2px solid #ff5c9e; border-radius: 1.6vmin; padding: 1vmin 1.1vmin;
+  box-shadow: 0 0 2vmin rgba(255, 92, 158, 0.35);
+}
+#hudQuests h3 { font-size: 1.85vmin; color: #ffe066; text-align: center; margin-bottom: 0.8vmin; }
+.quest { background: rgba(43, 27, 94, 0.85); border-radius: 1.1vmin; padding: 0.75vmin 0.9vmin; margin-bottom: 0.7vmin; }
+.quest span { display: block; font-size: 1.45vmin; font-weight: 800; }
+.quest .bar { height: 0.95vmin; background: #0e0a2a; border-radius: 99px; overflow: hidden; margin: 0.5vmin 0; }
+.quest .bar i { display: block; height: 100%; background: linear-gradient(90deg, #4fe8ff, #6be36b); border-radius: 99px; }
+.quest em { display: block; font-style: normal; font-size: 1.2vmin; color: #ffe066; text-align: right; font-weight: 700; }
+
+/* ── 하단 버튼 ── */
+#hudBottom { position: fixed; right: 1.4vmin; bottom: 1.6vmin; display: flex; gap: 1vmin; z-index: 20; }
+#hudBottom .act { font-size: 1.8vmin; font-weight: 800; padding: 1.2vmin 2vmin; border-radius: 1.4vmin; border: 1.5px solid rgba(255,255,255,0.6); color: #fff; }
+.act.blue { background: linear-gradient(180deg, #6fd4ff, #3aa9f0); }
+.act.purple { background: linear-gradient(180deg, #c493ff, #9460e8); }
+
+/* ── 서버 골드 배너 ── */
+#banner {
+  position: fixed; top: 9.8vmin; left: 50%; transform: translateX(-50%); z-index: 40;
+  background: linear-gradient(180deg, #ffe680, #ffc233); color: #2b1b5e; font-weight: 900; font-size: 2.3vmin;
+  padding: 1.1vmin 3vmin; border-radius: 99px; border: 3px solid #fff;
+  box-shadow: 0 0 3vmin rgba(255, 210, 80, 0.85), 0 0.5vmin 0 rgba(120, 70, 0, 0.35);
+  white-space: nowrap; animation: bannerGlow 1.4s ease-in-out infinite alternate;
+}
+#banner.fusion { background: linear-gradient(180deg, #ff8be6, #d64dff); color: #fff; box-shadow: 0 0 3vmin rgba(255, 79, 216, 0.9); }
+@keyframes bannerGlow { from { filter: brightness(1); } to { filter: brightness(1.12); } }
+
+#toast {
+  position: fixed; left: 50%; top: 84vmin; transform: translate(-50%, -50%); z-index: 40;
+  background: rgba(27, 20, 64, 0.88); border: 1px solid rgba(255,255,255,0.25); border-radius: 99px;
+  padding: 0.9vmin 2.4vmin; font-size: 1.9vmin; font-weight: 800;
+}
+
+/* ── 부화 카드 ── */
+#hatchCard {
+  position: fixed; left: 50%; top: 47%; transform: translate(-50%, -50%); z-index: 50;
+  width: 44vmin; min-height: 58vmin; padding: 2vmin 2vmin 2.2vmin; text-align: center;
+  background: linear-gradient(180deg, #5b2e9e 0%, #2b1b5e 55%, #1b1440 100%);
+  border: 4px solid #ffb84d; border-radius: 2.4vmin;
+  box-shadow: 0 0 7vmin rgba(255, 184, 77, 0.85), 0 0 3vmin rgba(255, 92, 184, 0.6), inset 0 0 4vmin rgba(255, 224, 102, 0.18);
+  animation: cardPop 0.55s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+@keyframes cardPop { from { transform: translate(-50%, -50%) scale(0.35); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+.hc-rarity { font-size: 3.1vmin; font-weight: 900; color: #ffb84d; letter-spacing: 0.1em; text-shadow: 0 0 1.6vmin rgba(255, 184, 77, 0.9); }
+.hc-emoji { font-size: 15vmin; line-height: 1.15; filter: drop-shadow(0 0 2.4vmin rgba(255, 224, 102, 0.9)); animation: emojiFloat 2s ease-in-out infinite alternate; }
+@keyframes emojiFloat { from { transform: translateY(0) scale(1); } to { transform: translateY(-0.8vmin) scale(1.06); } }
+.hc-name { font-size: 4.4vmin; font-weight: 900; text-shadow: 0 0.4vmin 0 rgba(0,0,0,0.28), 0 0 1.8vmin rgba(127, 233, 255, 0.55); }
+.hc-desc { margin-top: 0.9vmin; font-size: 1.95vmin; font-weight: 800; color: #ffe066; }
+.hc-stats { margin-top: 0.5vmin; font-size: 1.75vmin; font-weight: 700; color: #7fe9ff; }
+.hc-btn {
+  display: inline-block; margin-top: 2vmin; font-size: 2.4vmin; font-weight: 900; color: #2b1b5e;
+  background: linear-gradient(180deg, #ffe680, #ffb42e); padding: 1vmin 7vmin; border-radius: 1.4vmin;
+  border: 2px solid #fff; box-shadow: 0 0.5vmin 0 #a36200;
+}
+.hc-new { position: absolute; right: 1.8vmin; top: 1.6vmin; font-size: 2.3vmin; font-weight: 900; color: #ff5c9e; transform: rotate(12deg); text-shadow: 0 0 1vmin rgba(255,92,158,0.8); }
+
+/* ── 부화 진행 바 ── */
+#hatchBar {
+  position: fixed; left: 50%; bottom: 1.6vmin; transform: translateX(-50%); z-index: 30;
+  width: 40vmin; height: 7vmin; display: flex; align-items: center; gap: 1vmin; padding: 0.8vmin 0.9vmin;
+  background: rgba(27, 20, 64, 0.92); border: 2px solid #ffb84d; border-radius: 2.4vmin;
+}
+#hatchLabel { flex: 1; font-size: 1.85vmin; font-weight: 800; padding-left: 1vmin; white-space: nowrap; }
+#hatchNow { font-size: 1.75vmin; font-weight: 900; background: linear-gradient(180deg, #ffe680, #ffab2e); color: #2b1b5e; height: 100%; padding: 0 1.6vmin; border-radius: 1.6vmin; border: 1.5px solid #fff; white-space: nowrap; }
+
+/* ── 펫 도감 헤더 & 태그 ── */
+#showcaseHead { position: fixed; top: 2vmin; left: 0; right: 0; text-align: center; z-index: 30; pointer-events: none; }
+.sh-title { font-size: 4.4vmin; font-weight: 900; color: #ffe066; text-shadow: 0 0 2.4vmin rgba(255, 79, 216, 0.9), 0 0.5vmin 0 rgba(30, 10, 70, 0.7); letter-spacing: 0.02em; }
+.sh-title span { color: #fff; font-size: 3vmin; }
+.sh-sub { margin-top: 0.6vmin; font-size: 1.8vmin; font-weight: 700; color: #fff; text-shadow: 0 0.3vmin 0.6vmin rgba(20, 8, 50, 0.9); }
+.sh-sub b { color: #7fe9ff; }
+#showcaseTags { position: fixed; inset: 0; pointer-events: none; z-index: 25; }
+.stag {
+  position: absolute; transform: translate(-50%, 0); text-align: center; white-space: nowrap;
+  background: rgba(27, 20, 64, 0.82); border: 1.5px solid var(--rc, #fff); border-radius: 1.1vmin;
+  padding: 0.35vmin 0.9vmin; box-shadow: 0 0 1.2vmin rgba(0,0,0,0.45);
+}
+.stag b { display: block; font-size: 1.72vmin; font-weight: 900; color: #fff; }
+.stag i { display: block; font-style: normal; font-size: 1.25vmin; font-weight: 800; color: var(--rc, #fff); letter-spacing: 0.06em; }
+.stag em { display: block; font-style: normal; font-size: 1.1vmin; font-weight: 600; color: #cfc8f0; }
+
+/* ── 모달 공용 ── */
+.modal {
+  position: fixed; inset: 0; z-index: 45; background: rgba(7, 4, 26, 0.3);
+  display: flex; align-items: center; justify-content: center;
+}
+.panel {
+  position: relative; background: linear-gradient(180deg, #241a58 0%, #1b1440 100%);
+  border: 2.5px solid #b07cff; border-radius: 1.8vmin; box-shadow: 0 0 4vmin rgba(176, 124, 255, 0.5), 0 2vmin 4vmin rgba(0,0,0,0.45);
+  padding: 1.6vmin 1.8vmin;
+}
+.m-title { font-size: 2.7vmin; font-weight: 900; color: #fff; }
+.m-close {
+  position: absolute; right: 1.6vmin; top: 1.5vmin; font-size: 1.6vmin; font-weight: 800; color: #fff;
+  background: linear-gradient(180deg, #ff7eb6, #ff4f92); padding: 0.8vmin 1.5vmin; border-radius: 1vmin; border: 1.5px solid rgba(255,255,255,0.6);
+}
+.m-coins { position: absolute; right: 12.5vmin; top: 2.1vmin; font-size: 2vmin; font-weight: 900; color: #ffe066; }
+.m-partner { position: absolute; right: 12.5vmin; top: 2.1vmin; font-size: 1.8vmin; font-weight: 800; color: #ffe066; }
+
+/* 거래 모달 */
+.trade-panel { width: 86vw; height: 84vh; }
+.t-names { display: flex; margin-top: 1vmin; font-size: 1.9vmin; font-weight: 800; }
+.t-names .t-my { width: 46%; color: #7fe9ff; }
+.t-names .t-their { width: 50%; color: #ffb0f0; }
+.t-names .ok { color: #6be36b; font-size: 1.55vmin; margin-left: 0.8vmin; }
+.t-slots { position: absolute; left: 2.6%; top: 15.5%; width: 43%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9vmin; }
+.t-slots.their { left: 54.4%; }
+.t-slot {
+  height: 11.2vmin; background: #2b1b5e; border: 1.6px solid #7fe9ff; border-radius: 1.1vmin;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  font-size: 1.35vmin; font-weight: 800; line-height: 1.2; padding: 0.3vmin; overflow: hidden;
+}
+.t-slots.their .t-slot { border-color: #ffb0f0; }
+.t-slot .emoji { font-size: 2.7vmin; line-height: 1.05; }
+.t-slot.empty { color: #8c82be; font-size: 2.4vmin; }
+.t-slot.sel { box-shadow: 0 0 1.6vmin rgba(127, 233, 255, 0.6); }
+.t-list-title { position: absolute; left: 2.8%; top: 41.5%; font-size: 1.55vmin; font-weight: 700; color: #b8ffc8; }
+.t-list {
+  position: absolute; left: 2.6%; top: 45.5%; width: 43%; height: 40%; overflow: hidden;
+  background: rgba(18, 13, 51, 0.85); border-radius: 1vmin; padding: 0.7vmin; display: flex; flex-direction: column; gap: 0.5vmin;
+}
+.t-item { background: #2b1b5e; border-radius: 0.9vmin; padding: 0.55vmin 0.9vmin; font-size: 1.5vmin; font-weight: 800; display: flex; align-items: center; gap: 0.8vmin; }
+.t-item .emoji { font-size: 2vmin; }
+.t-item .rc { margin-left: auto; font-size: 1.2vmin; color: #cfc8f0; }
+.t-item.done { background: #463a78; color: #cfc8f0; }
+.t-info {
+  position: absolute; left: 54.6%; top: 45.5%; width: 42.6%; height: 34%; background: rgba(18, 13, 51, 0.8);
+  border-radius: 1vmin; padding: 1.1vmin 1.3vmin; font-size: 1.7vmin; font-weight: 800; white-space: pre-line; line-height: 1.55;
+}
+.t-status { position: absolute; left: 2.8%; top: 87.5%; font-size: 1.9vmin; font-weight: 800; color: #ffe066; }
+.t-count { position: absolute; left: 31%; top: 85.4%; font-size: 3.4vmin; font-weight: 900; color: #ffd84d; text-shadow: 0 0 1.6vmin rgba(255, 216, 77, 0.8); }
+.t-btn { position: absolute; top: 86%; height: 9%; width: 19%; font-size: 1.9vmin; font-weight: 900; border-radius: 1.2vmin; border: 1.5px solid rgba(255,255,255,0.55); color: #fff; }
+.t-btn.accept { left: 55%; background: linear-gradient(180deg, #8df59a, #59c96c); color: #14351c; }
+.t-btn.cancel { left: 76%; background: linear-gradient(180deg, #ff7eb6, #ff4f92); }
+
+/* 상점 모달 */
+.shop-panel { width: 74vw; height: 78vh; }
+.shop-tabs { display: flex; gap: 1vmin; margin-top: 1.1vmin; }
+.stab { font-size: 1.75vmin; font-weight: 800; color: #fff; padding: 0.9vmin 1.8vmin; border-radius: 1.1vmin; background: #2b1b5e; border: 1.5px solid rgba(255,255,255,0.35); }
+.stab.active { background: linear-gradient(180deg, #ff7eb6, #ff4f92); border-color: #fff; }
+.shop-grid {
+  margin-top: 1.2vmin; height: 58vh; overflow: hidden; padding: 0.8vmin;
+  display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 25.5vmin; gap: 1.1vmin;
+  background: rgba(18, 13, 51, 0.65); border-radius: 1.2vmin;
+}
+.shop-card {
+  background: #2b1b5e; border: 2px solid var(--ac, #b07cff); border-radius: 1.2vmin; padding: 1vmin 1.1vmin;
+  display: flex; flex-direction: column; position: relative; overflow: hidden;
+  box-shadow: inset 0 0 2.4vmin rgba(176, 124, 255, 0.18);
+}
+.shop-card .ic { font-size: 4.4vmin; line-height: 1; }
+.shop-card .nm { position: absolute; left: 7.4vmin; top: 1.3vmin; font-size: 1.9vmin; font-weight: 900; color: #ffe066; }
+.shop-card .pr { position: absolute; left: 7.4vmin; top: 4.4vmin; font-size: 1.5vmin; font-weight: 800; color: #b8ffc8; }
+.shop-card .ds { margin-top: 1vmin; font-size: 1.35vmin; font-weight: 600; color: #ebe8ff; line-height: 1.4; flex: 1; }
+.shop-card .buy {
+  font-size: 1.7vmin; font-weight: 900; padding: 0.9vmin; border-radius: 1vmin; color: #1b1440;
+  background: var(--ac, #ff5c9e); border: 1.5px solid #fff;
+}
+.shop-card.owned .buy { background: #5a5a78; color: #d8d8e8; }
+.shop-hint { margin-top: 1vmin; font-size: 1.5vmin; font-weight: 700; color: #b8ffc8; }
+
+#caption {
+  position: fixed; left: 1.4vmin; bottom: 1.6vmin; z-index: 30; max-width: 46vw;
+  background: rgba(27, 20, 64, 0.82); border-left: 0.6vmin solid #ff5c9e; border-radius: 0.8vmin;
+  padding: 0.8vmin 1.3vmin; font-size: 1.5vmin; font-weight: 700; line-height: 1.45; color: #fff;
+}
+#caption b { color: #ffe066; }
+
+/* 상점: 오른쪽 정렬(3D 알 상점이 왼쪽에 보이도록) */
+.modal.side { justify-content: flex-end; align-items: center; padding-right: 1.4vw;
+  background: linear-gradient(90deg, rgba(7,4,26,0) 26%, rgba(7,4,26,0.32) 100%); }
+.modal.side .shop-panel { width: 58vw; height: 88vh; }
+.modal.side .shop-grid { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 23.5vmin; height: 66vh; }
