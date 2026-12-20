@@ -1,6 +1,6 @@
 // pets.js — pets.json (PetsData.luau 와 같은 원본) 으로 3D 펫 모델 조립 · 캐릭터 · 축하 이펙트
 import * as THREE from '../vendor/three.module.min.js';
-import { getMaterial, getGlowMaterial } from './place.js?v=v8';
+import { getMaterial, getGlowMaterial } from './place.js?v=v9';
 
 const PET_GEO = {};
 function petGeo(q) {
@@ -44,7 +44,7 @@ export function createPet(species, opts = {}) {
     }
     const transparent = p.t || 0;
     let mat = getMaterial(hex, matName, transparent);
-    if (accentOn) { mat = mat.clone(); mat.emissiveIntensity = 2.0; }
+    if (accentOn) { mat = mat.clone(); mat.emissiveIntensity = 1.6; }
     const mesh = new THREE.Mesh(petGeo(p.q), mat);
     mesh.position.set(p.p[0], p.p[1], p.p[2]);
     mesh.rotation.set(THREE.MathUtils.degToRad(p.r[0]), THREE.MathUtils.degToRad(p.r[1]), THREE.MathUtils.degToRad(p.r[2]), 'XYZ');
@@ -66,14 +66,14 @@ export function createPet(species, opts = {}) {
   let glowCount = 0;
   for (const a of accentParts) {
     const maxDim = Math.max(a.p.s[0], a.p.s[1], a.p.s[2]);
-    if (glowCount >= 8) break;
-    if (maxDim > 2.0) continue;
+    if (glowCount >= 5) break;
+    if (maxDim > 1.8) continue;
     const sp = new THREE.Sprite(getGlowMaterial(a.hex));
     const sc = Math.max(maxDim * 1.45, 0.65);
     sp.scale.set(sc, sc, 1);
     sp.position.set(a.p.p[0], a.p.p[1], a.p.p[2]);
     sp.material = getGlowMaterial(a.hex).clone();
-    sp.material.opacity = 0.18;
+    sp.material.opacity = 0.15;
     if (a.p.orb) sp.userData.orbit = a.p.orb;
     glowAnchor.add(sp);
     glowCount += 1;

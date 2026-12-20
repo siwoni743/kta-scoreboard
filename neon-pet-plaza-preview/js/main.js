@@ -1,9 +1,9 @@
 // main.js — Neon Pet Plaza 3D 미리보기 오케스트레이터 (시나리오 · 카메라 · HTML HUD)
 import * as THREE from '../vendor/three.module.min.js';
-import { buildPlace, addGlow, getMaterial, GLOW_TEX, renderSurfaceCanvas } from './place.js?v=v8';
+import { buildPlace, addGlow, getMaterial, GLOW_TEX, renderSurfaceCanvas } from './place.js?v=v9';
 import {
   createPet, updatePet, createCharacter, makePillar, updatePillar, makeRing, updateRing, Confetti,
-} from './pets.js?v=v8';
+} from './pets.js?v=v9';
 
 const params = new URLSearchParams(location.search);
 const freeMode = params.get('free') === '1' || !params.has('shot');
@@ -347,11 +347,11 @@ const scenarios = {
   showcase() {
     clearDyn();
     placeGroup.visible = false;
-    setCamera([0, 50, 66], [0, 0, -16], 44);
+    setCamera([0, 30, 62], [0, 1.8, -10], 42);
     // 도감 배경 바닥 + 뒤 배경판
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(240, 220), new THREE.MeshStandardMaterial({ color: '#241558', roughness: 0.45, metalness: 0.12 }));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(260, 240), new THREE.MeshStandardMaterial({ color: '#231457', roughness: 0.45, metalness: 0.12 }));
     floor.rotation.x = -Math.PI / 2;
-    floor.position.set(0, 0, -16);
+    floor.position.set(0, -0.02, -16);
     dyn.add(floor);
     const bgC = document.createElement('canvas'); bgC.width = 1024; bgC.height = 512;
     const bgx = bgC.getContext('2d');
@@ -369,45 +369,49 @@ const scenarios = {
     back.position.set(0, 58, -124);
     dyn.add(back);
 
-    const groups = [
-      ['Common', json => json.species.filter(s => s.rarity === 'Common')],
-      ['Rare', json => json.species.filter(s => s.rarity === 'Rare')],
-      ['Epic', json => json.species.filter(s => s.rarity === 'Epic')],
-      ['Legendary', json => json.species.filter(s => s.rarity === 'Legendary')],
-      ['Mythic', json => json.species.filter(s => s.rarity === 'Mythic')],
-    ];
+    const order = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
     const tags = $('showcaseTags');
     const colSpacing = 9.2;
-    const rowSpacing = 17.0;
-    const zStart = 18;
+    const rowSpacing = 11.5;
+    const rowRise = 3.8;
+    const zStart = 16;
+    // 계단식 무대 (뒤쪽 등급일수록 높게)
+    for (let r = 4; r >= 1; r--) {
+      const zr = zStart - r * rowSpacing;
+      const by = r * rowRise;
+      const step = new THREE.Mesh(new THREE.BoxGeometry(59, by, rowSpacing + 2.2), getMaterial(r % 2 === 0 ? '#33206e' : '#2b1b5e', 'Marble', 0));
+      step.position.set(0, by / 2, zr - 1.9);
+      dyn.add(step);
+    }
     let row = 0;
-    for (const [rarity, filter] of groups) {
-      const list = filter(PETS_JSON);
+    for (const rarity of order) {
+      const list = PETS_JSON.species.filter((s) => s.rarity === rarity);
       const rc = RARITY_COLOR[rarity];
       const n = list.length;
       const z = zStart - row * rowSpacing;
+      const by = row * rowRise;
       // 등급 행 바닥 네온 라인
-      const line = new THREE.Mesh(new THREE.BoxGeometry(54, 0.12, 0.4), getMaterial(rc, 'Neon', 0));
-      line.position.set(0, 0.07, z + 4.1);
+      const line = new THREE.Mesh(new THREE.BoxGeometry(52, 0.14, 0.4), getMaterial(rc, 'Neon', 0));
+      line.position.set(0, by + 0.09, z + 4.1);
       dyn.add(line);
-      addGlow(dyn, new THREE.Vector3(0, 0.3, z + 4.1), new THREE.Vector3(54, 3, 3), rc, 0.4);
+      addGlow(dyn, new THREE.Vector3(0, by + 0.3, z + 4.1), new THREE.Vector3(52, 2.4, 3), rc, 0.4);
       for (let i = 0; i < n; i++) {
         const sp = list[i];
         const x = (i - (n - 1) / 2) * colSpacing;
         // 받침대
-        const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 3.2, 0.55, 28), getMaterial('#2b1b5e', 'Marble', 0));
-        ped.position.set(x, 0.275, z);
+        const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 3.2, 0.55, 28), getMaterial('#3b2a8f', 'Marble', 0));
+        ped.position.set(x, by + 0.275, z);
         dyn.add(ped);
         const ringM = new THREE.Mesh(new THREE.TorusGeometry(2.85, 0.13, 10, 48), getMaterial(rc, 'Neon', 0));
         ringM.rotation.x = Math.PI / 2;
-        ringM.position.set(x, 0.58, z);
+        ringM.position.set(x, by + 0.58, z);
         dyn.add(ringM);
-        addGlow(dyn, new THREE.Vector3(x, 0.65, z), new THREE.Vector3(7.2, 2.2, 7.2), rc, 0.6);
+        addGlow(dyn, new THREE.Vector3(x, by + 0.65, z), new THREE.Vector3(7.0, 2.0, 7.0), rc, 0.55);
         const scale = rarity === 'Mythic' ? 1.72 : 1.86;
-        const pet = addPet(sp.id, x, 0.56, z, { rotY: Math.PI, scale, shadow: false });
+        const pet = addPet(sp.id, x, by + 0.56, z, { rotY: Math.PI, scale, shadow: false });
         if (pet) {
-          pet.userData.baseY = 0.56;
-          floaters.push({ obj: pet, base: 0.56, amp: 0.12, speed: 1.8 + (row * 0.17) + i * 0.05, isPet: true });
+          pet.userData.baseY = by + 0.56;
+          floaters.push({ obj: pet, base: by + 0.56, amp: 0.12, speed: 1.8 + (row * 0.17) + i * 0.05, isPet: true });
         }
         // HTML 이름 태그 (받침대 앞쪽 아래)
         const tag = document.createElement('div');
@@ -416,7 +420,7 @@ const scenarios = {
         const rate = (PETS_JSON.rarities[rarity].CoinsPerSec || 1);
         tag.innerHTML = `<b>${sp.emoji} ${sp.name}</b><i>${RARITY_NAME[rarity]} · 🪙 ${rate}/초</i>`;
         tags.appendChild(tag);
-        orbitersTop.push({ tag, world: new THREE.Vector3(x, 0.1, z + 3.75) });
+        orbitersTop.push({ tag, world: new THREE.Vector3(x, by + 0.05, z + 3.85) });
       }
       row += 1;
     }
@@ -579,8 +583,8 @@ async function main() {
   const fillBar = $('ld-fill');
   fillBar.style.width = '18%';
   const [xmlText, petsData] = await Promise.all([
-    fetch('Neon_Pet_Plaza.rbxlx?v=v8').then((r) => { if (!r.ok) throw new Error('rbxlx fetch ' + r.status); return r.text(); }),
-    fetch('pets.json?v=v8').then((r) => { if (!r.ok) throw new Error('pets.json fetch ' + r.status); return r.json(); }),
+    fetch('Neon_Pet_Plaza.rbxlx?v=v9').then((r) => { if (!r.ok) throw new Error('rbxlx fetch ' + r.status); return r.text(); }),
+    fetch('pets.json?v=v9').then((r) => { if (!r.ok) throw new Error('pets.json fetch ' + r.status); return r.json(); }),
   ]);
   PETS_JSON = petsData;
   for (const sp of petsData.species) speciesById[sp.id] = sp;
