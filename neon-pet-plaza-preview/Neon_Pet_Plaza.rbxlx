@@ -13363,14 +13363,14 @@
               <string name="Name">Puff1</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>24.143937</X><Y>34</Y><Z>57.105782</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>43.614854</X><Y>66</Y><Z>103.158831</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>13</X><Y>8.06</Y><Z>10.4</Z></Vector3>
+              <Vector3 name="size"><X>9.5</X><Y>5.89</Y><Z>7.6</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13380,14 +13380,14 @@
               <string name="Name">Puff2</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>32.143937</X><Y>35.5</Y><Z>59.105782</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>49.214854</X><Y>67.5</Y><Z>104.558831</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>10</X><Y>6.2</Y><Z>8</Z></Vector3>
+              <Vector3 name="size"><X>7.2</X><Y>4.464</Y><Z>5.76</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13397,14 +13397,14 @@
               <string name="Name">Puff3</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>16.143937</X><Y>34</Y><Z>56.105782</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>37.814854</X><Y>66</Y><Z>102.358831</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>11</X><Y>6.82</Y><Z>8.8</Z></Vector3>
+              <Vector3 name="size"><X>7.8</X><Y>4.836</Y><Z>6.24</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13414,14 +13414,14 @@
               <string name="Name">Puff4</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>27.143937</X><Y>35.5</Y><Z>52.105782</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>45.814854</X><Y>67.5</Y><Z>99.758831</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13431,14 +13431,14 @@
               <string name="Name">Puff5</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>20.143937</X><Y>34</Y><Z>62.105782</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>41.014854</X><Y>66</Y><Z>106.558831</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13453,14 +13453,14 @@
               <string name="Name">Puff1</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>66.718715</X><Y>39</Y><Z>27.066825</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>116.757752</X><Y>73</Y><Z>47.366944</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>13</X><Y>8.06</Y><Z>10.4</Z></Vector3>
+              <Vector3 name="size"><X>9.5</X><Y>5.89</Y><Z>7.6</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13470,14 +13470,14 @@
               <string name="Name">Puff2</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>74.718715</X><Y>40.5</Y><Z>29.066825</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>122.357752</X><Y>74.5</Y><Z>48.766944</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>10</X><Y>6.2</Y><Z>8</Z></Vector3>
+              <Vector3 name="size"><X>7.2</X><Y>4.464</Y><Z>5.76</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13487,14 +13487,14 @@
               <string name="Name">Puff3</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>58.718715</X><Y>39</Y><Z>26.066825</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>110.957752</X><Y>73</Y><Z>46.566944</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>11</X><Y>6.82</Y><Z>8.8</Z></Vector3>
+              <Vector3 name="size"><X>7.8</X><Y>4.836</Y><Z>6.24</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13504,14 +13504,14 @@
               <string name="Name">Puff4</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>69.718715</X><Y>40.5</Y><Z>22.066825</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>118.957752</X><Y>74.5</Y><Z>43.966944</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13521,14 +13521,14 @@
               <string name="Name">Puff5</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>62.718715</X><Y>39</Y><Z>32.066825</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>114.157752</X><Y>73</Y><Z>50.766944</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13543,14 +13543,14 @@
               <string name="Name">Puff1</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>75.527002</X><Y>44</Y><Z>-31.932304</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>128.948539</X><Y>80</Y><Z>-54.518568</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>13</X><Y>8.06</Y><Z>10.4</Z></Vector3>
+              <Vector3 name="size"><X>9.5</X><Y>5.89</Y><Z>7.6</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13560,14 +13560,14 @@
               <string name="Name">Puff2</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>83.527002</X><Y>45.5</Y><Z>-29.932304</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>134.548539</X><Y>81.5</Y><Z>-53.118568</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>10</X><Y>6.2</Y><Z>8</Z></Vector3>
+              <Vector3 name="size"><X>7.2</X><Y>4.464</Y><Z>5.76</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13577,14 +13577,14 @@
               <string name="Name">Puff3</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>67.527002</X><Y>44</Y><Z>-32.932304</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>123.148539</X><Y>80</Y><Z>-55.318568</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>11</X><Y>6.82</Y><Z>8.8</Z></Vector3>
+              <Vector3 name="size"><X>7.8</X><Y>4.836</Y><Z>6.24</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13594,14 +13594,14 @@
               <string name="Name">Puff4</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>78.527002</X><Y>45.5</Y><Z>-36.932304</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>131.148539</X><Y>81.5</Y><Z>-57.918568</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13611,14 +13611,14 @@
               <string name="Name">Puff5</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>71.527002</X><Y>44</Y><Z>-26.932304</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>126.348539</X><Y>80</Y><Z>-51.118568</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13633,14 +13633,14 @@
               <string name="Name">Puff1</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>23.307544</X><Y>34</Y><Z>-57.452227</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>42.10395</X><Y>66</Y><Z>-103.784668</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>13</X><Y>8.06</Y><Z>10.4</Z></Vector3>
+              <Vector3 name="size"><X>9.5</X><Y>5.89</Y><Z>7.6</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13650,14 +13650,14 @@
               <string name="Name">Puff2</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>31.307544</X><Y>35.5</Y><Z>-55.452227</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>47.70395</X><Y>67.5</Y><Z>-102.384668</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>10</X><Y>6.2</Y><Z>8</Z></Vector3>
+              <Vector3 name="size"><X>7.2</X><Y>4.464</Y><Z>5.76</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13667,14 +13667,14 @@
               <string name="Name">Puff3</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>15.307544</X><Y>34</Y><Z>-58.452227</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>36.30395</X><Y>66</Y><Z>-104.584668</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>11</X><Y>6.82</Y><Z>8.8</Z></Vector3>
+              <Vector3 name="size"><X>7.8</X><Y>4.836</Y><Z>6.24</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13684,14 +13684,14 @@
               <string name="Name">Puff4</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>26.307544</X><Y>35.5</Y><Z>-62.452227</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>44.30395</X><Y>67.5</Y><Z>-107.184668</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13701,14 +13701,14 @@
               <string name="Name">Puff5</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>19.307544</X><Y>34</Y><Z>-52.452227</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>39.50395</X><Y>66</Y><Z>-100.384668</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13723,14 +13723,14 @@
               <string name="Name">Puff1</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-28.038121</X><Y>39</Y><Z>-66.316392</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-49.066711</X><Y>73</Y><Z>-116.053685</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>13</X><Y>8.06</Y><Z>10.4</Z></Vector3>
+              <Vector3 name="size"><X>9.5</X><Y>5.89</Y><Z>7.6</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13740,14 +13740,14 @@
               <string name="Name">Puff2</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-20.038121</X><Y>40.5</Y><Z>-64.316392</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-43.466711</X><Y>74.5</Y><Z>-114.653685</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>10</X><Y>6.2</Y><Z>8</Z></Vector3>
+              <Vector3 name="size"><X>7.2</X><Y>4.464</Y><Z>5.76</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13757,14 +13757,14 @@
               <string name="Name">Puff3</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-36.038121</X><Y>39</Y><Z>-67.316392</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-54.866711</X><Y>73</Y><Z>-116.853685</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>11</X><Y>6.82</Y><Z>8.8</Z></Vector3>
+              <Vector3 name="size"><X>7.8</X><Y>4.836</Y><Z>6.24</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13774,14 +13774,14 @@
               <string name="Name">Puff4</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-25.038121</X><Y>40.5</Y><Z>-71.316392</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-46.866711</X><Y>74.5</Y><Z>-119.453685</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13791,14 +13791,14 @@
               <string name="Name">Puff5</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-32.038121</X><Y>39</Y><Z>-61.316392</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-51.666711</X><Y>73</Y><Z>-112.653685</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13813,14 +13813,14 @@
               <string name="Name">Puff1</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-75.985204</X><Y>44</Y><Z>-30.826106</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-129.730836</X><Y>80</Y><Z>-52.629937</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>13</X><Y>8.06</Y><Z>10.4</Z></Vector3>
+              <Vector3 name="size"><X>9.5</X><Y>5.89</Y><Z>7.6</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13830,14 +13830,14 @@
               <string name="Name">Puff2</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-67.985204</X><Y>45.5</Y><Z>-28.826106</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-124.130836</X><Y>81.5</Y><Z>-51.229937</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>10</X><Y>6.2</Y><Z>8</Z></Vector3>
+              <Vector3 name="size"><X>7.2</X><Y>4.464</Y><Z>5.76</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13847,14 +13847,14 @@
               <string name="Name">Puff3</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-83.985204</X><Y>44</Y><Z>-31.826106</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-135.530836</X><Y>80</Y><Z>-53.429937</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>11</X><Y>6.82</Y><Z>8.8</Z></Vector3>
+              <Vector3 name="size"><X>7.8</X><Y>4.836</Y><Z>6.24</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13864,14 +13864,14 @@
               <string name="Name">Puff4</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-72.985204</X><Y>45.5</Y><Z>-35.826106</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-127.530836</X><Y>81.5</Y><Z>-56.029937</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13881,14 +13881,14 @@
               <string name="Name">Puff5</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-79.985204</X><Y>44</Y><Z>-25.826106</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-132.330836</X><Y>80</Y><Z>-49.229937</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13903,14 +13903,14 @@
               <string name="Name">Puff1</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-57.105782</X><Y>34</Y><Z>24.143937</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-103.158831</X><Y>66</Y><Z>43.614854</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>13</X><Y>8.06</Y><Z>10.4</Z></Vector3>
+              <Vector3 name="size"><X>9.5</X><Y>5.89</Y><Z>7.6</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13920,14 +13920,14 @@
               <string name="Name">Puff2</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-49.105782</X><Y>35.5</Y><Z>26.143937</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-97.558831</X><Y>67.5</Y><Z>45.014854</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>10</X><Y>6.2</Y><Z>8</Z></Vector3>
+              <Vector3 name="size"><X>7.2</X><Y>4.464</Y><Z>5.76</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13937,14 +13937,14 @@
               <string name="Name">Puff3</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-65.105782</X><Y>34</Y><Z>23.143937</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-108.958831</X><Y>66</Y><Z>42.814854</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>11</X><Y>6.82</Y><Z>8.8</Z></Vector3>
+              <Vector3 name="size"><X>7.8</X><Y>4.836</Y><Z>6.24</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13954,14 +13954,14 @@
               <string name="Name">Puff4</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-54.105782</X><Y>35.5</Y><Z>19.143937</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-100.958831</X><Y>67.5</Y><Z>40.214854</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13971,14 +13971,14 @@
               <string name="Name">Puff5</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-61.105782</X><Y>34</Y><Z>29.143937</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-105.758831</X><Y>66</Y><Z>47.014854</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -13993,14 +13993,14 @@
               <string name="Name">Puff1</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-27.066825</X><Y>39</Y><Z>66.718715</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-47.366944</X><Y>73</Y><Z>116.757752</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>13</X><Y>8.06</Y><Z>10.4</Z></Vector3>
+              <Vector3 name="size"><X>9.5</X><Y>5.89</Y><Z>7.6</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -14010,14 +14010,14 @@
               <string name="Name">Puff2</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-19.066825</X><Y>40.5</Y><Z>68.718715</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-41.766944</X><Y>74.5</Y><Z>118.157752</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>10</X><Y>6.2</Y><Z>8</Z></Vector3>
+              <Vector3 name="size"><X>7.2</X><Y>4.464</Y><Z>5.76</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -14027,14 +14027,14 @@
               <string name="Name">Puff3</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-35.066825</X><Y>39</Y><Z>65.718715</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-53.166944</X><Y>73</Y><Z>115.957752</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>11</X><Y>6.82</Y><Z>8.8</Z></Vector3>
+              <Vector3 name="size"><X>7.8</X><Y>4.836</Y><Z>6.24</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -14044,14 +14044,14 @@
               <string name="Name">Puff4</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-24.066825</X><Y>40.5</Y><Z>61.718715</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-45.166944</X><Y>74.5</Y><Z>113.357752</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>
@@ -14061,14 +14061,14 @@
               <string name="Name">Puff5</string>
               <bool name="Anchored">true</bool>
               <bool name="CanCollide">false</bool>
-              <CoordinateFrame name="CFrame"><X>-31.066825</X><Y>39</Y><Z>71.718715</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+              <CoordinateFrame name="CFrame"><X>-49.966944</X><Y>73</Y><Z>120.157752</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
               <Color3uint8 name="Color3uint8">4294967295</Color3uint8>
               <float name="Reflectance">0</float>
               <token name="Material">272</token>
               <float name="Transparency">0.08</float>
               <token name="shape">0</token>
               <bool name="CastShadow">false</bool>
-              <Vector3 name="size"><X>9</X><Y>5.58</Y><Z>7.2</Z></Vector3>
+              <Vector3 name="size"><X>6.2</X><Y>3.844</Y><Z>4.96</Z></Vector3>
               <token name="TopSurface">0</token>
               <token name="BottomSurface">0</token>
             </Properties>

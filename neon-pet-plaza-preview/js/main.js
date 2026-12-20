@@ -1,9 +1,9 @@
 // main.js — Neon Pet Plaza 3D 미리보기 오케스트레이터 (시나리오 · 카메라 · HTML HUD)
 import * as THREE from '../vendor/three.module.min.js';
-import { buildPlace, addGlow, getMaterial, GLOW_TEX } from './place.js?v=v1';
+import { buildPlace, addGlow, getMaterial, GLOW_TEX } from './place.js?v=v2';
 import {
   createPet, updatePet, createCharacter, makePillar, updatePillar, makeRing, updateRing, Confetti,
-} from './pets.js?v=v1';
+} from './pets.js?v=v2';
 
 const params = new URLSearchParams(location.search);
 const freeMode = params.get('free') === '1' || !params.has('shot');
@@ -21,11 +21,11 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDraw
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 0.98;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xffd0ee, 150, 520);
+scene.fog = new THREE.Fog(0xffd6f2, 230, 780);
 
 const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.3, 1600);
 const camState = { target: new THREE.Vector3(0, 5, 0), radius: 90, theta: 0, phi: 1.0, fov: 52 };
@@ -36,9 +36,9 @@ const camState = { target: new THREE.Vector3(0, 5, 0), radius: 90, theta: 0, phi
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
-      topColor: { value: new THREE.Color('#2f9bff') },
-      midColor: { value: new THREE.Color('#ffc4ee') },
-      botColor: { value: new THREE.Color('#ffe6fb') },
+      topColor: { value: new THREE.Color('#2c86ff') },
+      midColor: { value: new THREE.Color('#ffabdf') },
+      botColor: { value: new THREE.Color('#ffe2fa') },
     },
     vertexShader: `
       varying vec3 vWorld;
@@ -65,14 +65,14 @@ const camState = { target: new THREE.Vector3(0, 5, 0), radius: 90, theta: 0, phi
 }
 
 // 조명
-scene.add(new THREE.HemisphereLight(0xffffff, 0xffb0e0, 1.35));
-const sun = new THREE.DirectionalLight(0xfff2df, 1.9);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xffb0e0, 0.95));
+const sun = new THREE.DirectionalLight(0xfff2df, 1.5);
 sun.position.set(70, 110, 60);
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0xb07cff, 0.65);
+const fill = new THREE.DirectionalLight(0xb07cff, 0.45);
 fill.position.set(-80, 50, -70);
 scene.add(fill);
-const fill2 = new THREE.DirectionalLight(0x4fe8ff, 0.45);
+const fill2 = new THREE.DirectionalLight(0x4fe8ff, 0.3);
 fill2.position.set(40, 30, -90);
 scene.add(fill2);
 
@@ -328,7 +328,7 @@ const scenarios = {
   overview() {
     clearDyn();
     placeGroup.visible = true;
-    setCamera([-45, 47, 80], [1, 3, -8], 50);
+    setCamera([-50, 36, 88], [0, 5, -6], 54);
     addAmbientSparkles();
     // 캐릭터 + 따라오는 전설/신화 펫 2마리
     addChar(-7.5, 0.62, 21.5, 0.55);

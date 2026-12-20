@@ -32,7 +32,7 @@ export function getMaterial(hex, matName, transparency = 0) {
   let m;
   switch (matName) {
     case 'Neon':
-      m = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.55, roughness: 0.35, metalness: 0.0 });
+      m = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.25, roughness: 0.35, metalness: 0.0 });
       break;
     case 'Glass':
       m = new THREE.MeshPhysicalMaterial({
@@ -76,7 +76,7 @@ export function getMaterial(hex, matName, transparency = 0) {
 export function getGlowMaterial(hex) {
   if (spriteMatCache.has(hex)) return spriteMatCache.get(hex);
   const mat = new THREE.SpriteMaterial({
-    map: GLOW_TEX, color: new THREE.Color(hex), transparent: true, opacity: 0.5,
+    map: GLOW_TEX, color: new THREE.Color(hex), transparent: true, opacity: 0.3,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
   });
   spriteMatCache.set(hex, mat);
@@ -86,7 +86,7 @@ export function getGlowMaterial(hex) {
 export function addGlow(parent, pos, size, hex, strength = 1) {
   const s = new THREE.Sprite(getGlowMaterial(hex));
   const maxDim = Math.max(size.x, size.y, size.z);
-  const sc = maxDim * 2.35 * strength;
+  const sc = maxDim * 1.75 * strength;
   s.scale.set(sc, sc, 1);
   s.position.copy(pos);
   parent.add(s);
@@ -356,7 +356,7 @@ export function buildPlace(scene, xmlText, opts = {}) {
       const maxDim = Math.max(size.x, size.y, size.z);
       if (matName === 'Neon') {
         stats.neon += 1;
-        if (maxDim <= 26 && transparency < 0.6) {
+        if (maxDim <= 18 && transparency < 0.6) {
           addGlow(group, pos, size, hex, maxDim > 14 ? 0.75 : 1.0);
           stats.glows += 1;
         }
