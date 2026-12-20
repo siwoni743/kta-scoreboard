@@ -1,12 +1,12 @@
 // ────────────────────────────────────────────────────────────────
 // HIGH RUN · 3D 당구장 — 메인 앱 (렌더링 · 입력 · 규칙 · UI)
 // ────────────────────────────────────────────────────────────────
-import * as THREE from '../vendor/three.module.min.js?v=4';
-import { MODES, CUES, TABLE_Y, ROOM, BALL_COLORS, CUE_LEN, START_COINS } from './config.js?v=4';
-import { World } from './world.js?v=4';
-import { Physics } from './physics.js?v=4';
-import { Sound } from './audio.js?v=4';
-import { Save } from './save.js?v=4';
+import * as THREE from '../vendor/three.module.min.js?v=5';
+import { MODES, CUES, TABLE_Y, ROOM, BALL_COLORS, CUE_LEN, START_COINS } from './config.js?v=5';
+import { World } from './world.js?v=5';
+import { Physics } from './physics.js?v=5';
+import { Sound } from './audio.js?v=5';
+import { Save } from './save.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1136,8 +1136,9 @@ window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', () => setTimeout(onResize, 150));
 
 // ── 초기화 ───────────────────────────────────────────────────────
+const urlParams = new URLSearchParams(window.location.search);
 const isTouchDevice = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-if (isTouchDevice) document.body.classList.add('touch');
+if (isTouchDevice || urlParams.get('ui') === 'touch') document.body.classList.add('touch');
 
 buildModeCards();
 syncMatchSeg();
@@ -1177,10 +1178,51 @@ window.__highrun = {
     if (cue) { cue.x = x; cue.z = z; cue.vx = 0; cue.vz = 0; cue.pocketed = false; world.syncBalls(game.balls); }
   },
   addCoinsForTest(n) { save.addCoins(n); updateHud(); },
+  setKey(code, down) { if (down) keys.add(code); else keys.delete(code); },
   placeBall(kindOrNumber, x, z) {
     const b = game.balls.find((bb) => bb.kind === kindOrNumber || (bb.kind === 'num' && bb.number === kindOrNumber) || (kindOrNumber === 'object' && bb.kind !== 'cue' && bb.kind !== 'num'));
     if (b) { b.x = x; b.z = z; b.vx = 0; b.vz = 0; b.pocketed = false; world.syncBalls(game.balls); return true; }
     return false;
+  },
+  // 현재 배치에서 가상의 샷 결과를 미리 계산 (게임 상태는 바뀌지 않음) — 검증/테스트용
+  simulateFrom(yaw, powerFrac, spinX = 0, spinY = 0) {
+    const p = clamp(powerFrac, 0.05, 1);
+    const dirX = -Math.sin(yaw), dirZ = -Math.cos(yaw);
+    const v0 = 0.55 + p * 7.85;
+    const sim = new Physics(MODES[game.modeId].table);
+    const defs = game.balls.map((b) => ({ kind: b.kind, number: b.number || 0, x: b.x, z: b.z, pocketed: !!b.pocketed, _src: b }));
+    const balls = sim.load(defs);
+    const cueIdx = balls.findIndex((b) => b.kind === 'cue');
+    const tr = { hitIdx: [], firstObj: -1, secondObj: -1, cushions: 0, cushionsAtSecond: -1, cuePocketed: false, potted: [] };
+    sim.onEvent = (type, d) => {
+      const a = balls[d.a], b = balls[d.b];
+      if (type === 'hit') {
+        const ci = a && a.kind === 'cue' ? d.a : (b && b.kind === 'cue' ? d.b : -1);
+        if (ci < 0) return;
+        const oi = ci === d.a ? d.b : d.a;
+        const ob = balls[oi];
+        if (!ob || ob.kind === 'cue') return;
+        if (!tr.hitIdx.includes(oi)) tr.hitIdx.push(oi);
+        if (tr.firstObj < 0) tr.firstObj = oi;
+        else if (tr.secondObj < 0 && oi !== tr.firstObj) { tr.secondObj = oi; tr.cushionsAtSecond = tr.cushions; }
+      } else if (type === 'cushion') {
+        if (balls[d.ball] && balls[d.ball].kind === 'cue' && !tr.cuePocketed) tr.cushions += 1;
+      } else if (type === 'pocket') {
+        const bb = balls[d.ball];
+        if (bb.kind === 'cue') tr.cuePocketed = true; else tr.potted.push(bb.number || 0);
+      }
+    };
+    const cue = balls[cueIdx];
+    cue.vx = dirX * v0; cue.vz = dirZ * v0;
+    cue.spinSide = clamp(spinX, -1, 1) * v0 * 0.42;
+    cue.spinTop = clamp(spinY, -1, 1) * v0 * 0.62;
+    let t = 0; const dt = 1 / 300;
+    while (t < 25) { sim.step(dt); t += dt; if (sim.allStopped()) break; }
+    return {
+      seconds: +t.toFixed(2), distinctHits: tr.hitIdx.length, cushions: tr.cushions, cushionsAtSecond: tr.cushionsAtSecond,
+      cuePocketed: tr.cuePocketed, potted: tr.potted,
+      balls: balls.map((b) => ({ kind: b.kind, number: b.number || 0, x: +b.x.toFixed(3), z: +b.z.toFixed(3), pocketed: !!b.pocketed })),
+    };
   },
   // 실측 검증용: 진행 중인 샷을 동기적으로 끝까지 시뮬레이션 (렌더 프레임 스로틀 환경 대응)
   stepSim(maxSeconds = 25) {

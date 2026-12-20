@@ -1,9 +1,9 @@
 // ────────────────────────────────────────────────────────────────
 // 3D 당구장 월드: 한국 당구장 실내 + 캐롬/포켓 당구대 + 공 + 큐대
 // ────────────────────────────────────────────────────────────────
-import * as THREE from '../vendor/three.module.min.js?v=4';
-import { TABLE_Y, ROOM, CUE_LEN, BALL_COLORS } from './config.js?v=4';
-import * as TX from './textures.js?v=4';
+import * as THREE from '../vendor/three.module.min.js?v=5';
+import { TABLE_Y, ROOM, CUE_LEN, BALL_COLORS } from './config.js?v=5';
+import * as TX from './textures.js?v=5';
 
 function cloneTex(tex, rx, ry) {
   const t = tex.clone();
@@ -491,10 +491,10 @@ export class World {
     const y0 = TABLE_Y;
 
     const clothMat = new THREE.MeshStandardMaterial({
-      color: pocket ? 0x0d66bd : 0x0d6fcb, map: this.tex.cloth, bumpMap: this.tex.cloth, bumpScale: 0.35,
+      color: pocket ? 0x0a5ab4 : 0x0b5dbc, map: this.tex.cloth, bumpMap: this.tex.cloth, bumpScale: 0.35,
       roughness: 0.93, metalness: 0.0, envMapIntensity: 0.12,
     });
-    const cushionMat = new THREE.MeshStandardMaterial({ color: pocket ? 0x0b5dab : 0x0a60b2, roughness: 0.9, envMapIntensity: 0.14 });
+    const cushionMat = new THREE.MeshStandardMaterial({ color: pocket ? 0x09509f : 0x0852a0, roughness: 0.9, envMapIntensity: 0.14 });
     const railMat = new THREE.MeshStandardMaterial({
       map: cloneTex(this.tex.woodRail, 3, 1), color: 0xe2c8ae, roughness: 0.3, clearcoat: 0.65, clearcoatRoughness: 0.25, envMapIntensity: 0.55,
     });

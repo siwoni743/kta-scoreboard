@@ -8,11 +8,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="description" content="HIGH RUN · 1인칭 3D 당구장 — 4구, 3쿠션, 8볼을 즐기는 극사실주의 웹 당구게임">
   <title>HIGH RUN · 3D 당구장</title>
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <div id="app">
-  <canvas id="scene"></canvas>
+  <canvas id="scene" role="application" aria-label="3D 당구장 화면 — 드래그하여 시점 회전"></canvas>
 
   <!-- 로딩 화면 -->
   <div id="loading">
@@ -141,6 +141,6 @@
     window.__errs.push('rejection: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
   });
 </script>
-<script type="module" src="js/main.js?v=4"></script>
+<script type="module" src="js/main.js?v=5"></script>
 </body>
 </html>
