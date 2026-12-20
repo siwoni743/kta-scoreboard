@@ -23,7 +23,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.95;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -38,7 +38,7 @@ const save = new Save();
 sound.enabled = save.data.sound !== false;
 
 // ── 플레이어 & 게임 상태 ────────────────────────────────────────
-const player = { x: -2.15, z: 0, yaw: -Math.PI / 2, pitch: -0.24, fov: 66 };
+const player = { x: -2.15, z: 0, yaw: -Math.PI / 2, pitch: -0.28, fov: 66 };
 let power = 0.55;
 const spin = { x: 0, y: 0 };
 const charge = { active: false, value: 0, startT: 0, source: null };
@@ -530,7 +530,7 @@ function startMatch(modeId, matchType) {
   game.phase = 'aim';
   game.shot = null;
 
-  player.x = -2.15; player.z = 0; player.yaw = -Math.PI / 2; player.pitch = -0.24; player.fov = 66;
+  player.x = -2.15; player.z = 0; player.yaw = -Math.PI / 2; player.pitch = -0.28; player.fov = 66;
   power = 0.55; spin.x = 0; spin.y = 0;
   charge.active = false; charge.value = 0;
   keys.clear();
@@ -1177,4 +1177,22 @@ window.__highrun = {
     if (cue) { cue.x = x; cue.z = z; cue.vx = 0; cue.vz = 0; cue.pocketed = false; world.syncBalls(game.balls); }
   },
   addCoinsForTest(n) { save.addCoins(n); updateHud(); },
+  // 실측 검증용: 진행 중인 샷을 동기적으로 끝까지 시뮬레이션 (렌더 프레임 스로틀 환경 대응)
+  stepSim(maxSeconds = 25) {
+    if (game.phase !== 'rolling') return { done: true, phase: game.phase, scores: [...game.scores] };
+    const dt = FIXED;
+    let t = 0;
+    while (t < maxSeconds) {
+      physics.step(dt); t += dt;
+      if (physics.allStopped()) break;
+    }
+    world.syncBalls(game.balls);
+    if (physics.allStopped() && game.phase === 'rolling') endShot();
+    acc = 0;
+    return {
+      done: game.phase !== 'rolling', phase: game.phase, seconds: +t.toFixed(2), scores: [...game.scores],
+      balls: game.balls.map((b) => ({ kind: b.kind, number: b.number || 0, x: +b.x.toFixed(3), z: +b.z.toFixed(3), pocketed: !!b.pocketed })),
+      groups: { ...game.groups }, turn: game.turn,
+    };
+  },
 };

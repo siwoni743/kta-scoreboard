@@ -66,7 +66,7 @@ export class World {
   // ── 조명 ────────────────────────────────────────────────────
   buildLights() {
     const scene = this.scene;
-    this.hemi = new THREE.HemisphereLight(0xfff0dc, 0x3a2d20, 0.55);
+    this.hemi = new THREE.HemisphereLight(0xfff0dc, 0x3a2d20, 0.38);
     scene.add(this.hemi);
 
     const metalDark = new THREE.MeshStandardMaterial({ color: 0x23211f, metalness: 0.8, roughness: 0.35 });
@@ -90,7 +90,7 @@ export class World {
       bulb.position.set(x, 2.402, 0);
       scene.add(bulb);
 
-      const spot = new THREE.SpotLight(0xfff0d2, idx === 1 ? 95 : 62, 0, 0.86, 0.6, 1.7);
+      const spot = new THREE.SpotLight(0xfff0d2, idx === 1 ? 46 : 29, 0, 0.86, 0.6, 2.0);
       spot.position.set(x, 2.37, 0);
       spot.target.position.set(x, TABLE_Y, 0);
       scene.add(spot.target);
@@ -108,12 +108,12 @@ export class World {
     });
 
     // 실내 전체 보조광
-    const fill1 = new THREE.PointLight(0xffe6c2, 20, 14, 2);
+    const fill1 = new THREE.PointLight(0xffe6c2, 8, 14, 2);
     fill1.position.set(0, 2.62, 1.7); scene.add(fill1);
-    const fill2 = new THREE.PointLight(0xffe6c2, 14, 14, 2);
+    const fill2 = new THREE.PointLight(0xffe6c2, 6, 14, 2);
     fill2.position.set(0, 2.55, -1.8); scene.add(fill2);
     // 창문/유리문 쪽 자연광
-    const win = new THREE.PointLight(0xd2e8ff, 22, 10, 2);
+    const win = new THREE.PointLight(0xd2e8ff, 10, 10, 2);
     win.position.set(ROOM.halfX - 1.0, 1.7, 0.35); scene.add(win);
   }
 
@@ -124,7 +124,7 @@ export class World {
 
     // 바닥
     const floorMat = new THREE.MeshStandardMaterial({
-      map: this.tex.tiles, color: 0xffffff, roughness: 0.34, metalness: 0.06, envMapIntensity: 0.75,
+      map: this.tex.tiles, color: 0xffffff, roughness: 0.34, metalness: 0.06, envMapIntensity: 0.5,
     });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(HX * 2, HZ * 2), floorMat);
     floor.rotation.x = -Math.PI / 2;
@@ -132,7 +132,7 @@ export class World {
     scene.add(floor);
 
     // 천장
-    const ceilMat = new THREE.MeshStandardMaterial({ color: 0xe9dec9, roughness: 0.92 });
+    const ceilMat = new THREE.MeshStandardMaterial({ color: 0xe9dec9, roughness: 0.92, envMapIntensity: 0.2 });
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(HX * 2, HZ * 2), ceilMat);
     ceil.rotation.x = Math.PI / 2;
     ceil.position.y = H;
@@ -145,7 +145,7 @@ export class World {
       const wallTex = cloneTex(this.tex.wall, len / 2.4, upperH / 2.4);
       const upper = new THREE.Mesh(
         new THREE.PlaneGeometry(len, upperH),
-        new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9, metalness: 0.0 })
+        new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9, metalness: 0.0, envMapIntensity: 0.25 })
       );
       upper.position.y = 1.12 + upperH / 2;
       upper.receiveShadow = true;
@@ -155,13 +155,13 @@ export class World {
       const wainTex = cloneTex(this.tex.woodPlank, len / 1.5, 1);
       const wain = new THREE.Mesh(
         new THREE.PlaneGeometry(len, 0.96),
-        new THREE.MeshStandardMaterial({ map: wainTex, roughness: 0.5, metalness: 0.02 })
+        new THREE.MeshStandardMaterial({ map: wainTex, roughness: 0.5, metalness: 0.02, envMapIntensity: 0.4 })
       );
       wain.position.y = 0.16 + 0.48;
       wain.receiveShadow = true;
       g.add(wain);
 
-      const trimMat = new THREE.MeshStandardMaterial({ map: cloneTex(this.tex.woodDark, len / 1.2, 1), roughness: 0.42 });
+      const trimMat = new THREE.MeshStandardMaterial({ map: cloneTex(this.tex.woodDark, len / 1.2, 1), roughness: 0.42, envMapIntensity: 0.45 });
 
       const base = new THREE.Mesh(new THREE.BoxGeometry(len, 0.16, 0.04), trimMat);
       base.position.set(0, 0.08, 0.02); g.add(base);
@@ -171,7 +171,7 @@ export class World {
       crown.position.set(0, H - 0.05, 0.03); g.add(crown);
 
       // 벽판 세로 기둥 몰딩 (장식)
-      const pilMat = new THREE.MeshStandardMaterial({ map: cloneTex(this.tex.woodDark, 1, 1), roughness: 0.45 });
+      const pilMat = new THREE.MeshStandardMaterial({ map: cloneTex(this.tex.woodDark, 1, 1), roughness: 0.45, envMapIntensity: 0.45 });
       const nPil = Math.max(2, Math.round(len / 1.7));
       for (let i = 1; i < nPil; i++) {
         const px = -len / 2 + (len / nPil) * i;
@@ -286,7 +286,7 @@ export class World {
       );
       screen.position.z = 0.032;
       g.add(screen);
-      g.position.set(-0.9, 2.08, -HZ + 0.04);
+      g.position.set(0.85, 2.08, -HZ + 0.04);
       scene.add(g);
       this.scoreboard.draw({ modeName: '4구', practice: true, p1: 0, p2: 0, turn: 0, level: 1, coins: 100 });
     }
@@ -297,7 +297,7 @@ export class World {
         new THREE.PlaneGeometry(0.34, 0.453),
         new THREE.MeshStandardMaterial({ map: TX.canvasTex(TX.noSmokingCanvas(), { wrap: false }), roughness: 0.5 })
       );
-      sign.position.set(0.42, 2.04, -HZ + 0.016);
+      sign.position.set(2.02, 2.06, -HZ + 0.016);
       scene.add(sign);
     }
 
@@ -307,13 +307,13 @@ export class World {
         new THREE.PlaneGeometry(0.62, 0.88),
         new THREE.MeshStandardMaterial({ map: TX.canvasTex(TX.posterCanvas(), { wrap: false }), roughness: 0.45 })
       );
-      poster.position.set(1.32, 2.02, -HZ + 0.018);
+      poster.position.set(2.62, 2.04, -HZ + 0.018);
       scene.add(poster);
       const pframe = new THREE.Mesh(
         new THREE.BoxGeometry(0.66, 0.92, 0.02),
         new THREE.MeshStandardMaterial({ color: 0x241a12, roughness: 0.5 })
       );
-      pframe.position.set(1.32, 2.02, -HZ + 0.008);
+      pframe.position.set(2.62, 2.04, -HZ + 0.008);
       scene.add(pframe);
     }
 
@@ -324,7 +324,7 @@ export class World {
       const faceMat = new THREE.MeshStandardMaterial({ map: clockTex, roughness: 0.35 });
       const clock = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.045, 36), [sideMat, faceMat, sideMat]);
       clock.rotation.x = Math.PI / 2;
-      clock.position.set(2.32, 2.18, -HZ + 0.03);
+      clock.position.set(3.24, 2.26, -HZ + 0.03);
       scene.add(clock);
     }
 
@@ -371,7 +371,7 @@ export class World {
         pivot.add(leaf);
         plant.add(pivot);
       }
-      plant.position.set(-HX + 0.58, 0, -HZ + 0.6);
+      plant.position.set(HX - 0.62, 0, -HZ + 0.66);
       scene.add(plant);
     }
 
@@ -400,8 +400,8 @@ export class World {
         c.castShadow = true;
         rack.add(c);
       }
-      rack.position.set(-HX + 0.04, 0, -0.55);
-      rack.rotation.y = Math.PI / 2;
+      rack.position.set(1.35, 0, HZ - 0.04);
+      rack.rotation.y = Math.PI;
       scene.add(rack);
     }
 
@@ -491,15 +491,15 @@ export class World {
     const y0 = TABLE_Y;
 
     const clothMat = new THREE.MeshStandardMaterial({
-      color: pocket ? 0x1b82d0 : 0x1686da, map: this.tex.cloth, bumpMap: this.tex.cloth, bumpScale: 0.35,
-      roughness: 0.93, metalness: 0.0,
+      color: pocket ? 0x1476c8 : 0x127ad4, map: this.tex.cloth, bumpMap: this.tex.cloth, bumpScale: 0.35,
+      roughness: 0.93, metalness: 0.0, envMapIntensity: 0.12,
     });
-    const cushionMat = new THREE.MeshStandardMaterial({ color: pocket ? 0x146fb8 : 0x0f74c4, roughness: 0.9 });
+    const cushionMat = new THREE.MeshStandardMaterial({ color: pocket ? 0x146fb8 : 0x0f74c4, roughness: 0.9, envMapIntensity: 0.14 });
     const railMat = new THREE.MeshStandardMaterial({
-      map: cloneTex(this.tex.woodRail, 3, 1), color: 0xffffff, roughness: 0.3, clearcoat: 0.65, clearcoatRoughness: 0.25,
+      map: cloneTex(this.tex.woodRail, 3, 1), color: 0xffffff, roughness: 0.3, clearcoat: 0.65, clearcoatRoughness: 0.25, envMapIntensity: 0.55,
     });
     const apronMat = new THREE.MeshStandardMaterial({
-      map: cloneTex(this.tex.woodDark, 4, 1), color: 0xb98d64, roughness: 0.4, clearcoat: 0.35,
+      map: cloneTex(this.tex.woodDark, 4, 1), color: 0xb98d64, roughness: 0.4, clearcoat: 0.35, envMapIntensity: 0.45,
     });
     const brassMat = new THREE.MeshStandardMaterial({ color: 0xc9a15a, metalness: 1.0, roughness: 0.26 });
     const sightMat = new THREE.MeshStandardMaterial({ color: 0xf3ead6, roughness: 0.35 });
@@ -671,24 +671,24 @@ export class World {
       return m;
     };
 
-    add(0.0, 0.012, 0.0058, 0.0062, tipMat, 14);
-    add(0.012, 0.036, 0.0062, 0.0065, ferruleMat, 16);
-    add(0.036, 0.95, 0.0065, 0.0118, mk(def.look.shaft), 24);
-    add(0.95, 0.962, 0.0125, 0.0125, ringMat, 18);
-    add(0.962, 1.03, 0.0127, 0.0136, mk(def.look.butt), 24);
-    add(1.03, 1.312, 0.0137, 0.0148, mk(def.look.wrap), 24);
-    add(1.312, 1.425, 0.0149, 0.0154, mk(def.look.butt), 24);
-    add(1.425, 1.468, 0.0154, 0.0152, ringMat, 18);
-    add(1.468, 1.48, 0.012, 0.010, rubberMat, 14);
+    add(0.0, 0.013, 0.0066, 0.0070, tipMat, 14);
+    add(0.013, 0.040, 0.0070, 0.0074, ferruleMat, 16);
+    add(0.040, 0.95, 0.0074, 0.0130, mk(def.look.shaft), 24);
+    add(0.95, 0.962, 0.0138, 0.0138, ringMat, 18);
+    add(0.962, 1.03, 0.0140, 0.0150, mk(def.look.butt), 24);
+    add(1.03, 1.312, 0.0151, 0.0164, mk(def.look.wrap), 24);
+    add(1.312, 1.425, 0.0165, 0.0170, mk(def.look.butt), 24);
+    add(1.425, 1.468, 0.0170, 0.0168, ringMat, 18);
+    add(1.468, 1.48, 0.013, 0.011, rubberMat, 14);
     // 포인트 링
-    add(1.020, 1.030, 0.0139, 0.0139, ringMat, 18);
-    add(1.312, 1.322, 0.0152, 0.0152, ringMat, 18);
+    add(1.020, 1.032, 0.0154, 0.0154, ringMat, 18);
+    add(1.310, 1.322, 0.0168, 0.0168, ringMat, 18);
 
     if (def.look.glow) {
       const glowMat = new THREE.MeshBasicMaterial({ color: def.look.glow.color });
       const accMat = new THREE.MeshBasicMaterial({ color: def.look.glow.accent });
-      for (const s of [0.978, 1.142, 1.236, 1.36]) add(s, s + 0.012, 0.0158, 0.0158, glowMat, 18);
-      for (const s of [1.08, 1.19]) add(s, s + 0.018, 0.0156, 0.0156, accMat, 18);
+      for (const s of [0.978, 1.142, 1.236, 1.36]) add(s, s + 0.012, 0.0175, 0.0175, glowMat, 18);
+      for (const s of [1.08, 1.19]) add(s, s + 0.018, 0.0172, 0.0172, accMat, 18);
     }
 
     g.visible = false;
