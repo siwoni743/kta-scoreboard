@@ -1,12 +1,12 @@
 // ────────────────────────────────────────────────────────────────
 // HIGH RUN · 3D 당구장 — 메인 앱 (렌더링 · 입력 · 규칙 · UI)
 // ────────────────────────────────────────────────────────────────
-import * as THREE from '../vendor/three.module.min.js';
-import { MODES, CUES, TABLE_Y, ROOM, BALL_COLORS, CUE_LEN, START_COINS } from './config.js';
-import { World } from './world.js';
-import { Physics } from './physics.js';
-import { Sound } from './audio.js';
-import { Save } from './save.js';
+import * as THREE from '../vendor/three.module.min.js?v=3';
+import { MODES, CUES, TABLE_Y, ROOM, BALL_COLORS, CUE_LEN, START_COINS } from './config.js?v=3';
+import { World } from './world.js?v=3';
+import { Physics } from './physics.js?v=3';
+import { Sound } from './audio.js?v=3';
+import { Save } from './save.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

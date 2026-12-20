@@ -1,9 +1,9 @@
 // ────────────────────────────────────────────────────────────────
 // 3D 당구장 월드: 한국 당구장 실내 + 캐롬/포켓 당구대 + 공 + 큐대
 // ────────────────────────────────────────────────────────────────
-import * as THREE from '../vendor/three.module.min.js';
-import { TABLE_Y, ROOM, CUE_LEN, BALL_COLORS } from './config.js';
-import * as TX from './textures.js';
+import * as THREE from '../vendor/three.module.min.js?v=3';
+import { TABLE_Y, ROOM, CUE_LEN, BALL_COLORS } from './config.js?v=3';
+import * as TX from './textures.js?v=3';
 
 function cloneTex(tex, rx, ry) {
   const t = tex.clone();
