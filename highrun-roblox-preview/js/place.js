@@ -63,10 +63,10 @@ function fontCss(token) {
 }
 
 function colorFromUint(v) {
-  const r = (v >>> 16) & 255;
-  const g = (v >>> 8) & 255;
-  const b = v & 255;
-  return new THREE.Color(r / 255, g / 255, b / 255);
+  const n = (v >>> 0) & 0xFFFFFF;
+  const hex = n.toString(16).padStart(6, '0');
+  // '#rrggbb' 문자열은 sRGB 로 해석되어 Three.js 작업 색공간(linear)으로 변환된다
+  return new THREE.Color('#' + hex);
 }
 
 function num(el) {

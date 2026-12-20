@@ -1,13 +1,13 @@
 // preview.js — MVP_Billiard_Club.rbxlx 기반 Three.js 미리보기 (4개 뷰 + 자유 360° 뷰어)
 import * as THREE from '../vendor/three.module.min.js';
-import { loadPlaceScene, makeCameraFromPart } from './place.js?v=v2';
+import { loadPlaceScene, makeCameraFromPart } from './place.js?v=v3';
 
 const params = new URLSearchParams(location.search);
 const VIEW = params.get('view') || 'free';
 const IS_SHOT = params.has('view');
 
 const PRESETS = {
-  hall: { pos: [-41.2, 14.3, 25.2], target: [1.0, 3.0, -4.5], fov: 68 },
+  hall: { pos: [-41.0, 14.4, 22.3], target: [1.5, 3.0, -5.0], fov: 70 },
   fp: { pos: [-13.4, 4.85, 14.55], target: [-13.4, 2.98, 7.2], fov: 70 },
   counter: { pos: [-28.6, 6.4, 12.6], target: [-45.8, 4.5, 2.2], fov: 62 },
 };
