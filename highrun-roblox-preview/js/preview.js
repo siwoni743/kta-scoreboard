@@ -1,15 +1,15 @@
 // preview.js — MVP_Billiard_Club.rbxlx 기반 Three.js 미리보기 (4개 뷰 + 자유 360° 뷰어)
 import * as THREE from '../vendor/three.module.min.js';
-import { loadPlaceScene, makeCameraFromPart } from './place.js?v=v4';
+import { loadPlaceScene, makeCameraFromPart } from './place.js?v=v5';
 
 const params = new URLSearchParams(location.search);
 const VIEW = params.get('view') || 'free';
 const IS_SHOT = params.has('view');
 
 const PRESETS = {
-  hall: { pos: [-40.5, 14.2, 19.0], target: [1.5, 3.0, -5.5], fov: 70 },
+  hall: { pos: [-40.8, 14.6, 17.2], target: [0.5, 3.0, -5.5], fov: 70 },
   fp: { pos: [-13.4, 4.85, 14.55], target: [-13.4, 2.98, 7.2], fov: 70 },
-  counter: { pos: [-28.6, 6.4, 12.6], target: [-45.8, 4.5, 2.2], fov: 62 },
+  counter: { pos: [-29.4, 6.2, 10.8], target: [-46.4, 4.4, 6.4], fov: 64 },
 };
 
 function showError(err) {
@@ -84,7 +84,7 @@ function setupSceneView(ctx) {
   const spherical = new THREE.Spherical().setFromVector3(offset);
 
   // 1인칭 큐대 (fp 모드에서만 보이도록)
-  const cueRec = info.partsByPath && info.partsByPath['/Tables/Table_1/Ball_Cue'];
+  const cueRec = info.partsByPath && info.partsByPath['/Workspace/Tables/Table_1/Ball_Cue'];
   const cueBallWorld = cueRec ? cueRec.pos.clone() : new THREE.Vector3(-13.4, 3.27, 9.5);
   let cueGroup = null;
 
@@ -114,6 +114,7 @@ function setupSceneView(ctx) {
     if (mode === 'fp') {
       fp.classList.remove('hidden');
       if (!cueGroup) {
+        updateCamera();
         cueGroup = buildFirstPersonCue(camera, cueBallWorld);
       }
       cueGroup.visible = true;
@@ -129,6 +130,7 @@ function setupSceneView(ctx) {
 
   if (mode === 'fp') {
     document.getElementById('fp-hud').classList.remove('hidden');
+    updateCamera();
     cueGroup = buildFirstPersonCue(camera, cueBallWorld);
   }
 
@@ -226,7 +228,7 @@ function setupCuesco(ctx) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
 
-  const camRec = info.partsByPath && info.partsByPath['/Tables/Table_1/ReplayCamera'];
+  const camRec = info.partsByPath && info.partsByPath['/Workspace/Tables/Table_1/ReplayCamera'];
   if (!camRec) {
     showError(new Error('ReplayCamera 파트를 찾지 못했습니다.'));
     return;

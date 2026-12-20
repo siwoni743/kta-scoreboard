@@ -8503,7 +8503,7 @@
           <string name="Name">EtiquetteSign</string>
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
-          <CoordinateFrame name="CFrame"><X>-47.86</X><Y>6.4</Y><Z>20.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
+          <CoordinateFrame name="CFrame"><X>-47.86</X><Y>6.4</Y><Z>22.5</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
           <Color3uint8 name="Color3uint8">4279979944</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
@@ -8607,7 +8607,7 @@
           <string name="Name">BannerStand_Drunk</string>
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
-          <CoordinateFrame name="CFrame"><X>-38.4</X><Y>4.9</Y><Z>11.5</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
+          <CoordinateFrame name="CFrame"><X>-41.8</X><Y>4.9</Y><Z>16.8</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
           <Color3uint8 name="Color3uint8">4280249162</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">1312</token>
@@ -8802,14 +8802,14 @@
           <string name="Name">BannerStand_Foot</string>
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">true</bool>
-          <CoordinateFrame name="CFrame"><X>-38.9</X><Y>0.1</Y><Z>11.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <CoordinateFrame name="CFrame"><X>-42.35</X><Y>0.1</Y><Z>16.8</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
           <Color3uint8 name="Color3uint8">4280954419</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
           <token name="shape">1</token>
           <bool name="CastShadow">true</bool>
-          <Vector3 name="size"><X>2.6</X><Y>0.2</Y><Z>4.4</Z></Vector3>
+          <Vector3 name="size"><X>2.4</X><Y>0.2</Y><Z>4.4</Z></Vector3>
           <token name="TopSurface">0</token>
           <token name="BottomSurface">0</token>
         </Properties>
@@ -8819,7 +8819,7 @@
           <string name="Name">BannerStand_Rod0</string>
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
-          <CoordinateFrame name="CFrame"><X>-38.55</X><Y>4.7</Y><Z>9.95</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <CoordinateFrame name="CFrame"><X>-41.95</X><Y>4.7</Y><Z>15.25</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
           <Color3uint8 name="Color3uint8">4280954419</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">1088</token>
@@ -8836,7 +8836,7 @@
           <string name="Name">BannerStand_Rod1</string>
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
-          <CoordinateFrame name="CFrame"><X>-38.55</X><Y>4.7</Y><Z>13.05</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <CoordinateFrame name="CFrame"><X>-41.95</X><Y>4.7</Y><Z>18.35</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
           <Color3uint8 name="Color3uint8">4280954419</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">1088</token>
