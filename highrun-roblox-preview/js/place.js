@@ -320,7 +320,7 @@ export async function loadPlaceScene(url, hooks = {}) {
       info.parts++;
       progress();
       const transparency = props.Transparency ? num(props.Transparency) : 0;
-      if (transparency < 0.995) {
+      {
         const cf = props.CFrame;
         const sizeEl = props.size || props.Size;
         const size = sizeEl ? parseVec(sizeEl) : [1, 1, 1];
@@ -333,28 +333,31 @@ export async function loadPlaceScene(url, hooks = {}) {
           0, 0, 0, 1,
         );
         const shape = props.shape ? parseInt(props.shape.textContent, 10) : 1;
-        let geo;
-        if (shape === 0) {
-          geo = new THREE.SphereGeometry(size[0] * 0.5, 24, 16);
-        } else if (shape === 2) {
-          geo = new THREE.CylinderGeometry(size[2] * 0.5, size[2] * 0.5, size[0], 22);
-          geo.rotateZ(-Math.PI / 2);
-        } else {
-          geo = new THREE.BoxGeometry(size[0], size[1], size[2]);
-        }
-        const colorUint = props.Color3uint8 ? parseInt(props.Color3uint8.textContent, 10) : 0xffcccccc;
-        const materialId = props.Material ? parseInt(props.Material.textContent, 10) : 256;
-        const mat = getMaterial(colorUint, materialId, transparency, colorUint);
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.matrixAutoUpdate = false;
-        mesh.matrix.copy(m);
-        scene.add(mesh);
-        const rec = { name, cls, path: curPath, matrix: m, pos: new THREE.Vector3(posEl.X, posEl.Y, posEl.Z), size, shape };
+        const rec = { name, cls, path: curPath, matrix: m, pos: new THREE.Vector3(posEl.X, posEl.Y, posEl.Z), size, shape, transparency };
         info.partsByName[name] = rec;
         info.partsByPath = info.partsByPath || {};
         info.partsByPath[curPath] = rec;
-      } else {
-        info.skippedInvisible++;
+        if (transparency < 0.995) {
+          let geo;
+          if (shape === 0) {
+            geo = new THREE.SphereGeometry(size[0] * 0.5, 24, 16);
+          } else if (shape === 2) {
+            geo = new THREE.CylinderGeometry(size[2] * 0.5, size[2] * 0.5, size[0], 22);
+            geo.rotateZ(-Math.PI / 2);
+          } else {
+            geo = new THREE.BoxGeometry(size[0], size[1], size[2]);
+          }
+          const colorUint = props.Color3uint8 ? parseInt(props.Color3uint8.textContent, 10) : 0xffcccccc;
+          const materialId = props.Material ? parseInt(props.Material.textContent, 10) : 256;
+          const mat = getMaterial(colorUint, materialId, transparency, colorUint);
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.matrixAutoUpdate = false;
+          mesh.matrix.copy(m);
+          mesh.name = curPath;
+          scene.add(mesh);
+        } else {
+          info.skippedInvisible++;
+        }
       }
       const sgs = parseSurfaceGuis(item);
       if (sgs.length && transparency < 0.995) {
