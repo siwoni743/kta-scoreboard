@@ -16,7 +16,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">true</bool>
           <CoordinateFrame name="CFrame"><X>0</X><Y>-1.2</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4293911551</Color3uint8>
+          <Color3uint8 name="Color3uint8">4291999999</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -33,7 +33,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">true</bool>
           <CoordinateFrame name="CFrame"><X>0</X><Y>0.06</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294953452</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294944988</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -50,7 +50,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">true</bool>
           <CoordinateFrame name="CFrame"><X>0</X><Y>0.12</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4292397311</Color3uint8>
+          <Color3uint8 name="Color3uint8">4290354431</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -67,7 +67,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">true</bool>
           <CoordinateFrame name="CFrame"><X>0</X><Y>0.18</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4290767359</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287617535</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -84,7 +84,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">true</bool>
           <CoordinateFrame name="CFrame"><X>0</X><Y>0.24</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294960824</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294955645</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -101,7 +101,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">true</bool>
           <CoordinateFrame name="CFrame"><X>0</X><Y>0.3</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294956780</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294942672</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -118,7 +118,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">true</bool>
           <CoordinateFrame name="CFrame"><X>0</X><Y>0</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294438655</Color3uint8>
+          <Color3uint8 name="Color3uint8">4293119743</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -543,7 +543,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>3.6</X><Y>0.1</Y><Z>-50</Z><R00>-1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>-1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294953452</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294942424</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -560,7 +560,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>3.6</X><Y>0.1</Y><Z>-54</Z><R00>-1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>-1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4292397311</Color3uint8>
+          <Color3uint8 name="Color3uint8">4290026751</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -577,7 +577,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>3.6</X><Y>0.1</Y><Z>-58</Z><R00>-1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>-1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4290767359</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287289087</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -594,7 +594,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>3.6</X><Y>0.1</Y><Z>-62</Z><R00>-1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>-1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294960824</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294955645</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -611,7 +611,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>3.6</X><Y>0.1</Y><Z>-66</Z><R00>-1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>-1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4291360216</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287426748</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -628,7 +628,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>3.6</X><Y>0.1</Y><Z>-70</Z><R00>-1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>-1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294956776</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294947032</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -645,7 +645,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>3.6</X><Y>0.1</Y><Z>-74</Z><R00>-1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>-1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294953452</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294942424</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -662,7 +662,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-3.6</X><Y>0.1</Y><Z>-50</Z><R00>-1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>-1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4290767359</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287289087</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -679,7 +679,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-3.6</X><Y>0.1</Y><Z>-54</Z><R00>-1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>-1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294960824</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294955645</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -696,7 +696,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-3.6</X><Y>0.1</Y><Z>-58</Z><R00>-1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>-1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4291360216</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287426748</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -713,7 +713,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-3.6</X><Y>0.1</Y><Z>-62</Z><R00>-1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>-1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294956776</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294947032</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -730,7 +730,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-3.6</X><Y>0.1</Y><Z>-66</Z><R00>-1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>-1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294953452</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294942424</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -747,7 +747,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-3.6</X><Y>0.1</Y><Z>-70</Z><R00>-1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>-1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4292397311</Color3uint8>
+          <Color3uint8 name="Color3uint8">4290026751</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -764,7 +764,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-3.6</X><Y>0.1</Y><Z>-74</Z><R00>-1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>-1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4290767359</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287289087</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -934,7 +934,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>50</X><Y>0.1</Y><Z>3.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294953452</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294942424</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -951,7 +951,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>54</X><Y>0.1</Y><Z>3.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4292397311</Color3uint8>
+          <Color3uint8 name="Color3uint8">4290026751</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -968,7 +968,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>58</X><Y>0.1</Y><Z>3.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4290767359</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287289087</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -985,7 +985,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>62</X><Y>0.1</Y><Z>3.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294960824</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294955645</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1002,7 +1002,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>66</X><Y>0.1</Y><Z>3.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4291360216</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287426748</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1019,7 +1019,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>70</X><Y>0.1</Y><Z>3.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294956776</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294947032</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1036,7 +1036,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>74</X><Y>0.1</Y><Z>3.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294953452</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294942424</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1053,7 +1053,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>50</X><Y>0.1</Y><Z>-3.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4290767359</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287289087</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1070,7 +1070,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>54</X><Y>0.1</Y><Z>-3.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294960824</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294955645</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1087,7 +1087,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>58</X><Y>0.1</Y><Z>-3.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4291360216</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287426748</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1104,7 +1104,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>62</X><Y>0.1</Y><Z>-3.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294956776</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294947032</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1121,7 +1121,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>66</X><Y>0.1</Y><Z>-3.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294953452</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294942424</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1138,7 +1138,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>70</X><Y>0.1</Y><Z>-3.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4292397311</Color3uint8>
+          <Color3uint8 name="Color3uint8">4290026751</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1155,7 +1155,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>74</X><Y>0.1</Y><Z>-3.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4290767359</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287289087</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1325,7 +1325,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-3.6</X><Y>0.1</Y><Z>50</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294953452</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294942424</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1342,7 +1342,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-3.6</X><Y>0.1</Y><Z>54</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4292397311</Color3uint8>
+          <Color3uint8 name="Color3uint8">4290026751</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1359,7 +1359,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-3.6</X><Y>0.1</Y><Z>58</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4290767359</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287289087</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1376,7 +1376,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-3.6</X><Y>0.1</Y><Z>62</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294960824</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294955645</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1393,7 +1393,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-3.6</X><Y>0.1</Y><Z>66</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4291360216</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287426748</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1410,7 +1410,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-3.6</X><Y>0.1</Y><Z>70</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294956776</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294947032</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1427,7 +1427,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-3.6</X><Y>0.1</Y><Z>74</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294953452</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294942424</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1444,7 +1444,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>3.6</X><Y>0.1</Y><Z>50</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4290767359</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287289087</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1461,7 +1461,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>3.6</X><Y>0.1</Y><Z>54</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294960824</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294955645</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1478,7 +1478,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>3.6</X><Y>0.1</Y><Z>58</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4291360216</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287426748</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1495,7 +1495,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>3.6</X><Y>0.1</Y><Z>62</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294956776</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294947032</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1512,7 +1512,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>3.6</X><Y>0.1</Y><Z>66</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294953452</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294942424</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1529,7 +1529,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>3.6</X><Y>0.1</Y><Z>70</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4292397311</Color3uint8>
+          <Color3uint8 name="Color3uint8">4290026751</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1546,7 +1546,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>3.6</X><Y>0.1</Y><Z>74</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4290767359</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287289087</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1716,7 +1716,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-50</X><Y>0.1</Y><Z>-3.6</Z><R00>0</R00><R01>0</R01><R02>-1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294953452</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294942424</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1733,7 +1733,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-54</X><Y>0.1</Y><Z>-3.6</Z><R00>0</R00><R01>0</R01><R02>-1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4292397311</Color3uint8>
+          <Color3uint8 name="Color3uint8">4290026751</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1750,7 +1750,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-58</X><Y>0.1</Y><Z>-3.6</Z><R00>0</R00><R01>0</R01><R02>-1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4290767359</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287289087</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1767,7 +1767,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-62</X><Y>0.1</Y><Z>-3.6</Z><R00>0</R00><R01>0</R01><R02>-1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294960824</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294955645</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1784,7 +1784,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-66</X><Y>0.1</Y><Z>-3.6</Z><R00>0</R00><R01>0</R01><R02>-1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4291360216</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287426748</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1801,7 +1801,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-70</X><Y>0.1</Y><Z>-3.6</Z><R00>0</R00><R01>0</R01><R02>-1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294956776</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294947032</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1818,7 +1818,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-74</X><Y>0.1</Y><Z>-3.6</Z><R00>0</R00><R01>0</R01><R02>-1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294953452</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294942424</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1835,7 +1835,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-50</X><Y>0.1</Y><Z>3.6</Z><R00>0</R00><R01>0</R01><R02>-1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4290767359</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287289087</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1852,7 +1852,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-54</X><Y>0.1</Y><Z>3.6</Z><R00>0</R00><R01>0</R01><R02>-1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294960824</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294955645</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1869,7 +1869,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-58</X><Y>0.1</Y><Z>3.6</Z><R00>0</R00><R01>0</R01><R02>-1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4291360216</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287426748</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1886,7 +1886,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-62</X><Y>0.1</Y><Z>3.6</Z><R00>0</R00><R01>0</R01><R02>-1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294956776</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294947032</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1903,7 +1903,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-66</X><Y>0.1</Y><Z>3.6</Z><R00>0</R00><R01>0</R01><R02>-1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4294953452</Color3uint8>
+          <Color3uint8 name="Color3uint8">4294942424</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1920,7 +1920,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-70</X><Y>0.1</Y><Z>3.6</Z><R00>0</R00><R01>0</R01><R02>-1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4292397311</Color3uint8>
+          <Color3uint8 name="Color3uint8">4290026751</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -1937,7 +1937,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
           <CoordinateFrame name="CFrame"><X>-74</X><Y>0.1</Y><Z>3.6</Z><R00>0</R00><R01>0</R01><R02>-1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4290767359</Color3uint8>
+          <Color3uint8 name="Color3uint8">4287289087</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>
           <float name="Transparency">0</float>
@@ -10509,7 +10509,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">true</bool>
           <CoordinateFrame name="CFrame"><X>-62</X><Y>0.25</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4290311624</Color3uint8>
+          <Color3uint8 name="Color3uint8">4286902184</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">1280</token>
           <float name="Transparency">0</float>
@@ -10526,7 +10526,7 @@
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">true</bool>
           <CoordinateFrame name="CFrame"><X>-62</X><Y>0.6</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
-          <Color3uint8 name="Color3uint8">4288408496</Color3uint8>
+          <Color3uint8 name="Color3uint8">4284473484</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">1280</token>
           <float name="Transparency">0</float>

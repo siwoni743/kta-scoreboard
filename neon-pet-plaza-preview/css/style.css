@@ -7,7 +7,7 @@ body {
   user-select: none;
 }
 .hidden { display: none !important; }
-#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; filter: saturate(1.26) contrast(1.05); }
 #vignette {
   position: fixed; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(43, 12, 90, 0.42) 100%);

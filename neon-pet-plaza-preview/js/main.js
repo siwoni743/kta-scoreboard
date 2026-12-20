@@ -1,9 +1,9 @@
 // main.js — Neon Pet Plaza 3D 미리보기 오케스트레이터 (시나리오 · 카메라 · HTML HUD)
 import * as THREE from '../vendor/three.module.min.js';
-import { buildPlace, addGlow, getMaterial, GLOW_TEX } from './place.js?v=v3';
+import { buildPlace, addGlow, getMaterial, GLOW_TEX } from './place.js?v=v4';
 import {
   createPet, updatePet, createCharacter, makePillar, updatePillar, makeRing, updateRing, Confetti,
-} from './pets.js?v=v3';
+} from './pets.js?v=v4';
 
 const params = new URLSearchParams(location.search);
 const freeMode = params.get('free') === '1' || !params.has('shot');
@@ -36,8 +36,8 @@ const camState = { target: new THREE.Vector3(0, 5, 0), radius: 90, theta: 0, phi
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
-      topColor: { value: new THREE.Color('#1f6fff') },
-      midColor: { value: new THREE.Color('#ff8ad8') },
+      topColor: { value: new THREE.Color('#0a55f0') },
+      midColor: { value: new THREE.Color('#8fb4ff') },
       botColor: { value: new THREE.Color('#ffd2f2') },
     },
     vertexShader: `
@@ -65,8 +65,8 @@ const camState = { target: new THREE.Vector3(0, 5, 0), radius: 90, theta: 0, phi
 }
 
 // 조명
-scene.add(new THREE.HemisphereLight(0xffffff, 0xff9ed8, 0.88));
-const sun = new THREE.DirectionalLight(0xfff2df, 1.45);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xff9ed8, 0.8));
+const sun = new THREE.DirectionalLight(0xfff2df, 1.3);
 sun.position.set(70, 110, 60);
 scene.add(sun);
 const fill = new THREE.DirectionalLight(0xb07cff, 0.4);
@@ -588,6 +588,7 @@ async function main() {
   placeGroup = place.group;
   named = place.named;
   window.__NPP = {
+    canvases: (place.surfaceJobs || []).map((j) => j.canvasEl),
     stats: place.stats,
     jobs: (place.surfaceJobs || []).map((j) => ({ path: j.path, face: j.face, labels: j.labels.length, firstText: j.labels[0] ? j.labels[0].text : '', cw: j.canvasEl ? j.canvasEl.width : 0, dataLen: j.canvasEl ? j.canvasEl.toDataURL().length : 0 })),
   };
