@@ -803,7 +803,7 @@ export async function loadPlaceScene(url, hooks = {}) {
 
   // ── 조명 ──────────────────────────────────────────────────
   // 실내 형광등 느낌: 위에서 내려오는 키 라이트(그림자) + 부드러운 스카이 필 + 따뜻한 필.
-  const hemi = new THREE.HemisphereLight(0xfff8ef, 0xa99a80, 0.10);
+  const hemi = new THREE.HemisphereLight(0xfff8ef, 0xa99a80, 0.08);
   scene.add(hemi);
   scene.add(new THREE.AmbientLight(0xffffff, 0.015));
 
@@ -820,20 +820,20 @@ export async function loadPlaceScene(url, hooks = {}) {
   scene.add(key, key.target);
 
   // 벽 4면을 고르게 밝히는 형광등 확산광 (그림자 없음)
-  const fillN = new THREE.DirectionalLight(0xfff4e6, 0.34); // 남쪽에서 북쪽 벽으로
+  const fillN = new THREE.DirectionalLight(0xfff4e6, 0.46); // 남쪽에서 북쪽 벽으로
   fillN.position.set(0, 24, 70);
   scene.add(fillN);
-  const fillE = new THREE.DirectionalLight(0xfff1de, 0.40); // 서쪽에서 동쪽(황토 창가 벽)으로
+  const fillE = new THREE.DirectionalLight(0xfff1de, 0.50); // 서쪽에서 동쪽(황토 창가 벽)으로
   fillE.position.set(-70, 22, 0);
   scene.add(fillE);
-  const fillW = new THREE.DirectionalLight(0xfff2e2, 0.34); // 동쪽에서 서쪽(카운터 벽)으로
+  const fillW = new THREE.DirectionalLight(0xfff2e2, 0.46); // 동쪽에서 서쪽(카운터 벽)으로
   fillW.position.set(70, 22, 0);
   scene.add(fillW);
-  const fillS = new THREE.DirectionalLight(0xdde8ff, 0.30); // 북쪽에서 남쪽 벽으로
+  const fillS = new THREE.DirectionalLight(0xdde8ff, 0.40); // 북쪽에서 남쪽 벽으로
   fillS.position.set(0, 22, -70);
   scene.add(fillS);
   // 천장 반사광(아래→위): 흰 천장 텍스와 테이블 하부를 밝혀 실내 반사광 느낌
-  const bounce = new THREE.DirectionalLight(0xfff8ee, 0.86);
+  const bounce = new THREE.DirectionalLight(0xfff8ee, 1.10);
   bounce.position.set(0, -30, 0);
   bounce.target.position.set(0, 10, 0);
   scene.add(bounce, bounce.target);

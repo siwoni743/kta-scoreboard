@@ -9881,7 +9881,7 @@ CAM 3   CAM 4</string>
           <string name="Name">CounterMonitor</string>
           <bool name="Anchored">true</bool>
           <bool name="CanCollide">false</bool>
-          <CoordinateFrame name="CFrame"><X>-55.84</X><Y>12.4</Y><Z>1.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
+          <CoordinateFrame name="CFrame"><X>-55.84</X><Y>13.6</Y><Z>0.6</Z><R00>0</R00><R01>0</R01><R02>1</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-1</R20><R21>0</R21><R22>0</R22></CoordinateFrame>
           <Color3uint8 name="Color3uint8">4278980114</Color3uint8>
           <float name="Reflectance">0</float>
           <token name="Material">272</token>

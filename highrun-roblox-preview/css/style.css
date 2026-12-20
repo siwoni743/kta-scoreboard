@@ -155,3 +155,7 @@ canvas#scene.hidden { display: none; }
 
 #error-box { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 200;
   background: #0a0f17; color: #ff9d8f; font-size: 16px; padding: 24px; text-align: center; white-space: pre-wrap; }
+
+/* ── 사진 느낌 비네트 ── */
+#vignette { position: fixed; inset: 0; pointer-events: none; z-index: 15;
+  background: radial-gradient(120% 105% at 50% 46%, rgba(0,0,0,0) 58%, rgba(8,10,16,0.30) 100%); }
