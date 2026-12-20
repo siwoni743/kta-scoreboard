@@ -1,7 +1,7 @@
 // ────────────────────────────────────────────────────────────────
 // localStorage 세이브 (레벨·XP·코인·큐 스킨)
 // ────────────────────────────────────────────────────────────────
-import { SAVE_KEY, START_COINS, CUES, xpNeed } from './config.js?v=3';
+import { SAVE_KEY, START_COINS, CUES, xpNeed } from './config.js?v=4';
 
 const DEFAULTS = () => ({
   v: 1,

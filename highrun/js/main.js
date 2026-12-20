@@ -1,12 +1,12 @@
 // ────────────────────────────────────────────────────────────────
 // HIGH RUN · 3D 당구장 — 메인 앱 (렌더링 · 입력 · 규칙 · UI)
 // ────────────────────────────────────────────────────────────────
-import * as THREE from '../vendor/three.module.min.js?v=3';
-import { MODES, CUES, TABLE_Y, ROOM, BALL_COLORS, CUE_LEN, START_COINS } from './config.js?v=3';
-import { World } from './world.js?v=3';
-import { Physics } from './physics.js?v=3';
-import { Sound } from './audio.js?v=3';
-import { Save } from './save.js?v=3';
+import * as THREE from '../vendor/three.module.min.js?v=4';
+import { MODES, CUES, TABLE_Y, ROOM, BALL_COLORS, CUE_LEN, START_COINS } from './config.js?v=4';
+import { World } from './world.js?v=4';
+import { Physics } from './physics.js?v=4';
+import { Sound } from './audio.js?v=4';
+import { Save } from './save.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -23,7 +23,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.95;
+renderer.toneMappingExposure = 0.92;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -1177,6 +1177,11 @@ window.__highrun = {
     if (cue) { cue.x = x; cue.z = z; cue.vx = 0; cue.vz = 0; cue.pocketed = false; world.syncBalls(game.balls); }
   },
   addCoinsForTest(n) { save.addCoins(n); updateHud(); },
+  placeBall(kindOrNumber, x, z) {
+    const b = game.balls.find((bb) => bb.kind === kindOrNumber || (bb.kind === 'num' && bb.number === kindOrNumber) || (kindOrNumber === 'object' && bb.kind !== 'cue' && bb.kind !== 'num'));
+    if (b) { b.x = x; b.z = z; b.vx = 0; b.vz = 0; b.pocketed = false; world.syncBalls(game.balls); return true; }
+    return false;
+  },
   // 실측 검증용: 진행 중인 샷을 동기적으로 끝까지 시뮬레이션 (렌더 프레임 스로틀 환경 대응)
   stepSim(maxSeconds = 25) {
     if (game.phase !== 'rolling') return { done: true, phase: game.phase, scores: [...game.scores] };
