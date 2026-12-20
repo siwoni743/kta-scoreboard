@@ -98,8 +98,8 @@ function buildTextures() {
     for (let ty = 0; ty < N; ty++) {
       for (let tx = 0; tx < N; tx++) {
         const x0 = tx * T, y0 = ty * T;
-        const warm = 0.94 + rnd() * 0.08;
-        cx.fillStyle = `rgb(${Math.round(214 * warm)},${Math.round(203 * warm)},${Math.round(184 * warm)})`;
+        const warm = 0.93 + rnd() * 0.08;
+        cx.fillStyle = `rgb(${Math.round(201 * warm)},${Math.round(188 * warm)},${Math.round(166 * warm)})`;
         cx.fillRect(x0, y0, T, T);
         // 대리석 결 (사선 방향 사행 베인)
         const vein = (alpha, lw, col) => {
@@ -120,10 +120,10 @@ function buildTextures() {
           cx.globalAlpha = 1;
         };
         cx.save(); cx.beginPath(); cx.rect(x0, y0, T, T); cx.clip();
-        vein(0.12, 2.2, '#9c8f7a');
-        vein(0.10, 1.4, '#8b7e69');
-        vein(0.16, 3.0, '#efe8da');
-        vein(0.08, 1.2, '#b7a88d');
+        vein(0.20, 2.4, '#8f8069');
+        vein(0.16, 1.5, '#7d6f58');
+        vein(0.24, 3.2, '#f1eadc');
+        vein(0.14, 1.3, '#a89a7f');
         cx.restore();
         // roughness: 타일마다 조금씩 다른 광택 + 결 따라 약간 거침
         rx.fillStyle = `rgba(${86 + Math.floor(rnd() * 26)},${86 + Math.floor(rnd() * 26)},${86},1)`;
@@ -229,12 +229,12 @@ function buildTextures() {
     for (let y = 6; y < S; y += 13) {
       for (let x = 6; x < S; x += 13) {
         if (rnd() > 0.35) continue;
-        cx.fillStyle = 'rgba(120,118,110,0.16)';
+        cx.fillStyle = 'rgba(105,103,96,0.30)';
         cx.fillRect(x + (rnd() - 0.5) * 3, y + (rnd() - 0.5) * 3, 2 + rnd() * 2, 1.5);
       }
     }
     // 패널 이음매
-    cx.strokeStyle = 'rgba(140,138,130,0.55)'; cx.lineWidth = 4;
+    cx.strokeStyle = 'rgba(120,118,110,0.75)'; cx.lineWidth = 5;
     for (let i = 0; i <= 2; i++) {
       cx.beginPath(); cx.moveTo(i * T, 0); cx.lineTo(i * T, S); cx.stroke();
       cx.beginPath(); cx.moveTo(0, i * T); cx.lineTo(S, i * T); cx.stroke();
@@ -803,11 +803,11 @@ export async function loadPlaceScene(url, hooks = {}) {
 
   // ── 조명 ──────────────────────────────────────────────────
   // 실내 형광등 느낌: 위에서 내려오는 키 라이트(그림자) + 부드러운 스카이 필 + 따뜻한 필.
-  const hemi = new THREE.HemisphereLight(0xfff8ef, 0xa99a80, 0.34);
+  const hemi = new THREE.HemisphereLight(0xfff8ef, 0xa99a80, 0.22);
   scene.add(hemi);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.05));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.02));
 
-  const key = new THREE.DirectionalLight(0xfff3e4, 0.86);
+  const key = new THREE.DirectionalLight(0xfff3e4, 0.74);
   key.position.set(16, 44, 10);
   key.target.position.set(0, 0, 0);
   key.castShadow = true;
@@ -819,13 +819,13 @@ export async function loadPlaceScene(url, hooks = {}) {
   key.shadow.normalBias = 0.06;
   scene.add(key, key.target);
 
-  const fill1 = new THREE.DirectionalLight(0xffeeda, 0.30);
+  const fill1 = new THREE.DirectionalLight(0xffeeda, 0.20);
   fill1.position.set(-34, 30, 26);
   scene.add(fill1);
-  const fill2 = new THREE.DirectionalLight(0xd9e6ff, 0.22);
+  const fill2 = new THREE.DirectionalLight(0xd9e6ff, 0.16);
   fill2.position.set(-14, 26, -34);
   scene.add(fill2);
-  const fill3 = new THREE.DirectionalLight(0xffffff, 0.15);
+  const fill3 = new THREE.DirectionalLight(0xffffff, 0.10);
   fill3.position.set(30, 20, -20);
   scene.add(fill3);
 
@@ -856,10 +856,10 @@ export function buildIndoorEnvironment(renderer) {
   const env = new THREE.Scene();
   // 밝은 실내 박스
   const roomGeo = new THREE.BoxGeometry(60, 30, 60);
-  const roomMat = new THREE.MeshBasicMaterial({ color: 0x8f8a80, side: THREE.BackSide });
+  const roomMat = new THREE.MeshBasicMaterial({ color: 0x5f5b54, side: THREE.BackSide });
   env.add(new THREE.Mesh(roomGeo, roomMat));
   // 천장 (밝은 흰색) + LED 줄들
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(58, 58), new THREE.MeshBasicMaterial({ color: 0xf3efe6 }));
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(58, 58), new THREE.MeshBasicMaterial({ color: 0xcfc9bd }));
   ceil.rotation.x = Math.PI / 2; ceil.position.y = 14.5;
   env.add(ceil);
   const ledMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -878,7 +878,7 @@ export function buildIndoorEnvironment(renderer) {
     env.add(warm);
   }
   // 바닥 (베이지 반사)
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(58, 58), new THREE.MeshBasicMaterial({ color: 0x9d927e }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(58, 58), new THREE.MeshBasicMaterial({ color: 0x665f52 }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -14.5;
   env.add(floor);
   // 파란 포인트 (당구대 천)
