@@ -1,12 +1,12 @@
 // ────────────────────────────────────────────────────────────────
 // HIGH RUN · 3D 당구장 — 메인 앱 (렌더링 · 입력 · 규칙 · UI)
 // ────────────────────────────────────────────────────────────────
-import * as THREE from '../vendor/three.module.min.js?v=7';
-import { MODES, CUES, TABLE_Y, ROOM, BALL_COLORS, CUE_LEN, START_COINS } from './config.js?v=7';
-import { World } from './world.js?v=7';
-import { Physics } from './physics.js?v=7';
-import { Sound } from './audio.js?v=7';
-import { Save } from './save.js?v=7';
+import * as THREE from '../vendor/three.module.min.js?v=8';
+import { MODES, CUES, TABLE_Y, ROOM, BALL_COLORS, CUE_LEN, START_COINS } from './config.js?v=8';
+import { World } from './world.js?v=8';
+import { Physics } from './physics.js?v=8';
+import { Sound } from './audio.js?v=8';
+import { Save } from './save.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1190,7 +1190,7 @@ window.__highrun = {
     const dirX = -Math.sin(yaw), dirZ = -Math.cos(yaw);
     const v0 = 0.55 + p * 7.85;
     const sim = new Physics(MODES[game.modeId].table);
-    const defs = game.balls.map((b) => ({ kind: b.kind, number: b.number || 0, x: b.x, z: b.z, pocketed: !!b.pocketed, _src: b }));
+    const defs = game.balls.filter((b) => !b.pocketed).map((b) => ({ kind: b.kind, number: b.number || 0, x: b.x, z: b.z }));
     const balls = sim.load(defs);
     const cueIdx = balls.findIndex((b) => b.kind === 'cue');
     const tr = { hitIdx: [], firstObj: -1, secondObj: -1, cushions: 0, cushionsAtSecond: -1, cuePocketed: false, potted: [] };
