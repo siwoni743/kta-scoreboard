@@ -1,12 +1,12 @@
 // ────────────────────────────────────────────────────────────────
 // HIGH RUN · 3D 당구장 — 메인 앱 (렌더링 · 입력 · 규칙 · UI)
 // ────────────────────────────────────────────────────────────────
-import * as THREE from '../vendor/three.module.min.js?v=6';
-import { MODES, CUES, TABLE_Y, ROOM, BALL_COLORS, CUE_LEN, START_COINS } from './config.js?v=6';
-import { World } from './world.js?v=6';
-import { Physics } from './physics.js?v=6';
-import { Sound } from './audio.js?v=6';
-import { Save } from './save.js?v=6';
+import * as THREE from '../vendor/three.module.min.js?v=7';
+import { MODES, CUES, TABLE_Y, ROOM, BALL_COLORS, CUE_LEN, START_COINS } from './config.js?v=7';
+import { World } from './world.js?v=7';
+import { Physics } from './physics.js?v=7';
+import { Sound } from './audio.js?v=7';
+import { Save } from './save.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1216,7 +1216,7 @@ window.__highrun = {
     cue.vx = dirX * v0; cue.vz = dirZ * v0;
     cue.spinSide = clamp(spinX, -1, 1) * v0 * 0.42;
     cue.spinTop = clamp(spinY, -1, 1) * v0 * 0.62;
-    let t = 0; const dt = 1 / 300;
+    let t = 0; const dt = FIXED;
     while (t < 25) { sim.step(dt); t += dt; if (sim.allStopped()) break; }
     return {
       seconds: +t.toFixed(2), distinctHits: tr.hitIdx.length, cushions: tr.cushions, cushionsAtSecond: tr.cushionsAtSecond,

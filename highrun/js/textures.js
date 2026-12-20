@@ -1,8 +1,8 @@
 // ────────────────────────────────────────────────────────────────
 // 절차적 캔버스 텍스처 (외부 이미지 의존성 없음)
 // ────────────────────────────────────────────────────────────────
-import * as THREE from '../vendor/three.module.min.js?v=6';
-import { BALL_COLORS } from './config.js?v=6';
+import * as THREE from '../vendor/three.module.min.js?v=7';
+import { BALL_COLORS } from './config.js?v=7';
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
