@@ -665,6 +665,7 @@ export async function loadPlaceScene(url, hooks = {}) {
     mesh.matrixAutoUpdate = false;
     mesh.matrix.copy(partMatrix).multiply(faceMat);
     mesh.renderOrder = 2;
+    mesh.name = partName + ':SG';
     scene.add(mesh);
     info.surfaceGuis++;
     info.labels += sg.labels.length;
@@ -783,7 +784,7 @@ export async function loadPlaceScene(url, hooks = {}) {
         );
         const sizeEl = props.size || props.Size;
         const size = sizeEl ? parseVec(sizeEl) : [1, 1, 1];
-        for (const sg of sgs) addSurfaceGui(m, size, sg, name);
+        for (const sg of sgs) addSurfaceGui(m, size, sg, curPath);
       }
     }
     finishChildren(item, curPath);
