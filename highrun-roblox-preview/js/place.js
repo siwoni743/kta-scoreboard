@@ -560,7 +560,7 @@ export async function loadPlaceScene(url, hooks = {}) {
     } else if (materialId === MAT_IDS.MARBLE) {
       mat = new THREE.MeshPhysicalMaterial({
         color: 0xffffff, map: T.marble.map, roughnessMap: T.marble.roughnessMap, bumpMap: T.marble.bumpMap, bumpScale: 0.35,
-        roughness: 0.30, metalness: 0.08, clearcoat: 0.45, clearcoatRoughness: 0.12,
+        roughness: 0.26, metalness: 0.08, clearcoat: 0.45, clearcoatRoughness: 0.10,
         envMapIntensity: 0.8, transparent, opacity,
       });
       mat.userData.uvTile = T.marble.tile;
