@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MVP 당구클럽 · Roblox 미리보기 (MVP_Billiard_Club.rbxlx)</title>
+  <link rel="stylesheet" href="css/style.css?v=v1">
+</head>
+<body>
+  <canvas id="scene" aria-label="MVP 당구클럽 3D 미리보기"></canvas>
+
+  <!-- 360도 뷰어 도구막대 (자유 미리보기에서만 표시) -->
+  <div id="toolbar" class="hidden">
+    <div class="tb-title">MVP 당구클럽 · <b>MVP_Billiard_Club.rbxlx</b> 미리보기</div>
+    <div class="tb-buttons">
+      <button data-view="hall" class="active">홀 전체 전경</button>
+      <button data-view="fp">1번 테이블 1인칭</button>
+      <button data-view="counter">카운터 · 입구</button>
+      <button data-view="cuesco">CUESCO 리플레이 UI</button>
+      <button data-view="home">태블릿 홈</button>
+    </div>
+    <div class="tb-hint">드래그: 360° 회전 · 휠: 확대/축소 · (행사장 홀은 .rbxlx 파트를 그대로 렌더링)</div>
+  </div>
+
+  <!-- 로딩 -->
+  <div id="loading">
+    <div class="ld-card">
+      <div class="ld-logo">MVP <span>당구클럽</span></div>
+      <div class="ld-sub">MVP_Billiard_Club.rbxlx 파싱 · 3D 홀 구성 중…</div>
+      <div class="ld-bar"><i id="ld-fill"></i></div>
+    </div>
+  </div>
+
+  <!-- CUESCO 스코어보드 + 대각선 리플레이 UI -->
+  <div id="cuesco-ui" class="overlay hidden">
+    <div class="cs-col cs-left">
+      <div class="cs-card cyan">
+        <div class="cs-card-head"><span class="cs-avatar">👤</span><b>선수01</b><span class="cs-handy">HANDI 15</span></div>
+        <div class="cs-score">0</div>
+        <div class="cs-finishers">
+          <div><small>쿠션마무리</small><div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+          <div><small>뱅크샷마무리</small><div class="dots"><i></i><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="cs-addrow"><span class="btn-2">+2</span><span class="btn-3">+3</span><span class="btn-foul">파울</span></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-card-head"><span class="cs-avatar">👤</span><b>선수02</b><span class="cs-handy">HANDI 15</span></div>
+        <div class="cs-score">0</div>
+        <div class="cs-finishers">
+          <div><small>쿠션마무리</small><div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+          <div><small>뱅크샷마무리</small><div class="dots"><i></i><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="cs-addrow"><span class="btn-2">+2</span><span class="btn-3">+3</span><span class="btn-foul">파울</span></div>
+      </div>
+    </div>
+
+    <div class="cs-col cs-center">
+      <div class="cs-toprow">
+        <span class="cs-nav">← 홈</span>
+        <span class="cs-turn">선수01 차례</span>
+        <span class="cs-nav danger">✕ 초기화</span>
+        <span class="cs-call">🔔 호출</span>
+      </div>
+      <div class="cs-timer">00 40</div>
+      <div class="cs-ctrl"><span class="end">■ 게임종료</span><span class="pause">Ⅱ 멈춤</span></div>
+      <div class="cs-view-wrap">
+        <div class="cs-viewport" id="replay-box">
+          <canvas id="replay-canvas"></canvas>
+          <div class="cs-live"><i></i> 대각선 카메라 · 1분 전 영상 재생</div>
+          <div class="cs-timestamp">-01:00</div>
+        </div>
+        <div class="cs-icons">
+          <div class="cs-icon">📷<span>카메라<br>변경</span></div>
+          <div class="cs-icon">🔄<span>영상<br>새로고침</span></div>
+          <div class="cs-icon active">↺1<span>1분 전<br>영상</span></div>
+          <div class="cs-icon">↺3<span>3분 전<br>영상</span></div>
+          <div class="cs-icon">⏮<span>직전<br>샷</span></div>
+        </div>
+      </div>
+      <div class="cs-ad">kt SK 인터넷 통신사만 바꿔도 · <b>CUESCO 프리미엄 멤버십 12개월 무료</b></div>
+      <div class="cs-brand">◉ CUESCO</div>
+    </div>
+
+    <div class="cs-col cs-right">
+      <div class="cs-card">
+        <div class="cs-card-head"><span class="cs-avatar">👤</span><b>선수03</b><span class="cs-handy">HANDI 15</span></div>
+        <div class="cs-score">0</div>
+        <div class="cs-finishers">
+          <div><small>쿠션마무리</small><div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+          <div><small>뱅크샷마무리</small><div class="dots"><i></i><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="cs-addrow"><span class="btn-2">+2</span><span class="btn-3">+3</span><span class="btn-foul">파울</span></div>
+      </div>
+      <div class="cs-addplayer">＋<br><span>선수추가</span></div>
+    </div>
+  </div>
+
+  <!-- CUESCO 태블릿 홈 화면 -->
+  <div id="cuesco-home" class="overlay hidden">
+    <div class="hm-side">
+      <div class="hm-side-logo">CUESCO</div>
+      <div class="hm-side-btn call">🔔 호출</div>
+      <div class="hm-side-btn">🏆 대회</div>
+      <div class="hm-side-btn">🔥 킬러챌린지</div>
+      <div class="hm-side-btn">🎯 연습하기</div>
+      <div class="hm-side-btn">👤 회원가입</div>
+      <div class="hm-side-btn">⏻ 앱 종료</div>
+      <div class="hm-side-info">ⓘ 설치정보 · MVP CC Table No. 1</div>
+    </div>
+    <div class="hm-main">
+      <div class="hm-top">
+        <div class="hm-prize">🪙 하이런챌린지 누적 상금<br><b>10,000,000원</b></div>
+        <div class="hm-brand"><small>CHOSEN BY THE PROS</small><b>JAXIOM</b></div>
+        <div class="hm-table">TABLE NO. 1</div>
+      </div>
+      <div class="hm-hero">
+        <div class="hm-hero-badge">MVP CC - Table No. 1</div>
+        <div class="hm-hero-title">MVP 당구클럽 · 3구 / 4구</div>
+        <div class="hm-hero-sub">인원 · 게임 설정과 대각선 리플레이(1분 전 / 3분 전 영상)를 태블릿에서 관리합니다.</div>
+      </div>
+      <div class="hm-tiles">
+        <div class="hm-tile t1"><b>승패게임</b><span>비회원</span><i>›</i></div>
+        <div class="hm-tile t2"><b>기록게임</b><span>일반 기록게임·셋트 게임<br>클럽·동호회 대회</span><i>›</i></div>
+        <div class="hm-tile t3"><b>기타게임</b><span>서바이벌·타이머<br>4구·6볼 등</span><i>›</i></div>
+        <div class="hm-tile t4"><b>대회·게임기록</b><span>Cuesco Ranking</span><i>›</i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1인칭 HUD (fp 미리보기에서 살짝 표시) -->
+  <div id="fp-hud" class="overlay hidden">
+    <div class="fph-top">
+      <span class="lv">LV.1</span>
+      <span class="xp"><i></i></span>
+      <span class="coins">🪙 250</span>
+      <span class="skin">큐대: 클래식 메이플</span>
+    </div>
+    <div class="fph-hint">Space 길게 눌러 파워 충전 → 놓으면 샷 · E CUESCO 태블릿</div>
+    <div class="fph-spin"><b>당점</b><span class="up">상</span><span class="dn">하</span><span class="lf">좌</span><span class="rt">우</span><i></i></div>
+    <div class="fph-power"><b>파워</b><span>0%</span><div class="bar"><i></i></div><div class="shot">샷 (Space)</div></div>
+    <div class="fph-map"><b>TABLE 1</b><div class="cloth"><i class="c"></i><i class="y"></i><i class="r1"></i><i class="r2"></i></div></div>
+  </div>
+
+  <div id="error-box" class="hidden"></div>
+
+  <script type="module" src="js/preview.js?v=v1"></script>
+</body>
+</html>
