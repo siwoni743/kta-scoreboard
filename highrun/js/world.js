@@ -1,9 +1,9 @@
 // ────────────────────────────────────────────────────────────────
 // 3D 당구장 월드: 한국 당구장 실내 + 캐롬/포켓 당구대 + 공 + 큐대
 // ────────────────────────────────────────────────────────────────
-import * as THREE from '../vendor/three.module.min.js?v=5';
-import { TABLE_Y, ROOM, CUE_LEN, BALL_COLORS } from './config.js?v=5';
-import * as TX from './textures.js?v=5';
+import * as THREE from '../vendor/three.module.min.js?v=6';
+import { TABLE_Y, ROOM, CUE_LEN, BALL_COLORS } from './config.js?v=6';
+import * as TX from './textures.js?v=6';
 
 function cloneTex(tex, rx, ry) {
   const t = tex.clone();
@@ -66,7 +66,7 @@ export class World {
   // ── 조명 ────────────────────────────────────────────────────
   buildLights() {
     const scene = this.scene;
-    this.hemi = new THREE.HemisphereLight(0xfff0dc, 0x3a2d20, 0.34);
+    this.hemi = new THREE.HemisphereLight(0xfff0dc, 0x3a2d20, 0.30);
     scene.add(this.hemi);
 
     const metalDark = new THREE.MeshStandardMaterial({ color: 0x23211f, metalness: 0.8, roughness: 0.35 });
@@ -90,7 +90,7 @@ export class World {
       bulb.position.set(x, 2.402, 0);
       scene.add(bulb);
 
-      const spot = new THREE.SpotLight(0xfff0d2, idx === 1 ? 34 : 22, 0, 0.86, 0.6, 2.0);
+      const spot = new THREE.SpotLight(0xfff0d2, idx === 1 ? 30 : 20, 0, 0.86, 0.6, 2.0);
       spot.position.set(x, 2.37, 0);
       spot.target.position.set(x, TABLE_Y, 0);
       scene.add(spot.target);
@@ -491,10 +491,10 @@ export class World {
     const y0 = TABLE_Y;
 
     const clothMat = new THREE.MeshStandardMaterial({
-      color: pocket ? 0x0a5ab4 : 0x0b5dbc, map: this.tex.cloth, bumpMap: this.tex.cloth, bumpScale: 0.35,
+      color: pocket ? 0x0952aa : 0x0a56b6, map: this.tex.cloth, bumpMap: this.tex.cloth, bumpScale: 0.35,
       roughness: 0.93, metalness: 0.0, envMapIntensity: 0.12,
     });
-    const cushionMat = new THREE.MeshStandardMaterial({ color: pocket ? 0x09509f : 0x0852a0, roughness: 0.9, envMapIntensity: 0.14 });
+    const cushionMat = new THREE.MeshStandardMaterial({ color: pocket ? 0x07478f : 0x074994, roughness: 0.9, envMapIntensity: 0.14 });
     const railMat = new THREE.MeshStandardMaterial({
       map: cloneTex(this.tex.woodRail, 3, 1), color: 0xe2c8ae, roughness: 0.3, clearcoat: 0.65, clearcoatRoughness: 0.25, envMapIntensity: 0.55,
     });

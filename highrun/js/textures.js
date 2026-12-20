@@ -1,8 +1,8 @@
 // ────────────────────────────────────────────────────────────────
 // 절차적 캔버스 텍스처 (외부 이미지 의존성 없음)
 // ────────────────────────────────────────────────────────────────
-import * as THREE from '../vendor/three.module.min.js?v=5';
-import { BALL_COLORS } from './config.js?v=5';
+import * as THREE from '../vendor/three.module.min.js?v=6';
+import { BALL_COLORS } from './config.js?v=6';
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -129,7 +129,7 @@ export function wallCanvas() {
   const S = 512;
   const c = makeCanvas(S, S), g = c.getContext('2d');
   const rnd = mulberry32(99);
-  g.fillStyle = '#d9c7a9'; g.fillRect(0, 0, S, S);
+  g.fillStyle = '#cdb999'; g.fillRect(0, 0, S, S);
   for (let i = 0; i < 5200; i++) {
     g.globalAlpha = 0.025 + rnd() * 0.035;
     g.fillStyle = rnd() < 0.5 ? '#fff3dd' : '#8f7a5a';

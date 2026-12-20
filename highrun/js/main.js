@@ -1,12 +1,12 @@
 // ────────────────────────────────────────────────────────────────
 // HIGH RUN · 3D 당구장 — 메인 앱 (렌더링 · 입력 · 규칙 · UI)
 // ────────────────────────────────────────────────────────────────
-import * as THREE from '../vendor/three.module.min.js?v=5';
-import { MODES, CUES, TABLE_Y, ROOM, BALL_COLORS, CUE_LEN, START_COINS } from './config.js?v=5';
-import { World } from './world.js?v=5';
-import { Physics } from './physics.js?v=5';
-import { Sound } from './audio.js?v=5';
-import { Save } from './save.js?v=5';
+import * as THREE from '../vendor/three.module.min.js?v=6';
+import { MODES, CUES, TABLE_Y, ROOM, BALL_COLORS, CUE_LEN, START_COINS } from './config.js?v=6';
+import { World } from './world.js?v=6';
+import { Physics } from './physics.js?v=6';
+import { Sound } from './audio.js?v=6';
+import { Save } from './save.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -23,7 +23,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.92;
+renderer.toneMappingExposure = 0.9;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -86,7 +86,7 @@ function flashResult(text, tone = 'neutral') {
   void el.offsetWidth;
   el.classList.add('show');
   clearTimeout(flashTimer);
-  flashTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  flashTimer = setTimeout(() => el.classList.remove('show'), 4200);
 }
 
 function drawScoreboard() {

@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="description" content="HIGH RUN · 1인칭 3D 당구장 — 4구, 3쿠션, 8볼을 즐기는 극사실주의 웹 당구게임">
   <title>HIGH RUN · 3D 당구장</title>
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 <div id="app">
@@ -55,7 +55,7 @@
     </div>
 
     <div id="spin-wrap">
-      <div id="spin-pad"><div id="spin-cross"></div><div id="spin-dot"></div></div>
+      <div id="spin-pad" role="slider" aria-label="당점 조절" aria-valuetext="중앙" tabindex="0"><div id="spin-cross"></div><div id="spin-dot"></div></div>
       <span class="lbl">당점</span>
     </div>
 
@@ -63,13 +63,13 @@
 
     <div id="hud-br">
       <div id="power-wrap">
-        <div id="power-track"><div id="power-fill"></div><div id="power-knob"></div></div>
+        <div id="power-track" role="slider" aria-label="파워 슬라이더" aria-valuemin="5" aria-valuemax="100" aria-valuenow="55" tabindex="0"><div id="power-fill"></div><div id="power-knob"></div></div>
         <div class="power-labels"><b id="power-val">55</b><span>파워</span></div>
       </div>
       <button id="btn-shoot" class="shoot-btn" title="누르고 있으면 파워 충전 · 놓으면 샷"><span>샷</span><small>SPACE</small></button>
     </div>
 
-    <div id="joystick"><div id="joy-knob"></div></div>
+    <div id="joystick" aria-label="이동 조이스틱"><div id="joy-knob"></div></div>
   </div>
 
   <!-- 시작 메뉴 -->
@@ -141,6 +141,6 @@
     window.__errs.push('rejection: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
   });
 </script>
-<script type="module" src="js/main.js?v=5"></script>
+<script type="module" src="js/main.js?v=6"></script>
 </body>
 </html>
