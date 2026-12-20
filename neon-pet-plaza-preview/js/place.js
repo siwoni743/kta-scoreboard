@@ -179,7 +179,7 @@ function wrapLines(ctx, text, maxWidth) {
   return out;
 }
 
-function renderSurfaceCanvas(canvasW, canvasH, labels) {
+export function renderSurfaceCanvas(canvasW, canvasH, labels) {
   const scale = Math.min(2, 1600 / Math.max(canvasW, 1));
   const c = document.createElement('canvas');
   c.width = Math.round(canvasW * scale);
@@ -387,7 +387,13 @@ export function buildPlace(scene, xmlText, opts = {}) {
   for (const top of root.children) {
     if (top.tagName === 'Item') walk(top, '', null);
   }
-  for (const job of surfaceJobs) buildSurfaceJob(job, group);
+  for (const job of surfaceJobs) {
+    try {
+      buildSurfaceJob(job, group);
+    } catch (e) {
+      job.error = String((e && e.stack) || e);
+    }
+  }
 
   return { group, named, stats, surfaceJobs };
 }

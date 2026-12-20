@@ -1,9 +1,9 @@
 // main.js — Neon Pet Plaza 3D 미리보기 오케스트레이터 (시나리오 · 카메라 · HTML HUD)
 import * as THREE from '../vendor/three.module.min.js';
-import { buildPlace, addGlow, getMaterial, GLOW_TEX } from './place.js?v=v4';
+import { buildPlace, addGlow, getMaterial, GLOW_TEX, renderSurfaceCanvas } from './place.js?v=v5';
 import {
   createPet, updatePet, createCharacter, makePillar, updatePillar, makeRing, updateRing, Confetti,
-} from './pets.js?v=v4';
+} from './pets.js?v=v5';
 
 const params = new URLSearchParams(location.search);
 const freeMode = params.get('free') === '1' || !params.has('shot');
@@ -589,6 +589,9 @@ async function main() {
   named = place.named;
   window.__NPP = {
     canvases: (place.surfaceJobs || []).map((j) => j.canvasEl),
+    labels0: (place.surfaceJobs[0] || {}).labels,
+    rsc: renderSurfaceCanvas,
+    errors: (place.surfaceJobs || []).map((j) => j.error || null),
     stats: place.stats,
     jobs: (place.surfaceJobs || []).map((j) => ({ path: j.path, face: j.face, labels: j.labels.length, firstText: j.labels[0] ? j.labels[0].text : '', cw: j.canvasEl ? j.canvasEl.width : 0, dataLen: j.canvasEl ? j.canvasEl.toDataURL().length : 0 })),
   };
