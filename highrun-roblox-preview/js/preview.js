@@ -1,6 +1,6 @@
 // preview.js — MVP_Billiard_Club.rbxlx 기반 Three.js 미리보기 (4개 뷰 + 자유 360° 뷰어)
 import * as THREE from '../vendor/three.module.min.js';
-import { loadPlaceScene, makeCameraFromPart } from './place.js?v=v1';
+import { loadPlaceScene, makeCameraFromPart } from './place.js?v=v2';
 
 const params = new URLSearchParams(location.search);
 const VIEW = params.get('view') || 'free';
@@ -207,6 +207,9 @@ function setupSceneView(ctx) {
     warm();
   }
   window.__preview = { ready: true, mode, info };
+  window.__scene = scene;
+  window.__camera = camera;
+  window.__THREE = THREE;
 }
 
 // ── CUESCO 스코어보드 + 대각선 리플레이 뷰포트 ────────────────
