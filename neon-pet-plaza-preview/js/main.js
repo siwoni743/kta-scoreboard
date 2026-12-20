@@ -1,9 +1,9 @@
 // main.js — Neon Pet Plaza 3D 미리보기 오케스트레이터 (시나리오 · 카메라 · HTML HUD)
 import * as THREE from '../vendor/three.module.min.js';
-import { buildPlace, addGlow, getMaterial, GLOW_TEX, renderSurfaceCanvas } from './place.js?v=v6';
+import { buildPlace, addGlow, getMaterial, GLOW_TEX, renderSurfaceCanvas } from './place.js?v=v7';
 import {
   createPet, updatePet, createCharacter, makePillar, updatePillar, makeRing, updateRing, Confetti,
-} from './pets.js?v=v6';
+} from './pets.js?v=v7';
 
 const params = new URLSearchParams(location.search);
 const freeMode = params.get('free') === '1' || !params.has('shot');
@@ -577,8 +577,8 @@ async function main() {
   const fillBar = $('ld-fill');
   fillBar.style.width = '18%';
   const [xmlText, petsData] = await Promise.all([
-    fetch('Neon_Pet_Plaza.rbxlx').then((r) => { if (!r.ok) throw new Error('rbxlx fetch ' + r.status); return r.text(); }),
-    fetch('pets.json').then((r) => { if (!r.ok) throw new Error('pets.json fetch ' + r.status); return r.json(); }),
+    fetch('Neon_Pet_Plaza.rbxlx?v=v7').then((r) => { if (!r.ok) throw new Error('rbxlx fetch ' + r.status); return r.text(); }),
+    fetch('pets.json?v=v7').then((r) => { if (!r.ok) throw new Error('pets.json fetch ' + r.status); return r.json(); }),
   ]);
   PETS_JSON = petsData;
   for (const sp of petsData.species) speciesById[sp.id] = sp;
