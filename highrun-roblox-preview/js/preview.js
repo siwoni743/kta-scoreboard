@@ -2,7 +2,7 @@
 // v13 극사실주의(4D): ACES 톤매핑 · PCFSoftShadowMap · PMREM 실내 환경맵 · 대리석 바닥 평면 반사
 //   · 1인칭 큐대 우드그레인/메탈 조인트/가죽 팁/쵸크 가루 뷰모델
 import * as THREE from '../vendor/three.module.min.js';
-import { loadPlaceScene, makeCameraFromPart, buildIndoorEnvironment } from './place.js?v=v13-test3';
+import { loadPlaceScene, makeCameraFromPart, buildIndoorEnvironment } from './place.js?v=v13-test4';
 
 const params = new URLSearchParams(location.search);
 const VIEW = params.get('view') || 'free';
@@ -10,7 +10,7 @@ const IS_SHOT = params.has('view');
 
 // 새 홀 배치(112×72)에 맞춘 카메라 프리셋
 const PRESETS = {
-  hall: { pos: [-40.0, 10.0, 22.0], target: [10.0, 2.8, -16.0], fov: 74 },
+  hall: { pos: [-40.0, 10.2, 18.5], target: [8.0, 2.8, -22.0], fov: 74 },
   fp: { pos: [-33.4, 4.85, 16.05], target: [-33.4, 2.98, 8.7], fov: 70 },
   counter: { pos: [-41.5, 6.3, 22.5], target: [-54.0, 5.2, 4.5], fov: 62 },
 };

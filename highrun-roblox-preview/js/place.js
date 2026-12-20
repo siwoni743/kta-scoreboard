@@ -803,11 +803,11 @@ export async function loadPlaceScene(url, hooks = {}) {
 
   // ── 조명 ──────────────────────────────────────────────────
   // 실내 형광등 느낌: 위에서 내려오는 키 라이트(그림자) + 부드러운 스카이 필 + 따뜻한 필.
-  const hemi = new THREE.HemisphereLight(0xfff8ef, 0xa99a80, 0.22);
+  const hemi = new THREE.HemisphereLight(0xfff8ef, 0xa99a80, 0.18);
   scene.add(hemi);
   scene.add(new THREE.AmbientLight(0xffffff, 0.02));
 
-  const key = new THREE.DirectionalLight(0xfff3e4, 0.74);
+  const key = new THREE.DirectionalLight(0xfff3e4, 0.84);
   key.position.set(16, 44, 10);
   key.target.position.set(0, 0, 0);
   key.castShadow = true;
@@ -828,6 +828,11 @@ export async function loadPlaceScene(url, hooks = {}) {
   const fill3 = new THREE.DirectionalLight(0xffffff, 0.10);
   fill3.position.set(30, 20, -20);
   scene.add(fill3);
+  // 천장 반사광(아래→위): 흰 천장 텍스와 테이블 하부를 밝혀 실내 반사광 느낌
+  const bounce = new THREE.DirectionalLight(0xfff8ee, 0.62);
+  bounce.position.set(0, -30, 0);
+  bounce.target.position.set(0, 10, 0);
+  scene.add(bounce, bounce.target);
 
   // 앰버 펜던트 포인트라이트 (따뜻한 포인트)
   for (const rec of Object.values(info.partsByPath)) {
