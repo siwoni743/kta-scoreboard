@@ -803,11 +803,11 @@ export async function loadPlaceScene(url, hooks = {}) {
 
   // ── 조명 ──────────────────────────────────────────────────
   // 실내 형광등 느낌: 위에서 내려오는 키 라이트(그림자) + 부드러운 스카이 필 + 따뜻한 필.
-  const hemi = new THREE.HemisphereLight(0xfffaf2, 0xb7a78d, 0.55);
+  const hemi = new THREE.HemisphereLight(0xfff8ef, 0xa99a80, 0.34);
   scene.add(hemi);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.12));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.05));
 
-  const key = new THREE.DirectionalLight(0xfff6ea, 1.45);
+  const key = new THREE.DirectionalLight(0xfff3e4, 0.86);
   key.position.set(16, 44, 10);
   key.target.position.set(0, 0, 0);
   key.castShadow = true;
@@ -816,23 +816,23 @@ export async function loadPlaceScene(url, hooks = {}) {
   key.shadow.camera.top = 46; key.shadow.camera.bottom = -46;
   key.shadow.camera.near = 2; key.shadow.camera.far = 110;
   key.shadow.bias = -0.00035;
-  key.shadow.normalBias = 0.05;
+  key.shadow.normalBias = 0.06;
   scene.add(key, key.target);
 
-  const fill1 = new THREE.DirectionalLight(0xfff1dd, 0.55);
+  const fill1 = new THREE.DirectionalLight(0xffeeda, 0.30);
   fill1.position.set(-34, 30, 26);
   scene.add(fill1);
-  const fill2 = new THREE.DirectionalLight(0xdde9ff, 0.42);
+  const fill2 = new THREE.DirectionalLight(0xd9e6ff, 0.22);
   fill2.position.set(-14, 26, -34);
   scene.add(fill2);
-  const fill3 = new THREE.DirectionalLight(0xffffff, 0.30);
+  const fill3 = new THREE.DirectionalLight(0xffffff, 0.15);
   fill3.position.set(30, 20, -20);
   scene.add(fill3);
 
   // 앰버 펜던트 포인트라이트 (따뜻한 포인트)
   for (const rec of Object.values(info.partsByPath)) {
     if (/\/Hall\/Pendant_Bulb_/.test(rec.path)) {
-      const pl = new THREE.PointLight(0xffb45a, 55, 26, 2);
+      const pl = new THREE.PointLight(0xffb45a, 34, 24, 2);
       pl.position.copy(rec.pos);
       scene.add(pl);
     }
