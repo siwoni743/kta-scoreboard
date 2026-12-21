@@ -1043,3 +1043,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   .reward-title { font-size: 22px; }
   .reward-card { padding: 22px 22px 19px; }
 }
+
+/* v13 fix: 태어난 해/달/날/시간은 쉬운 설명(띠·기운)을 앞세우고 한자는 작게 보조로 */
+.pillar .hj { font-size: 17px; color: var(--cream-dim); font-weight: 400; }
+.pillar.day .hj { color: var(--gold-bright); }
+.pillar .ko { font-size: 11px; color: var(--cream-dim); }

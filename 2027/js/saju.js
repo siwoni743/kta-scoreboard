@@ -675,7 +675,7 @@ const Saju = (() => {
       relationLabel = '2027년 내 편 · 빈칸을 채워 주는 친구';
       relationTip = '내게 부족한 기운을 채워 주는 띠';
     }
-    const easyEl = EL_EASY[favEl];
+    const easyEl = EL_EASY[EL_NAME[favEl]];
     const easyType = `${master.like} ${nb.animal}띠 친구`;
     const reason = `${nb.animal}띠는 ${relationTip}예요. 2027년엔 ${easyType}, 또는 ${easyEl} 기운이 강한 친구와 함께하면 ${NOBLE_TIPS[favEl]}.`;
 
@@ -866,7 +866,7 @@ const Saju = (() => {
     const domKey = EL_NAME[elMax], lackKey = EL_NAME[elMin];
     const domEasy = EL_EASY[domKey], lackEasy = EL_EASY[lackKey];
     const favEasy = fav.list.map(i => EL_EASY[EL_NAME[i]]);
-    const easySummary = `${domEasy} 기운이 가장 많아서 ${EL_MANY_TIP[domKey]}에요. ${lackEasy} 기운이 가장 적으니 ${EL_LACK_TIP[lackKey]}! 2027년엔 ${favEasy.join(' · ')} 기운을 곁에 두면 좋아요.`;
+    const easySummary = `${domEasy} 기운이 가장 많아요. ${EL_MANY_TIP[domKey]}! ${lackEasy} 기운은 가장 적으니 ${EL_LACK_TIP[lackKey]}! 2027년엔 ${favEasy.join(' · ')} 기운을 곁에 두면 좋아요.`;
 
     const overall = Math.round(clamp((wealth * 0.28 + love * 0.24 + achieve * 0.28 + health * 0.2) + 4 + relSum * 0.22 + (r2() * 2 - 1) * 1.5, 46, 98));
 

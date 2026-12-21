@@ -841,9 +841,9 @@
   }
 
   function pillarEasyText(p) {
-    const el = (typeof Saju !== 'undefined' && Saju.EL_NAME) ? Saju.EL_NAME[p.stem] : '';
+    const elName = (typeof Saju !== 'undefined' && Saju.STEMS) ? Saju.STEMS[p.stem].elName : '';
     const br = (typeof Saju !== 'undefined' && Saju.BRANCHES) ? Saju.BRANCHES[p.branch] : null;
-    return `${br ? br.animal + ' · ' : ''}${elKo(el)} 기운`;
+    return `${br ? br.animal + ' · ' : ''}${elKo(elName)} 기운`;
   }
 
   function relEasyText(r) {
