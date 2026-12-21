@@ -3,7 +3,7 @@
    - Vercel 배포(.vercel.app / localhost)에서만 활성화됩니다.
    - GitHub Pages 같은 정적 호스팅에서는 모든 함수가 조용히 비활성화되고
      기존(즉시 잠금해제) 동작으로 자동 폴백합니다.
-   - 개인 생년월일은 서버로 보내지 않습니다. 닉네임은 앞글자 1자만 보냅니다.
+   - 개인 생년월일·사주 데이터는 서버로 보내지 않습니다. 이름은 전체(최대 40자)와 짧은 세부 라벨만 보냅니다.
    ========================================================= */
 window.SajuBackend = (() => {
   'use strict';
@@ -59,6 +59,7 @@ window.SajuBackend = (() => {
           event,
           viewerId: viewerId(),
           nick: (params && params.nick) || '',
+          detail: (params && params.detail) || '',
           mode: (params && params.mode) || ''
         })
       }).catch(() => {});

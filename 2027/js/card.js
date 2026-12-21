@@ -37,6 +37,7 @@ const SajuCard = (() => {
       document.fonts.load('400 40px Outfit', '2027 0123456789'),
       document.fonts.load('500 40px Outfit', '2027 0123456789'),
       document.fonts.load('600 40px Outfit', '2027 0123456789'),
+      document.fonts.load('700 40px Outfit', '2027 0123456789 unse27.vercel.app'),
       document.fonts.load('400 30px "Pretendard Variable"', SAMPLE),
       document.fonts.load('500 30px "Pretendard Variable"', SAMPLE),
       document.fonts.load('40px Jua', SAMPLE),
@@ -333,10 +334,86 @@ const SajuCard = (() => {
     return y + 5 * rowH;
   }
 
+  /* #RRGGBB → rgba(r,g,b,a) */
+  function hexAlpha(hex, a) {
+    let h = String(hex || '#000000').replace('#', '');
+    if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+    const n = parseInt(h, 16) || 0;
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+
+  /* 캡슐 배지: [나도 해보기 → unse27.vercel.app] */
+  function urlBadge(ctx, url, opts) {
+    opts = opts || {};
+    const link = String(url || CARD_URL);
+    const cta = opts.cta || '나도 해보기';
+    const y = opts.y, h = opts.h || 78;
+    const fg = opts.fg || '#FFFBF0';
+    const ctaColor = opts.ctaColor || fg;
+    const arrowColor = opts.arrowColor || fg;
+    const fill = opts.fill || 'rgba(232,203,142,0.14)';
+    const stroke = opts.stroke || 'rgba(232,203,142,0.9)';
+    const strokeW = opts.strokeW || 2.5;
+    const maxW = opts.maxW || 900;
+    const ctaFamily = opts.ctaFamily || F_SANS;
+    const urlFamily = opts.urlFamily || F_NUM;
+    const ctaWeight = opts.ctaWeight || 700;
+    const urlWeight = opts.urlWeight || 700;
+    let ctaSize = opts.ctaSize || 30;
+    let urlSize = opts.urlSize || 48;
+    const padX = opts.padX || 46;
+    const arrowW = 34, gap1 = 20, gap2 = 22;
+    const measure = () => {
+      setFont(ctx, ctaSize, ctaFamily, ctaWeight);
+      const a = ctx.measureText(cta).width;
+      setFont(ctx, urlSize, urlFamily, urlWeight);
+      const b = ctx.measureText(link).width;
+      return { a, b, total: a + gap1 + arrowW + gap2 + b + padX * 2 };
+    };
+    let m = measure();
+    while (m.total > maxW && urlSize > 34) {
+      urlSize -= 2; ctaSize -= 1;
+      m = measure();
+    }
+    const w = Math.min(m.total, maxW);
+    const x0 = W / 2 - w / 2;
+    ctx.save();
+    rr(ctx, x0, y, w, h, h / 2);
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.strokeStyle = stroke; ctx.lineWidth = strokeW; ctx.stroke();
+    const cy = y + h / 2 + 1;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    let x = x0 + padX;
+    setFont(ctx, ctaSize, ctaFamily, ctaWeight);
+    ctx.fillStyle = ctaColor;
+    ctx.fillText(cta, x, cy);
+    x += m.a + gap1;
+    // 오른쪽 화살표
+    ctx.strokeStyle = arrowColor;
+    ctx.lineWidth = Math.max(3, urlSize * 0.075);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, cy); ctx.lineTo(x + arrowW, cy);
+    ctx.moveTo(x + arrowW - 11, cy - 10); ctx.lineTo(x + arrowW, cy); ctx.lineTo(x + arrowW - 11, cy + 10);
+    ctx.stroke();
+    x += arrowW + gap2;
+    setFont(ctx, urlSize, urlFamily, urlWeight);
+    ctx.fillStyle = fg;
+    ctx.fillText(link, x, cy + 1);
+    ctx.restore();
+    return y + h;
+  }
+
   function footer(ctx, url, brand) {
-    drawTracked(ctx, brand || '2027 신년 운세', W / 2, 1738, { size: 25, family: F_SANS, weight: 500, color: C.goldDim, spacing: 3 });
-    drawTracked(ctx, url, W / 2, 1790, { size: 27, family: F_NUM, weight: 500, color: C.creamDim, spacing: 0.6 });
-    drawTracked(ctx, '재미로 보는 2027 신년 운세', W / 2, 1832, { size: 21, family: F_SANS, weight: 400, color: 'rgba(247,241,227,0.32)', spacing: 1.5 });
+    drawTracked(ctx, brand || '2027 신년 운세', W / 2, 1720, { size: 23, family: F_SANS, weight: 500, color: 'rgba(232,203,142,0.62)', spacing: 3 });
+    urlBadge(ctx, url || CARD_URL, {
+      y: 1734, h: 78,
+      fg: '#FFFBF0', ctaColor: '#F6E2B6', arrowColor: '#E8CB8E',
+      fill: 'rgba(232,203,142,0.14)', stroke: 'rgba(232,203,142,0.9)', strokeW: 2.5,
+      maxW: 900, ctaSize: 30, urlSize: 48, padX: 46
+    });
+    drawTracked(ctx, '재미로 보는 2027 신년 운세', W / 2, 1848, { size: 20, family: F_SANS, weight: 400, color: 'rgba(247,241,227,0.46)', spacing: 1.5 });
   }
 
   function drawTop(ctx, typeLabel, sealTop, sealBottom, subtitle) {
@@ -1393,9 +1470,14 @@ const SajuCard = (() => {
     ctx.strokeStyle = 'rgba(255,255,255,0.72)'; ctx.lineWidth = 5; ctx.stroke(); ctx.restore();
     ctx.restore();
 
-    /* 카드 아래 작은 주소 */
-    drawTracked(ctx, opts.url || CARD_URL, W / 2, 1822, { size: 31, family: F_SANS, weight: 700, color: pal.line, spacing: 1.4 });
-    drawTracked(ctx, '2027 정미년 신년 운세 · 재미로 보는 운세', W / 2, 1864, { size: 20, family: F_SANS, weight: 500, color: pal.lineSoft, spacing: 1.4 });
+    /* 카드 아래 주소 캡슐 배지 */
+    urlBadge(ctx, opts.url || CARD_URL, {
+      y: 1774, h: 82,
+      fg: pal.line, ctaColor: hexAlpha(pal.line, 0.82), arrowColor: hexAlpha(pal.line, 0.82),
+      fill: 'rgba(255,255,255,0.78)', stroke: pal.line, strokeW: 4.5,
+      maxW: 860, ctaSize: 30, urlSize: 48, padX: 44
+    });
+    drawTracked(ctx, '2027 정미년 신년 운세 · 재미로 보는 운세', W / 2, 1892, { size: 21, family: F_SANS, weight: 600, color: pal.lineSoft, spacing: 1.4 });
 
     return canvas;
   }

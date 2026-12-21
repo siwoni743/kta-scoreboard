@@ -51,6 +51,8 @@
 
 7. **🍀 첫 화면 행운 부적포카 탭 (v21)** — 첫 화면 대표 선택지 탭을 3모드(`2027 신년 사주` · `이름 천생연분` · `🍀 행운 부적포카`)로 넓혔습니다. 모바일 390px에서는 3칸 그리드(아이콘 위·제목·짧은 설명)로, 데스크톱에서는 가로형 탭으로 깔끔하게 들어갑니다. `행운 부적포카` 탭을 누르면(또는 `?mode=talisman`으로 열면) 결과 화면의 `✨ 나만의 2027 행운 부적 꾸미기(talismanStudio)`가 첫 화면 카드 안에 바로 펼쳐지고, 기본값은 이름 `시원` · 소원 `2027년 하고 싶은 일 다 이루어져라!`입니다(이름·소원을 비워도 카드가 예쁘게 그려짐). 부적 종류 5종·파스텔 캐릭터 4종·이름·소원을 바꾸면 9:16 부적포카가 실시간으로 갱신되고, `[인스타·카톡 공유하기]`(Web Share/모달)·`[사진첩용 이미지 크게 보기]`(모달 → 파일로 저장) 버튼과 `save_story_card(type: talisman)`·`story_saved(mode: talisman)` 트래킹(관리자 기기 `unse27_exclude_me` 제외 유지)이 동일하게 동작합니다. 기존 사주·이름·궁합 결과 화면 안의 부적 꾸미기 섹션은 그대로 유지됩니다.
 
+8. **카드 주소 시인성 강화 · 활동 기록 전체 이름 (v22)** — 스토리 카드(사주·궁합·이름)와 행운 부적포카 하단의 `unse27.vercel.app` 주소를 `나도 해보기 → unse27.vercel.app` 캡슐 배지로 키우고 대비를 높였습니다(사주·궁합·이름 카드는 골드 캡슐, 부적포카는 흰 캡슐). 관리자 최근 기록에는 이름 앞글자(`○○`) 대신 이름 전체와 천생연분/궁합 두 사람 이름(`김철수 ♥ 이영희`), 짧은 세부(`사주 카드`·`행운 부적` 등)가 표시됩니다. 생년월일·사주 데이터는 전송·저장하지 않습니다.
+
 ## 수익화(광고·제휴) 켜는 법
 `js/config.js`의 `window.SAJU_CONFIG`에 값을 채우면 바로 적용됩니다.
 - `AFFILIATE_ITEMS: [{ label: '초록색 행운 키링', url: 'https://link.coupang.com/a/…', note: '초록색 · 행운의 색' }]` → 사주 결과 행운 아이템 섹션에 `✨ 2027 개운 아이템 보러가기 →` 버튼(클릭 시 `affiliate_click` 이벤트 전송, `rel="noopener sponsored"`).
@@ -67,7 +69,7 @@
 
 - 배포 주소: https://unse27.vercel.app/ · 관리자: https://unse27.vercel.app/admin.html
 - `api/invite.js` — 초대 코드(`refId` 8자) 생성 / 상태 조회(`GET ?r=`) / 친구 클릭 기록(`POST ?action=click`). 초대자 본인·중복 viewerId는 집계 제외, 첫 친구 클릭 시 `unlocked=true`.
-- `api/track.js` — `page_view`, `saju_run`, `name_run`, `compat_run`, `invite_created`, `story_saved`, `affiliate_click`, `ad_impression` 이벤트를 KST 일별·누적 카운터와 최근 활동 60건으로 저장 (생년월일·전체 이름은 저장하지 않음. 닉네임 앞글자만).
+- `api/track.js` — `page_view`, `saju_run`, `name_run`, `compat_run`, `invite_created`, `story_saved`, `affiliate_click`, `ad_impression` 이벤트를 KST 일별·누적 카운터와 최근 활동 60건으로 저장 (생년월일·사주 데이터는 저장하지 않음. 이름은 전체(최대 40자)와 짧은 세부만).
 - `api/admin.js` — `x-admin-pin` 헤더(또는 `pin`)로 보호된 관리자 통계 JSON. Vercel 환경변수 `ADMIN_PIN`으로 PIN을 바꿀 수 있음(기본값 0731 — 운영에서는 반드시 설정).
 - `lib/kv.js` — Upstash Redis REST 헬퍼 (`KV_REST_API_URL`, `KV_REST_API_TOKEN`, 외부 npm 패키지 없음).
 - `js/backend.js` — 프론트엔드 백엔드 헬퍼. `.vercel.app`/localhost에서만 활성화되고 GitHub Pages 정적 호스팅에서는 기존 즉시 잠금해제로 자동 폴백.

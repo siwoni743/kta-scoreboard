@@ -50,7 +50,17 @@
   const pollTimer = { saju: null, name: null };
   try { pendingInvite.saju = localStorage.getItem(PENDING_SAJU_KEY) || null; } catch (e) { /* ignore */ }
   try { pendingInvite.name = localStorage.getItem(PENDING_NAME_KEY) || null; } catch (e) { /* ignore */ }
-  const firstChar = (s) => Array.from(String(s == null ? '' : s).trim())[0] || '';
+  // 활동 기록용 이름: 공백을 빼고 전체 이름(최대 20자)을 그대로 남긴다
+  const cleanName = (s) => Array.from(String(s == null ? '' : s).replace(/\s+/g, '')).slice(0, 20).join('');
+  const pairName = (a, b) => {
+    const x = cleanName(a), y = cleanName(b);
+    return x && y ? `${x} ♥ ${y}` : (x || y);
+  };
+  const talismanLabel = (id) => {
+    const list = (typeof SajuCard !== 'undefined' && SajuCard.TALISMAN_KINDS) ? SajuCard.TALISMAN_KINDS : [];
+    const hit = list.find((k) => k.id === id);
+    return (hit && hit.label) || '행운 부적';
+  };
   function bt(event, params) { if (BACKEND) BACKEND.track(event, params); }
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1264,7 +1274,7 @@
       onChange: (st) => { state.talismanDraft = st; },
       onSaved: (st) => {
         GA.track('save_story_card', { type: 'talisman', kind: st.kind, char: st.char });
-        bt('story_saved', { nick: firstChar(st.name || '시원'), mode: 'talisman' });
+        bt('story_saved', { nick: cleanName(st.name) || '시원', detail: talismanLabel(st.kind), mode: 'talisman' });
       }
     });
   }
@@ -1840,7 +1850,7 @@
       }, 140);
     });
     GA.track('view_result', { overall: rep.overall, ten2027: rep.ten2027 });
-    bt('saju_run', { nick: firstChar(rep.name), mode: 'saju' });
+    bt('saju_run', { nick: cleanName(rep.name), mode: 'saju' });
   }
 
   function bindResultEvents(rep) {
@@ -1946,7 +1956,7 @@
       build: () => SajuCard.makeSingle(rep, { url: SHARE_URL_TEXT }),
       onSaved: () => {
         GA.track('save_story_card', { type: 'single', stem: rep.dayMaster.stemHanja });
-        bt('story_saved', { nick: firstChar(rep.name), mode: 'single' });
+        bt('story_saved', { nick: cleanName(rep.name), detail: '사주 카드', mode: 'single' });
       },
       shareTitle: `${rep.name}님의 2027 신년 사주`,
       shareText: '2027년 내 한 줄 스포일러와 내 편 띠까지 — 재미로 보는 신년 운세'
@@ -1964,7 +1974,7 @@
       shareText: '2027 정미년 나만의 행운 부적 — 재미로 보는 신년 운세',
       onSaved: (st) => {
         GA.track('save_story_card', { type: 'talisman', kind: st.kind, char: st.char });
-        bt('story_saved', { nick: firstChar(st.name || rep.name), mode: 'single' });
+        bt('story_saved', { nick: cleanName(st.name) || cleanName(rep.name), detail: talismanLabel(st.kind), mode: 'single' });
       }
     });
 
@@ -2150,7 +2160,7 @@
       build: () => SajuCard.makeName(res, { url: SHARE_URL_TEXT }),
       onSaved: () => {
         GA.track('save_story_card', { type: 'name', score: res.score });
-        bt('story_saved', { nick: firstChar(res.aName), mode: 'name' });
+        bt('story_saved', { nick: pairName(res.aName, res.bName), detail: '천생연분 카드', mode: 'name' });
       },
       shareTitle: `${res.aName} × ${res.bName} 이름 천생연분`,
       shareText: `이름만으로 보는 2027 천생연분 ${res.score}% — 우리 이름 궁합 확인해 봐!`
@@ -2168,7 +2178,7 @@
       shareText: '2027 정미년 나만의 행운 부적 — 재미로 보는 신년 운세',
       onSaved: (st) => {
         GA.track('save_story_card', { type: 'talisman', kind: st.kind, char: st.char });
-        bt('story_saved', { nick: firstChar(st.name || res.aName), mode: 'name' });
+        bt('story_saved', { nick: pairName(res.aName, res.bName), detail: talismanLabel(st.kind), mode: 'name' });
       }
     });
 
@@ -2187,7 +2197,7 @@
     });
 
     GA.track('view_name_result', { score: res.score, band: res.bandKey });
-    bt('name_run', { nick: firstChar(res.aName), mode: 'name' });
+    bt('name_run', { nick: pairName(res.aName, res.bName), mode: 'name' });
     initReveal();
   }
 
@@ -2290,13 +2300,13 @@
       }, 180);
     });
     GA.track('view_compat_result', { score: comp.score, band: comp.band });
-    bt('compat_run', { nick: firstChar(comp.bName), mode: 'compat' });
+    bt('compat_run', { nick: pairName(comp.aName, comp.bName), mode: 'compat' });
 
     const storyFlow = mountStoryStudio({
       build: () => SajuCard.makeCouple(comp, { url: SHARE_URL_TEXT }),
       onSaved: () => {
         GA.track('save_story_card', { type: 'couple', score: comp.score });
-        bt('story_saved', { nick: firstChar(comp.bName), mode: 'couple' });
+        bt('story_saved', { nick: pairName(comp.aName, comp.bName), detail: '궁합 카드', mode: 'couple' });
       },
       shareTitle: `${comp.aName} × ${comp.bName} 2027 궁합`,
       shareText: '우리 둘의 2027 케미 점수 확인해 봐! 재미로 보는 신년 궁합'
@@ -2314,7 +2324,7 @@
       shareText: '2027 정미년 나만의 행운 부적 — 재미로 보는 신년 운세',
       onSaved: (st) => {
         GA.track('save_story_card', { type: 'talisman', kind: st.kind, char: st.char });
-        bt('story_saved', { nick: firstChar(st.name || comp.bName), mode: 'couple' });
+        bt('story_saved', { nick: pairName(comp.aName, comp.bName), detail: talismanLabel(st.kind), mode: 'couple' });
       }
     });
 
