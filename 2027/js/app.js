@@ -666,7 +666,15 @@
       unlockSecret();
       if (ok) {
         showToast('초대 링크 복사 완료! 시크릿이 열렸어요 ✨');
-        if (btn) { btn.innerHTML = `${ICO.check} 복사 완료`; }
+        if (btn) {
+          if (btn.id === 'btnMakeInvite') {
+            btn.innerHTML = `${ICO.check} 복사 완료`;
+          } else {
+            const prev = btn.innerHTML;
+            btn.innerHTML = ICO.check;
+            setTimeout(() => { if (btn.isConnected) btn.innerHTML = prev; }, 2200);
+          }
+        }
       } else {
         if (linkInput) { linkInput.focus(); linkInput.select(); }
         showToast('링크가 만들어졌어요. 길게 눌러 복사해 주세요.');

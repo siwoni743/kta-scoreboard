@@ -873,7 +873,7 @@ const Saju = (() => {
     const tg = tenGod(A.pillars.day.stem, B.pillars.day.stem);
     const tgPart = ['정관', '정재', '정인', '식신'].includes(tg) ? 4 : ['편관', '편재', '편인', '상관'].includes(tg) ? 2 : 0;
 
-    score = Math.round(clamp(57 + elPart + brPart + yBrPart + compPart + clashPart + flowPart + tgPart + (r() * 2 - 1) * 5, 46, 99));
+    score = Math.round(clamp(53 + elPart + brPart + yBrPart + compPart + clashPart + flowPart + tgPart + (r() * 2 - 1) * 5, 42, 99));
 
     // 관계 유형 / 칭호
     const titles = score >= 88 ? ['운명급 케미 — 서로가 서로의 행운', '천생연분급 케미 — 둘이 있으면 공기가 달라져요']
