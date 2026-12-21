@@ -1182,7 +1182,7 @@
      NAME RESULT (이름 천생연분)
      ========================================================= */
   function pyramidHTML(rows) {
-    return `<div class="pyramid" role="img" aria-label="이름점 숫자 피라미드">` + rows.map((row, ri) => {
+    return `<div class="pyramid" role="img" aria-label="이름 숫자 피라미드">` + rows.map((row, ri) => {
       const cls = ri === 0 ? 'top' : (ri === rows.length - 1 ? 'last' : '');
       return `<div class="pyr-row ${cls}">${row.map(v => `<span class="pyr-cell">${v}</span>`).join('')}</div>`;
     }).join('') + `</div>`;
