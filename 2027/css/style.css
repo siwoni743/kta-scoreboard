@@ -1209,3 +1209,103 @@ html.story-modal-open, body.story-modal-open { overflow: hidden; }
   .story-preview { flex-basis: 132px; width: 132px; }
   .story-studio-btn { font-size: 13px; padding: 12px 10px; }
 }
+
+/* =========================================================
+   v20 — ✨ 나만의 2027 행운 부적 꾸미기
+   ========================================================= */
+.talisman-studio .card-label { margin-bottom: 12px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.tal-title-spark { font-size: 13px; line-height: 1; margin-right: 1px; }
+.talisman-body { display: flex; flex-direction: column; gap: 14px; }
+.talisman-preview-wrap { display: flex; justify-content: center; padding: 4px 0 2px; }
+.talisman-preview {
+  position: relative; width: 198px; aspect-ratio: 9 / 16;
+  border-radius: 18px; overflow: hidden;
+  border: 1px solid rgba(232, 203, 142, 0.46);
+  background: rgba(8, 13, 28, 0.6);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.46), 0 0 0 4px rgba(232, 203, 142, 0.05);
+}
+.talisman-preview canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.3s ease; }
+.talisman-preview.is-ready canvas { opacity: 1; }
+.tal-preview-ph {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--cream-faint); text-align: center; padding: 10px;
+}
+.talisman-preview.is-ready .tal-preview-ph { display: none; }
+.tal-group { display: flex; flex-direction: column; }
+.tal-group-k { font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 0.04em; margin-bottom: 7px; }
+.tal-themes { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.tal-theme {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  padding: 8px 9px; border-radius: 13px;
+  border: 1px solid rgba(232, 203, 142, 0.22);
+  background: rgba(8, 13, 28, 0.5);
+  color: var(--cream-dim); font-size: 11.5px; font-weight: 600; line-height: 1.25;
+  text-align: left; cursor: pointer; transition: all 0.18s ease;
+}
+.tal-theme:active { transform: scale(0.97); }
+.tal-theme:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+.tal-theme.is-on {
+  border-color: rgba(232, 203, 142, 0.82);
+  color: var(--gold-bright);
+  background: linear-gradient(135deg, rgba(243, 221, 174, 0.2), rgba(220, 176, 108, 0.06));
+  box-shadow: 0 6px 18px rgba(232, 203, 142, 0.13);
+}
+.tal-swatch {
+  flex: none; width: 26px; height: 26px; border-radius: 8px;
+  border: 1px solid rgba(232, 203, 142, 0.5);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.tal-swatch { align-items: center; justify-content: center; }
+.tal-theme-tx { min-width: 0; display: flex; flex-direction: column; gap: 1px; word-break: keep-all; }
+.tal-theme-tx b { font-size: 12px; font-weight: 700; color: var(--cream); line-height: 1.25; }
+.tal-theme-tx small { font-size: 10px; font-weight: 500; color: var(--cream-faint); line-height: 1.2; }
+.tal-theme.is-on .tal-theme-tx b { color: var(--gold-bright); }
+.tal-theme.is-on .tal-theme-tx small { color: var(--gold); }
+.tal-emo { font-size: 16px; line-height: 1; }
+.tal-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.tal-kind {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 8px 12px; border-radius: 999px;
+  border: 1px solid rgba(232, 203, 142, 0.22);
+  background: rgba(8, 13, 28, 0.5);
+  color: var(--cream-dim); font-size: 12px; font-weight: 600; line-height: 1.2;
+  cursor: pointer; transition: all 0.18s ease; white-space: nowrap;
+}
+.tal-kind:active { transform: scale(0.96); }
+.tal-kind:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+.tal-kind .tk-emo { font-size: 13px; line-height: 1; }
+.tal-kind.is-on {
+  border-color: rgba(232, 203, 142, 0.86);
+  color: var(--gold-bright);
+  background: linear-gradient(135deg, rgba(243, 221, 174, 0.22), rgba(220, 176, 108, 0.07));
+  box-shadow: 0 6px 16px rgba(232, 203, 142, 0.12);
+}
+.tal-fields { display: flex; flex-direction: column; gap: 8px; }
+.tal-field { display: flex; flex-direction: column; gap: 5px; }
+.tal-field-k { font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 0.04em; }
+.tal-input {
+  width: 100%; padding: 11px 13px; border-radius: 12px;
+  border: 1px solid rgba(232, 203, 142, 0.26);
+  background: rgba(8, 13, 28, 0.55);
+  color: var(--cream); font-size: 16px; font-weight: 500; line-height: 1.4;
+  outline: none; transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  -webkit-appearance: none; appearance: none;
+}
+.tal-input::placeholder { color: var(--cream-faint); }
+.tal-input:focus { border-color: rgba(232, 203, 142, 0.72); box-shadow: 0 0 0 3px rgba(232, 203, 142, 0.1); }
+.tal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.tal-actions .btn { padding: 12px 6px; font-size: 12.5px; letter-spacing: -0.02em; gap: 5px; border-radius: 13px; }
+.tal-actions .btn svg { width: 15px; height: 15px; }
+.tal-actions .btn span { white-space: nowrap; }
+
+@media (max-width: 359px) {
+  .tal-actions { grid-template-columns: 1fr; }
+  .tal-themes { grid-template-columns: 1fr; }
+  .talisman-preview { width: 178px; }
+}
+@media (min-width: 760px) {
+  .talisman-preview { width: 236px; }
+  .tal-theme { font-size: 12.5px; padding: 9px 11px; }
+  .tal-theme-tx b { font-size: 13px; }
+  .tal-actions .btn { font-size: 13.5px; padding: 13px 8px; }
+}

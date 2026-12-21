@@ -19,7 +19,7 @@
   const UNLOCK_NAME_KEY = 'saju2027-reward-name-v1';
   const PENDING_SAJU_KEY = 'saju2027-pending-saju-v1';
   const PENDING_NAME_KEY = 'saju2027-pending-name-v1';
-  const SHARE_URL_TEXT = 'siwoni743.github.io/kta-scoreboard/2027/';
+  const SHARE_URL_TEXT = 'unse27.vercel.app';
   const BACKEND = (typeof window !== 'undefined' && window.SajuBackend) ? window.SajuBackend : null;
   const LIVE_LOCK = !!(BACKEND && BACKEND.enabled);
 
@@ -348,6 +348,286 @@
 
     const flow = { share, showLarge, ensure, dispose };
     activeStoryStudio = flow;
+    return flow;
+  }
+
+  /* =========================================================
+     ✨ 나만의 2027 행운 부적 꾸미기 (실시간 Canvas · 공유/모달)
+     ========================================================= */
+  let activeTalisman = null;
+
+  function disposeTalismanStudio() {
+    if (!activeTalisman) return;
+    try { activeTalisman.dispose(); } catch (e) { /* ignore */ }
+    activeTalisman = null;
+  }
+
+  function talismanStudioHTML(d) {
+    d = d || {};
+    const kinds = (typeof SajuCard !== 'undefined' && SajuCard.TALISMAN_KINDS) ? SajuCard.TALISMAN_KINDS : [];
+    const chars = (typeof SajuCard !== 'undefined' && SajuCard.TALISMAN_CHARS) ? SajuCard.TALISMAN_CHARS : [];
+    const KIND_EMOJI = { luck: '🍀', love: '💗', money: '💰', pass: '🎓', health: '🌿' };
+    const CHAR_EMOJI = { mint: '🐶', pink: '🐑', lemon: '🐱', lavender: '🐰' };
+    const kindHTML = kinds.map((k, i) => `
+      <button type="button" class="tal-kind ${i === 0 ? 'is-on' : ''}" data-kind="${esc(k.id)}" aria-pressed="${i === 0}">
+        <span class="tk-emo" aria-hidden="true">${KIND_EMOJI[k.id] || '✨'}</span><span>${esc(k.label)}</span>
+      </button>`).join('');
+    const charHTML = chars.map((c, i) => `
+      <button type="button" class="tal-theme ${i === 0 ? 'is-on' : ''}" data-char="${esc(c.id)}" aria-pressed="${i === 0}">
+        <span class="tal-swatch" style="background:linear-gradient(150deg, ${c.card[0]}, ${c.card[1]})"><span class="tal-emo" aria-hidden="true">${CHAR_EMOJI[c.id] || '✨'}</span></span>
+        <span class="tal-theme-tx"><b>${esc(c.label)}</b><small>${esc(c.sub)}</small></span>
+      </button>`).join('');
+    return `
+      <div class="card talisman-studio reveal" id="talismanStudio">
+        <div class="card-label"><span class="tal-title-spark" aria-hidden="true">✨</span> 나만의 2027 행운 부적 꾸미기 <span class="en">LUCKY AMULET</span></div>
+        <div class="talisman-body">
+          <div class="talisman-preview-wrap">
+            <div class="talisman-preview" id="talismanPreview">
+              <canvas id="talismanCanvas" width="1080" height="1920" role="img" aria-label="2027 나만의 행운 부적 미리보기"></canvas>
+              <span class="tal-preview-ph" id="talPreviewPh">부적 그리는 중…</span>
+            </div>
+          </div>
+          <div class="tal-group">
+            <div class="tal-group-k">부적 종류</div>
+            <div class="tal-kinds" role="group" aria-label="부적 종류 선택">${kindHTML}</div>
+          </div>
+          <div class="tal-group">
+            <div class="tal-group-k">캐릭터 &amp; 파스텔 컬러</div>
+            <div class="tal-themes" role="group" aria-label="캐릭터와 파스텔 컬러 선택">${charHTML}</div>
+          </div>
+          <div class="tal-fields">
+            <label class="tal-field">
+              <span class="tal-field-k">내 이름</span>
+              <input class="tal-input" id="talName" type="text" maxlength="12" value="${esc(d.name || '')}" placeholder="이름" autocomplete="off" enterkeyhint="done">
+            </label>
+            <label class="tal-field">
+              <span class="tal-field-k">한 줄 소원</span>
+              <input class="tal-input" id="talWish" type="text" maxlength="36" value="${esc(d.wish || '')}" placeholder="2027년 행운이 가득하길" autocomplete="off" enterkeyhint="done">
+            </label>
+          </div>
+          <div class="tal-actions">
+            <button class="btn btn-gold tal-btn" id="talShare" type="button">${ICO.share}<span>부적 공유하기</span></button>
+            <button class="btn btn-soft tal-btn" id="talView" type="button">${ICO.eye}<span>사진첩용 크게 보기</span></button>
+          </div>
+        </div>
+        <p class="story-studio-note">${ICO.shield}<span>종류·캐릭터·이름·소원을 바꾸면 <b>9:16 부적포카</b>가 바로 바뀌어요. 폰 뒤에 끼우거나 <b>인스타 스토리</b>로 바로 써 보세요.</span></p>
+      </div>`;
+  }
+
+  function mountTalismanStudio(opts) {
+    disposeTalismanStudio();
+    opts = opts || {};
+    const root = $('#talismanStudio');
+    if (!root || typeof SajuCard === 'undefined' || typeof SajuCard.drawTalisman !== 'function') return null;
+
+    const canvas = $('#talismanCanvas', root);
+    const preview = $('#talismanPreview', root);
+    const ph = $('#talPreviewPh', root);
+    const btnShare = $('#talShare', root);
+    const btnView = $('#talView', root);
+    const inputName = $('#talName', root);
+    const inputWish = $('#talWish', root);
+
+    const cur = { kind: opts.kind || 'luck', char: opts.char || 'mint', name: (opts.name || '').trim(), wish: (opts.wish || '').trim() };
+    let charTouched = false;
+    let disposed = false;
+    let seq = 0;
+    let timer = null;
+    let asset = null;
+    let assetSeq = -1;
+    let building = null;
+    let buildingSeq = -1;
+    let sharingNow = false;
+    let pendingPaint = false;
+
+    function currentOpts() {
+      return {
+        kind: cur.kind,
+        char: cur.char,
+        name: inputName ? inputName.value.trim() : cur.name,
+        wish: inputWish ? inputWish.value.trim() : cur.wish
+      };
+    }
+
+    function selectChar(id) {
+      cur.char = id || 'mint';
+      $$('.tal-theme', root).forEach((x) => {
+        const on = x.dataset.char === cur.char;
+        x.classList.toggle('is-on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    function revokeAsset() {
+      if (asset) { try { URL.revokeObjectURL(asset.blobUrl); } catch (e) { /* ignore */ } }
+      asset = null; assetSeq = -1;
+    }
+
+    function buildAsset(mySeq) {
+      if (asset && assetSeq === mySeq) return Promise.resolve(asset);
+      if (building && buildingSeq === mySeq) return building;
+      buildingSeq = mySeq;
+      building = SajuCard.makeTalisman(currentOpts()).then((a) => {
+        if (disposed || mySeq !== seq) {
+          try { URL.revokeObjectURL(a.blobUrl); } catch (e) { /* ignore */ }
+          return null;
+        }
+        revokeAsset();
+        asset = a; assetSeq = mySeq;
+        return a;
+      }).catch(() => null).then((a) => {
+        if (buildingSeq === mySeq) { building = null; buildingSeq = -1; }
+        return a;
+      });
+      return building;
+    }
+
+    function paint() {
+      if (disposed) return Promise.resolve();
+      if (pendingPaint) return Promise.resolve();
+      const mySeq = seq;
+      pendingPaint = true;
+      return SajuCard.drawTalisman(canvas, currentOpts()).then(() => {
+        pendingPaint = false;
+        if (disposed) return null;
+        if (mySeq !== seq) return paint();
+        if (preview) preview.classList.add('is-ready');
+        if (ph) ph.textContent = '부적 그리는 중…';
+        return buildAsset(mySeq);
+      }).catch(() => { pendingPaint = false; });
+    }
+
+    function refresh(delay) {
+      if (disposed) return;
+      clearTimeout(timer);
+      const mySeq = ++seq;
+      if (delay > 0) {
+        timer = setTimeout(() => { if (!disposed && mySeq === seq) paint(); }, delay);
+      } else {
+        paint();
+      }
+    }
+
+    async function ensureAsset() {
+      if (asset && assetSeq === seq) return asset;
+      for (let i = 0; i < 4; i++) {
+        const mySeq = seq;
+        if (asset && assetSeq === mySeq) return asset;
+        let a = null;
+        if (building && buildingSeq === mySeq) a = await building;
+        else a = await buildAsset(mySeq);
+        if (asset && assetSeq === seq) return asset;
+        if (a && mySeq === seq) return a;
+      }
+      return asset;
+    }
+
+    function markSaved() {
+      try { if (opts.onSaved) opts.onSaved(currentOpts()); } catch (e) { /* ignore */ }
+    }
+
+    async function shareReady(a) {
+      if (!STORY_INAPP && canWebShareFiles(a.file)) {
+        sharingNow = true;
+        try {
+          await navigator.share({
+            files: [a.file],
+            title: opts.shareTitle || '2027 나만의 행운 부적',
+            text: opts.shareText || '2027 정미년 나만의 행운 부적 — 재미로 보는 신년 운세'
+          });
+          markSaved();
+          showToast(opts.shareToast || '부적 공유 완료! 사진 앱·인스타·카톡에 바로 올려 보세요 🔮');
+          return 'shared';
+        } catch (err) {
+          if (err && err.name === 'AbortError') return 'cancelled';
+        } finally {
+          sharingNow = false;
+        }
+      }
+      openStoryModal(a);
+      markSaved();
+      return 'modal';
+    }
+
+    function busyLabel(btn, on, label) {
+      if (!btn) return;
+      if (on) {
+        if (!btn.dataset.orig) btn.dataset.orig = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = label;
+      } else {
+        btn.disabled = false;
+        if (btn.dataset.orig) { btn.innerHTML = btn.dataset.orig; delete btn.dataset.orig; }
+      }
+    }
+
+    function share(btn) {
+      if ((btn && btn.disabled) || sharingNow) return Promise.resolve('busy');
+      busyLabel(btn, true, `${ICO.spark} 부적 준비 중…`);
+      return ensureAsset().then((a) => {
+        busyLabel(btn, false);
+        if (!a) { showToast('부적을 만들지 못했어요. 다시 시도해 주세요.'); return 'error'; }
+        return shareReady(a);
+      }).catch(() => {
+        busyLabel(btn, false);
+        showToast('부적을 만들지 못했어요. 다시 시도해 주세요.');
+        return 'error';
+      });
+    }
+
+    function showLarge(btn) {
+      if (btn && btn.disabled) return Promise.resolve('busy');
+      if (asset && assetSeq === seq) { openStoryModal(asset); markSaved(); return Promise.resolve('modal'); }
+      busyLabel(btn, true, `${ICO.eye} 부적 준비 중…`);
+      return ensureAsset().then((a) => {
+        busyLabel(btn, false);
+        if (!a) { showToast('부적을 만들지 못했어요. 다시 시도해 주세요.'); return 'error'; }
+        openStoryModal(a);
+        markSaved();
+        return 'modal';
+      }).catch(() => {
+        busyLabel(btn, false);
+        showToast('부적을 만들지 못했어요. 다시 시도해 주세요.');
+        return 'error';
+      });
+    }
+
+    $$('.tal-kind', root).forEach((b) => b.addEventListener('click', () => {
+      cur.kind = b.dataset.kind || 'luck';
+      $$('.tal-kind', root).forEach((x) => {
+        const on = x === b;
+        x.classList.toggle('is-on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      // 캐릭터를 직접 고르지 않았다면 부적 종류에 어울리는 캐릭터로 자동 추천
+      if (!charTouched) {
+        const kinds = SajuCard.TALISMAN_KINDS || [];
+        let rec = 'mint';
+        for (let i = 0; i < kinds.length; i++) if (kinds[i].id === cur.kind) rec = kinds[i].rec || 'mint';
+        selectChar(rec);
+      }
+      refresh(0);
+    }));
+    $$('.tal-theme', root).forEach((b) => b.addEventListener('click', () => {
+      charTouched = true;
+      selectChar(b.dataset.char || 'mint');
+      refresh(0);
+    }));
+    if (inputName) inputName.addEventListener('input', () => refresh(140));
+    if (inputWish) inputWish.addEventListener('input', () => refresh(140));
+    if (btnShare) btnShare.addEventListener('click', () => { share(btnShare); });
+    if (btnView) btnView.addEventListener('click', () => { showLarge(btnView); });
+
+    function dispose() {
+      disposed = true;
+      clearTimeout(timer);
+      revokeAsset();
+      building = null; buildingSeq = -1;
+    }
+
+    refresh(0);
+    const flow = { share, showLarge, ensureAsset, dispose };
+    activeTalisman = flow;
     return flow;
   }
 
@@ -695,6 +975,7 @@
 
   function renderHome(opts) {
     disposeStoryStudio();
+    disposeTalismanStudio();
     opts = opts || {};
     const mode = opts.mode === 'name' ? 'name' : 'saju';
     state.homeMode = mode;
@@ -1264,6 +1545,7 @@
 
   function renderResult(rep) {
     disposeStoryStudio();
+    disposeTalismanStudio();
     state.view = 'result';
     document.title = `${rep.name}님의 2027 신년 운세 · 2027 신년 사주`;
     const d = rep.dayMaster;
@@ -1341,7 +1623,7 @@
           <p class="spoiler-text">${esc(rep.spoiler)}</p>
           <div class="kw-row">${rep.keywords.map(k => `<span class="kw">#${esc(k)}</span>`).join('')}</div>
           <div class="res-cta">
-            <button class="btn btn-gold" id="btnStory" type="button">${ICO.download}<span>스토리 카드 저장하기</span></button>
+            <button class="btn btn-gold" id="btnStory" type="button">${ICO.share}<span>인스타·카톡 공유하기</span></button>
             <button class="btn btn-ghost" id="btnShareTop" type="button">${ICO.share}<span>내 궁합 링크 보내기</span></button>
           </div>
         </div>
@@ -1349,6 +1631,8 @@
         ${rewardCardHTML('saju', rep, rewardStateFor('saju'))}
 
         ${storyStudioHTML('saju')}
+
+        ${talismanStudioHTML({ name: rep.name, wish: (rep.reward && rep.reward.talisman) || '' })}
 
         <div class="card noble-card reveal in" style="--d:40ms">
           <div class="card-label">2027년 내 편 띠 <span class="en">MY TEAM</span></div>
@@ -1453,7 +1737,7 @@
             <button class="btn btn-gold" id="btnMakeInvite" type="button">${ICO.link} 내 궁합 초대 링크 만들기</button>
             <button class="btn btn-ghost" id="btnShareInvite" type="button">${ICO.share} 공유하기</button>
           </div>
-          <p class="share-note">${ICO.shield}<span><b>생년월일 숫자는 숨겨지고</b> 초대 링크를 연 친구에게는 <b>내 사주 캐릭터와 띠</b>만 보여요. 스토리 카드는 <b>9:16 인스타 스토리</b> 비율 PNG로 저장돼요.</span></p>
+          <p class="share-note">${ICO.shield}<span><b>생년월일 숫자는 숨겨지고</b> 초대 링크를 연 친구에게는 <b>내 사주 캐릭터와 띠</b>만 보여요. 스토리 카드는 <b>9:16 인스타 스토리</b> 비율 PNG로 바로 공유돼요.</span></p>
         </div>
 
         <div class="ad-slot" id="adSlot" hidden></div>
@@ -1590,6 +1874,20 @@
     const btnStory = $('#btnStory');
     if (btnStory) btnStory.addEventListener('click', () => { storyFlow.share(btnStory); });
 
+    mountTalismanStudio({
+      mode: 'single',
+      kind: 'luck',
+      char: 'mint',
+      name: rep.name,
+      wish: (rep.reward && rep.reward.talisman) || '',
+      shareTitle: `${rep.name}님의 2027 행운 부적`,
+      shareText: '2027 정미년 나만의 행운 부적 — 재미로 보는 신년 운세',
+      onSaved: (st) => {
+        GA.track('save_story_card', { type: 'talisman', kind: st.kind, char: st.char });
+        bt('story_saved', { nick: firstChar(st.name || rep.name), mode: 'single' });
+      }
+    });
+
     // 월 선택
     function selectMonth(m) {
       const mo = rep.months[m - 1];
@@ -1629,6 +1927,7 @@
 
   function renderNameResult(res, ctx) {
     disposeStoryStudio();
+    disposeTalismanStudio();
     ctx = ctx || {};
     state.view = 'name-result';
     state.nameResult = res;
@@ -1664,7 +1963,7 @@
           <p class="name-line">${esc(res.oneLine)}</p>
           <div class="kw-row">${res.keywords.map(k => `<span class="kw">#${esc(k)}</span>`).join('')}</div>
           <div class="res-cta stacked">
-            <button class="btn btn-gold" id="btnNameStory" type="button">${ICO.download}<span>스토리 카드 저장하기</span></button>
+            <button class="btn btn-gold" id="btnNameStory" type="button">${ICO.share}<span>인스타·카톡 공유하기</span></button>
             <button class="btn btn-ghost" id="btnNameInviteTop" type="button">${ICO.link}<span>나랑 이름 천생연분 해보기</span></button>
           </div>
         </div>
@@ -1672,6 +1971,8 @@
         ${rewardCardHTML('name', res, rewardStateFor('name'))}
 
         ${storyStudioHTML('name')}
+
+        ${talismanStudioHTML({ name: res.aName, wish: `${res.aName} × ${res.bName} 천생연분` })}
 
         <div class="card reveal" style="--d:40ms">
           <div class="card-label">이름 글자 획수 풀이 <span class="en">STROKE</span></div>
@@ -1701,7 +2002,7 @@
             <input class="link-input" id="nameLinkInput" readonly value="${LIVE_LOCK ? '' : esc(link)}" placeholder="링크를 만들면 여기에 표시돼요" aria-label="이름 천생연분 초대 링크">
             <button class="btn btn-soft" id="btnNameCopy" type="button" aria-label="링크 복사">${ICO.copy}</button>
           </div>
-          <p class="share-note">${ICO.shield}<span><b>이름 외의 정보(생일 등)는 전혀 담기지 않아요.</b> 스토리 카드는 9:16 인스타 스토리 비율 PNG로 저장돼요.</span></p>
+          <p class="share-note">${ICO.shield}<span><b>이름 외의 정보(생일 등)는 전혀 담기지 않아요.</b> 스토리 카드는 9:16 인스타 스토리 비율 PNG로 바로 공유돼요.</span></p>
         </div>
 
         <div class="ad-slot" id="adSlot" hidden></div>
@@ -1777,6 +2078,20 @@
     const btnStory = $('#btnNameStory');
     if (btnStory) btnStory.addEventListener('click', () => { storyFlow.share(btnStory); });
 
+    mountTalismanStudio({
+      mode: 'name',
+      kind: 'luck',
+      char: 'mint',
+      name: res.aName,
+      wish: `${res.aName} × ${res.bName} 천생연분`,
+      shareTitle: `${res.aName} × ${res.bName} 2027 행운 부적`,
+      shareText: '2027 정미년 나만의 행운 부적 — 재미로 보는 신년 운세',
+      onSaved: (st) => {
+        GA.track('save_story_card', { type: 'talisman', kind: st.kind, char: st.char });
+        bt('story_saved', { nick: firstChar(st.name || res.aName), mode: 'name' });
+      }
+    });
+
     const restart = $('#btnNameRestart');
     if (restart) restart.addEventListener('click', () => { renderHome({ mode: 'name' }); window.scrollTo({ top: 0, behavior: 'auto' }); });
     const navRestart = $('#btnResultRestart');
@@ -1801,6 +2116,7 @@
      ========================================================= */
   function renderCompat(comp) {
     disposeStoryStudio();
+    disposeTalismanStudio();
     state.view = 'compat';
     document.title = `${comp.aName} × ${comp.bName} 2027 궁합 · 2027 신년 사주`;
     const A = comp.A, B = comp.B;
@@ -1850,6 +2166,8 @@
 
         ${storyStudioHTML('couple')}
 
+        ${talismanStudioHTML({ name: comp.bName, wish: `${comp.aName} × ${comp.bName} 2027 케미` })}
+
         <div class="card reveal" style="--d:60ms">
           <div class="card-label">2027 같이 터지는 달 <span class="en">TOGETHER</span></div>
           ${comp.togetherMonths.map(tm => `<div class="month-item">
@@ -1870,7 +2188,7 @@
         </div>
 
         <div class="compat-actions reveal in" style="--d:120ms">
-          <button class="btn btn-gold" id="btnStoryCouple" type="button">${ICO.download} 우리 궁합 스토리 카드 저장하기</button>
+          <button class="btn btn-gold" id="btnStoryCouple" type="button">${ICO.share} 인스타·카톡 공유하기</button>
           <button class="btn btn-ghost" id="btnMySaju" type="button">내 2027 사주도 보기</button>
         </div>
 
@@ -1905,6 +2223,20 @@
     });
     const btnStory = $('#btnStoryCouple');
     if (btnStory) btnStory.addEventListener('click', () => { storyFlow.share(btnStory); });
+
+    mountTalismanStudio({
+      mode: 'couple',
+      kind: 'luck',
+      char: 'mint',
+      name: comp.bName,
+      wish: `${comp.aName} × ${comp.bName} 2027 케미`,
+      shareTitle: `${comp.aName} × ${comp.bName} 2027 행운 부적`,
+      shareText: '2027 정미년 나만의 행운 부적 — 재미로 보는 신년 운세',
+      onSaved: (st) => {
+        GA.track('save_story_card', { type: 'talisman', kind: st.kind, char: st.char });
+        bt('story_saved', { nick: firstChar(st.name || comp.bName), mode: 'couple' });
+      }
+    });
 
     const btnMy = $('#btnMySaju');
     if (btnMy) btnMy.addEventListener('click', () => {
