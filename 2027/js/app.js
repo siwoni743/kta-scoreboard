@@ -277,12 +277,13 @@
         leapNote.textContent = `${y}년은 윤달이 없어요`;
         return;
       }
-      leapChip.disabled = false; leapChip.style.opacity = '';
       leapChip.textContent = `윤${inter}월이에요`;
       if (mo && mo !== inter) {
+        leapChip.disabled = true; leapChip.style.opacity = '0.4';
         leapChip.setAttribute('aria-pressed', 'false');
         leapNote.textContent = `${y}년 윤달은 ${inter}월이에요`;
       } else {
+        leapChip.disabled = false; leapChip.style.opacity = '';
         leapNote.textContent = `${y}년 윤달은 ${inter}월`;
       }
     }

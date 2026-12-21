@@ -508,15 +508,15 @@ const SajuCard = (() => {
     ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(1, comp.score / 100)));
     ctx.stroke();
     ctx.restore();
-    drawTracked(ctx, '케미 점수', cx, cy - 20, { size: 21, family: F_SANS, weight: 600, color: C.gold, spacing: 3 });
-    setFont(ctx, 106, F_NUM, 600);
+    drawTracked(ctx, '케미 점수', cx, cy - 40, { size: 20, family: F_SANS, weight: 600, color: C.gold, spacing: 3 });
+    setFont(ctx, 88, F_NUM, 600);
     ctx.fillStyle = C.cream;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(String(comp.score), cx, cy + 44);
-    setFont(ctx, 22, F_NUM, 500);
+    ctx.fillText(String(comp.score), cx, cy + 36);
+    setFont(ctx, 20, F_NUM, 500);
     ctx.fillStyle = C.creamFaint;
-    ctx.fillText('/ 100', cx, cy + 76);
+    ctx.fillText('/ 100', cx, cy + 64);
 
     // title (up to 2 lines)
     let tSize = 50;
@@ -591,6 +591,7 @@ const SajuCard = (() => {
       y += ls.length * 35 + 13;
     });
 
+    if (y < 1620) divider(ctx, 1692);
     footer(ctx, opts.url || 'siwoni743.github.io/kta-scoreboard/2027/', '2027 丁未年 · 신년 궁합');
     return canvas;
   }
