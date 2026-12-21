@@ -297,7 +297,7 @@
     const invite = !!(inv || nameInv);
     state.view = mode === 'name' ? (nameInv ? 'name-invite' : 'name') : (inv ? 'form-invite' : 'form');
     document.title = mode === 'name'
-      ? (nameInv ? `${nameInv}님과의 이름 천생연분` : '이름 천생연분 · 한글 획수 이름 궁합')
+      ? (nameInv ? `${nameInv}님과의 이름 천생연분` : '이름 천생연분 · 이름만으로 보는 궁합')
       : (inv ? `${inv.name}님과의 2027 궁합 · 2027 신년 사주` : '2027 신년 사주 · 둘이 보는 궁합');
     formState.gender = 'm';
     formState.calendar = 'solar';

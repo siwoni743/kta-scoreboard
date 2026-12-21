@@ -1021,8 +1021,8 @@ const Saju = (() => {
 
     // 싸움 주의 포인트
     const fights = [];
-    if (rel === 'generates') fights.push(`${pa('이')} ${bName} 챙겨 주는 게 자연스러워요. 다만 ${pa('이')} 지칠 수 있으니, ${bName} 쪽에서 고마움을 말로 표현해 주세요.`);
-    else if (rel === 'generated') fights.push(`${pb('이')} ${aName} 챙겨 주는 게 자연스러워요. 다만 ${pb('이')} 지칠 수 있으니, ${aName} 쪽에서 고마움을 말로 표현해 주세요.`);
+    if (rel === 'generates') fights.push(`${pa('이')} ${pb('을')} 챙겨 주는 게 자연스러워요. 다만 ${pa('이')} 지칠 수 있으니, ${bName} 쪽에서 고마움을 말로 표현해 주세요.`);
+    else if (rel === 'generated') fights.push(`${pb('이')} ${pa('을')} 챙겨 주는 게 자연스러워요. 다만 ${pb('이')} 지칠 수 있으니, ${aName} 쪽에서 고마움을 말로 표현해 주세요.`);
     else if (rel === 'same') fights.push(`둘 다 자기 방식이 맞다고 믿는 타입이에요. 양보를 기다리다 둘 다 삐질 수 있어요.`);
     else fights.push(`서로 방식이 정반대라 "왜 저렇게 해?"가 튀어나오기 쉬워요. 이유를 먼저 물어보면 싸움의 8할이 사라져요.`);
 
@@ -1067,10 +1067,10 @@ const Saju = (() => {
     const lackB = EL_EASY[B.elements.lacking] || B.elements.lacking;
     const notes = {
       toA: partnerHasForA
-        ? `${bName}에게서 부족한 '${lackA}' 기운을 채워 받아요. ${bName}의 ${bImg} 같은 여유를 닮아가면 2027년이 더 편안해져요.`
+        ? `${bName}에게서 부족한 ${lackA} 기운을 채워 받아요. ${bName}의 ${bImg} 같은 여유를 닮아가면 2027년이 더 편안해져요.`
         : `${bName}은 ${aName}에게 다른 시선을 보여 주는 사람이에요. 내 방식만 고집하지 않으면 ${bName}에게서 새로운 걸 배우게 돼요.`,
       toB: partnerHasForB
-        ? `${aName}에게서 부족한 '${lackB}' 기운을 채워 받아요. ${aName}의 ${aImg} 같은 추진력을 닮아가면 2027년이 더 즐거워져요.`
+        ? `${aName}에게서 부족한 ${lackB} 기운을 채워 받아요. ${aName}의 ${aImg} 같은 추진력을 닮아가면 2027년이 더 즐거워져요.`
         : `${aName}은 ${bName}에게 다른 시선을 보여 주는 사람이에요. ${aName}의 페이스를 의심하지 말고 한 번쯤 따라가 보세요.`
     };
 
