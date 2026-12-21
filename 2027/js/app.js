@@ -201,7 +201,7 @@
           <div class="invite-banner in">
             <span class="invite-avatar">${SYM.svg(inv.dayMaster.stem, 28)}</span>
             <div>
-              <div class="invite-t"><b>${esc(inv.name)}</b>님 (${esc(inv.dayMaster.title)} · ${esc(inv.zodiac.animal)}띠)과의 2027 궁합</div>
+              <div class="invite-t"><b>${esc(inv.name)}</b>님 (${esc(inv.dayMaster.title)} · ${esc(inv.zodiac.animal)}띠)과의<br>2027 궁합</div>
               <div class="invite-s">${esc(inv.dayMaster.stemHanja)}${esc(inv.dayMaster.elName)} · ${esc(inv.dayMaster.tag)}</div>
             </div>
           </div>
