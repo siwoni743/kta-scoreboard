@@ -75,7 +75,8 @@
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
     heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20Z"/></svg>',
-    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>'
   };
 
   /* ---------- toast ---------- */
@@ -86,6 +87,268 @@
     srLive.textContent = msg;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+  }
+
+  /* =========================================================
+     스토리 카드 공유 (Web Share API) · 사진 앱 저장 모달
+     - iOS Safari·Android Chrome: navigator.share({ files })로 OS 공유 시트
+     - 카톡 인앱 브라우저·Web Share 미지원/실패: PNG를 꾹 눌러 '사진 앱에 저장' 모달
+     ========================================================= */
+  const STORY_UA = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+  const STORY_INAPP = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|NAVER\(inapp|DaumApps|Line\//i.test(STORY_UA);
+  let storyModalEl = null;
+  let storyModalReturnFocus = null;
+  let activeStoryStudio = null;
+
+  function canWebShareFiles(file) {
+    if (!file) return false;
+    if (typeof navigator === 'undefined' || typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return false;
+    try { return !!navigator.canShare({ files: [file] }); } catch (e) { return false; }
+  }
+
+  function assetDataUrl(asset) {
+    if (asset.dataUrl) return asset.dataUrl;
+    try { asset.dataUrl = asset.canvas ? asset.canvas.toDataURL('image/png') : ''; } catch (e) { asset.dataUrl = ''; }
+    return asset.dataUrl;
+  }
+
+  function getStoryModal() {
+    if (storyModalEl) return storyModalEl;
+    const el = document.createElement('div');
+    el.className = 'story-modal';
+    el.id = 'storyModal';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', '스토리 카드 저장·공유');
+    el.innerHTML = `
+      <div class="story-modal-panel">
+        <p class="story-modal-guide"><b>이미지를 꾹 눌러 '사진 앱에 저장'하세요</b><span>카톡·인스타 바로 공유 가능</span></p>
+        <div class="story-modal-imgwrap">
+          <img class="story-modal-img" id="storyModalImg" alt="2027 스토리 카드 이미지" draggable="false">
+        </div>
+        <p class="story-modal-hint">PC에서는 이미지를 우클릭해 저장하거나 '파일로 저장'을 눌러 주세요.</p>
+        <div class="story-modal-foot">
+          <a class="story-modal-file" id="storyModalFile" href="#" download>${ICO.download}<span>파일로 저장</span></a>
+          <button class="btn btn-gold story-modal-close" id="storyModalClose" type="button">닫기</button>
+        </div>
+      </div>`;
+    document.body.appendChild(el);
+    el.addEventListener('click', (e) => { if (e.target === el) closeStoryModal(); });
+    $('#storyModalClose', el).addEventListener('click', closeStoryModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && el.classList.contains('is-open')) closeStoryModal();
+    });
+    storyModalEl = el;
+    return el;
+  }
+
+  function openStoryModal(asset) {
+    const el = getStoryModal();
+    const img = $('#storyModalImg', el);
+    const dataUrl = assetDataUrl(asset);
+    img.src = dataUrl || asset.blobUrl || '';
+    const file = $('#storyModalFile', el);
+    file.href = asset.blobUrl || dataUrl || '#';
+    file.download = asset.fileName || '2027-story-card.png';
+    storyModalReturnFocus = (document.activeElement && document.activeElement !== document.body) ? document.activeElement : null;
+    el.classList.add('is-open');
+    document.documentElement.classList.add('story-modal-open');
+    document.body.classList.add('story-modal-open');
+    try { $('#storyModalClose', el).focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }
+
+  function closeStoryModal() {
+    if (!storyModalEl || !storyModalEl.classList.contains('is-open')) return;
+    storyModalEl.classList.remove('is-open');
+    document.documentElement.classList.remove('story-modal-open');
+    document.body.classList.remove('story-modal-open');
+    const img = $('#storyModalImg', storyModalEl);
+    if (img) img.removeAttribute('src');
+    if (storyModalReturnFocus && storyModalReturnFocus.isConnected) {
+      try { storyModalReturnFocus.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
+    storyModalReturnFocus = null;
+  }
+
+  function disposeStoryStudio() {
+    if (!activeStoryStudio) return;
+    try { activeStoryStudio.dispose(); } catch (e) { /* ignore */ }
+    activeStoryStudio = null;
+  }
+
+  /* 결과 화면 상단에 스크롤해도 항상 보이는 다시하기 바 */
+  function resultNavHTML(kind) {
+    const cfg = kind === 'name'
+      ? { label: '이름 천생연분 결과', action: '다시하기' }
+      : kind === 'compat'
+        ? { label: '2027 궁합 결과', action: '처음으로' }
+        : { label: '2027 신년 사주 결과', action: '다시하기' };
+    return `
+      <div class="result-nav" id="resultNav">
+        <button class="result-nav-btn" id="btnResultRestart" type="button" aria-label="${cfg.action}">${ICO.back}<span>${cfg.action}</span></button>
+        <span class="result-nav-label">${cfg.label}</span>
+      </div>`;
+  }
+
+  function storyStudioHTML(kind) {
+    const alt = kind === 'couple' ? '우리 궁합 스토리 카드 미리보기'
+      : kind === 'name' ? '이름 천생연분 스토리 카드 미리보기'
+      : '2027 신년 사주 스토리 카드 미리보기';
+    return `
+      <div class="card story-studio reveal" id="storyStudio">
+        <div class="card-label">스토리 카드 <span class="en">STORY CARD</span></div>
+        <div class="story-studio-body">
+          <div class="story-preview" id="storyPreview">
+            <span class="story-preview-ph">카드 만드는 중…</span>
+            <img id="storyPreviewImg" alt="${alt}" draggable="false">
+          </div>
+          <div class="story-studio-side">
+            <p class="story-studio-desc">인스타 스토리·카톡으로 <b>바로 공유</b>하거나 <b>사진 앱</b>에 저장하세요.</p>
+            <button class="btn btn-gold story-studio-btn" id="btnStoryShare" type="button">${ICO.share}<span>인스타·카톡 공유하기</span></button>
+            <button class="btn btn-soft story-studio-btn" id="btnStoryView" type="button">${ICO.eye}<span>사진첩용 이미지 크게 보기</span></button>
+          </div>
+        </div>
+        <p class="story-studio-note">${ICO.shield}<span><b>9:16 인스타 스토리</b> 비율 PNG예요. 버튼을 누르면 공유 창이 열려 <b>사진 앱에 저장</b>·<b>인스타·카톡</b>으로 바로 보낼 수 있어요.</span></p>
+      </div>`;
+  }
+
+  function mountStoryStudio(opts) {
+    disposeStoryStudio();
+
+    const root = $('#storyStudio');
+    const preview = $('#storyPreview');
+    const previewImg = $('#storyPreviewImg');
+    const btnShare = $('#btnStoryShare');
+    const btnView = $('#btnStoryView');
+
+    let asset = null;
+    let pending = null;
+    let disposed = false;
+    let previewWanted = false;
+    let sharingNow = false;
+
+    function ensure() {
+      if (asset) return Promise.resolve(asset);
+      if (!pending) {
+        pending = Promise.resolve().then(() => opts.build()).then((a) => {
+          if (disposed) { try { URL.revokeObjectURL(a.blobUrl); } catch (e) { /* ignore */ } }
+          asset = a;
+          return a;
+        }).catch((err) => { pending = null; throw err; });
+      }
+      return pending;
+    }
+
+    function renderPreview(a) {
+      if (disposed || !preview || !previewImg || !preview.isConnected) return;
+      previewImg.src = a.blobUrl || assetDataUrl(a);
+      preview.classList.add('is-ready');
+    }
+
+    function wantPreview() {
+      if (previewWanted || disposed) return;
+      previewWanted = true;
+      ensure().then(renderPreview).catch(() => {
+        if (!preview || !preview.isConnected) return;
+        preview.classList.add('is-failed');
+        const ph = preview.querySelector('.story-preview-ph');
+        if (ph) ph.textContent = '미리보기를 만들지 못했어요';
+      });
+    }
+
+    function markSaved() {
+      try { if (opts.onSaved) opts.onSaved(); } catch (e) { /* ignore */ }
+    }
+
+    function showModal(a) {
+      openStoryModal(a);
+      markSaved();
+    }
+
+    /* 자산이 준비돼 있으면 클릭 핸들러 안에서 곧바로 navigator.share를 호출한다 (iOS Safari 사용자 제스처 유지) */
+    async function shareReady(a) {
+      if (!STORY_INAPP && canWebShareFiles(a.file)) {
+        sharingNow = true;
+        try {
+          await navigator.share({
+            files: [a.file],
+            title: opts.shareTitle || '2027 스토리 카드',
+            text: opts.shareText || '2027 신년 사주 · 이름 천생연분 스토리 카드'
+          });
+          markSaved();
+          showToast(opts.shareToast || '공유 완료! 사진 앱·인스타·카톡에 바로 올려 보세요 📸');
+          return 'shared';
+        } catch (err) {
+          if (err && err.name === 'AbortError') return 'cancelled';
+          /* 취소가 아닌 오류(특히 인앱 브라우저·제스처 만료) → 꾹 눌러 저장 모달로 폴백 */
+        } finally {
+          sharingNow = false;
+        }
+      }
+      showModal(a);
+      return 'modal';
+    }
+
+    function share(btn) {
+      if ((btn && btn.disabled) || sharingNow) return Promise.resolve('busy');
+      const orig = btn ? btn.innerHTML : '';
+      const setBusy = (on) => {
+        if (!btn) return;
+        btn.disabled = on;
+        btn.innerHTML = on ? `${ICO.download} 카드를 만드는 중…` : orig;
+      };
+      if (asset) return shareReady(asset);
+      setBusy(true);
+      return ensure().then((a) => {
+        setBusy(false);
+        return shareReady(a);
+      }).catch(() => {
+        setBusy(false);
+        showToast('카드를 만들지 못했어요. 다시 시도해 주세요.');
+        return 'error';
+      });
+    }
+
+    function showLarge(btn) {
+      if (btn && btn.disabled) return Promise.resolve('busy');
+      if (asset) { showModal(asset); return Promise.resolve('modal'); }
+      const orig = btn ? btn.innerHTML : '';
+      const setBusy = (on) => {
+        if (!btn) return;
+        btn.disabled = on;
+        btn.innerHTML = on ? `${ICO.eye} 카드를 만드는 중…` : orig;
+      };
+      setBusy(true);
+      return ensure().then((a) => {
+        setBusy(false);
+        showModal(a);
+        return 'modal';
+      }).catch(() => {
+        setBusy(false);
+        showToast('카드를 만들지 못했어요. 다시 시도해 주세요.');
+        return 'error';
+      });
+    }
+
+    function dispose() {
+      disposed = true;
+      if (asset) { try { URL.revokeObjectURL(asset.blobUrl); } catch (e) { /* ignore */ } }
+      asset = null;
+      pending = null;
+      closeStoryModal();
+    }
+
+    if (btnShare) btnShare.addEventListener('click', () => { share(btnShare); });
+    if (btnView) btnView.addEventListener('click', () => { showLarge(btnView); });
+
+    /* 결과 화면이 그려진 직후 미리보기(카드 자산)를 한 번만 만들어 둔다.
+       - 스크롤 전에 미리 만들어 둬야 iOS Safari에서 공유 버튼 탭(사용자 제스처) 안에서
+         곧바로 navigator.share({ files })를 호출할 수 있다. */
+    if (root && preview) setTimeout(wantPreview, 300);
+
+    const flow = { share, showLarge, ensure, dispose };
+    activeStoryStudio = flow;
+    return flow;
   }
 
   /* ---------- reveal ---------- */
@@ -431,6 +694,7 @@
   }
 
   function renderHome(opts) {
+    disposeStoryStudio();
     opts = opts || {};
     const mode = opts.mode === 'name' ? 'name' : 'saju';
     state.homeMode = mode;
@@ -999,6 +1263,7 @@
   }
 
   function renderResult(rep) {
+    disposeStoryStudio();
     state.view = 'result';
     document.title = `${rep.name}님의 2027 신년 운세 · 2027 신년 사주`;
     const d = rep.dayMaster;
@@ -1058,6 +1323,7 @@
 
     view.innerHTML = `
       <section class="result">
+        ${resultNavHTML('saju')}
         <div class="card res-hero reveal in" id="resHero">
           <div class="res-hero-top">
             <span class="eyebrow">2027 신년 사주</span>
@@ -1081,6 +1347,8 @@
         </div>
 
         ${rewardCardHTML('saju', rep, rewardStateFor('saju'))}
+
+        ${storyStudioHTML('saju')}
 
         <div class="card noble-card reveal in" style="--d:40ms">
           <div class="card-label">2027년 내 편 띠 <span class="en">MY TEAM</span></div>
@@ -1310,23 +1578,17 @@
       toast: `${nob.animal}띠 친구에게 보낼 궁합 링크를 복사했어요!`
     }));
 
-    const btnStory = $('#btnStory');
-    if (btnStory) btnStory.addEventListener('click', async () => {
-      if (btnStory.disabled) return;
-      const original = btnStory.innerHTML;
-      btnStory.disabled = true;
-      btnStory.innerHTML = `${ICO.download} 카드를 만드는 중…`;
-      try {
-        await SajuCard.saveSingle(rep, { url: SHARE_URL_TEXT });
-        showToast('스토리 카드 PNG가 저장됐어요! 스토리에 올려 보세요 📸');
+    const storyFlow = mountStoryStudio({
+      build: () => SajuCard.makeSingle(rep, { url: SHARE_URL_TEXT }),
+      onSaved: () => {
         GA.track('save_story_card', { type: 'single', stem: rep.dayMaster.stemHanja });
         bt('story_saved', { nick: firstChar(rep.name), mode: 'single' });
-      } catch (e) {
-        showToast('카드 저장에 실패했어요. 다시 시도해 주세요.');
-      }
-      btnStory.disabled = false;
-      btnStory.innerHTML = original;
+      },
+      shareTitle: `${rep.name}님의 2027 신년 사주`,
+      shareText: '2027년 내 한 줄 스포일러와 내 편 띠까지 — 재미로 보는 신년 운세'
     });
+    const btnStory = $('#btnStory');
+    if (btnStory) btnStory.addEventListener('click', () => { storyFlow.share(btnStory); });
 
     // 월 선택
     function selectMonth(m) {
@@ -1341,6 +1603,8 @@
 
     const restart = $('#btnRestart');
     if (restart) restart.addEventListener('click', () => { renderHome(); window.scrollTo({ top: 0, behavior: 'auto' }); });
+    const navRestart = $('#btnResultRestart');
+    if (navRestart) navRestart.addEventListener('click', () => { renderHome(); window.scrollTo({ top: 0, behavior: 'auto' }); });
     const home = $('#btnHome');
     if (home) home.addEventListener('click', () => { renderHome(); window.scrollTo({ top: 0, behavior: 'auto' }); });
   }
@@ -1364,6 +1628,7 @@
   }
 
   function renderNameResult(res, ctx) {
+    disposeStoryStudio();
     ctx = ctx || {};
     state.view = 'name-result';
     state.nameResult = res;
@@ -1374,6 +1639,7 @@
 
     view.innerHTML = `
       <section class="result name-result">
+        ${resultNavHTML('name')}
         <div class="card res-hero name-hero reveal in">
           <div class="res-hero-top">
             <span class="eyebrow">${inviter ? `${esc(inviter)}님이 보낸 이름 천생연분` : '이름 천생연분 · 이름만으로 보는 궁합'}</span>
@@ -1404,6 +1670,8 @@
         </div>
 
         ${rewardCardHTML('name', res, rewardStateFor('name'))}
+
+        ${storyStudioHTML('name')}
 
         <div class="card reveal" style="--d:40ms">
           <div class="card-label">이름 글자 획수 풀이 <span class="en">STROKE</span></div>
@@ -1497,26 +1765,22 @@
     const btnCopyN = $('#btnNameCopy');
     if (btnCopyN) btnCopyN.addEventListener('click', () => copyNameLink(btnCopyN, 'copy'));
 
-    const btnStory = $('#btnNameStory');
-    if (btnStory) btnStory.addEventListener('click', async () => {
-      if (btnStory.disabled) return;
-      const original = btnStory.innerHTML;
-      btnStory.disabled = true;
-      btnStory.innerHTML = `${ICO.download} 카드를 만드는 중…`;
-      try {
-        await SajuCard.saveName(res, { url: SHARE_URL_TEXT });
-        showToast('이름 천생연분 카드 PNG가 저장됐어요! 📸');
+    const storyFlow = mountStoryStudio({
+      build: () => SajuCard.makeName(res, { url: SHARE_URL_TEXT }),
+      onSaved: () => {
         GA.track('save_story_card', { type: 'name', score: res.score });
         bt('story_saved', { nick: firstChar(res.aName), mode: 'name' });
-      } catch (e) {
-        showToast('카드 저장에 실패했어요. 다시 시도해 주세요.');
-      }
-      btnStory.disabled = false;
-      btnStory.innerHTML = original;
+      },
+      shareTitle: `${res.aName} × ${res.bName} 이름 천생연분`,
+      shareText: `이름만으로 보는 2027 천생연분 ${res.score}% — 우리 이름 궁합 확인해 봐!`
     });
+    const btnStory = $('#btnNameStory');
+    if (btnStory) btnStory.addEventListener('click', () => { storyFlow.share(btnStory); });
 
     const restart = $('#btnNameRestart');
     if (restart) restart.addEventListener('click', () => { renderHome({ mode: 'name' }); window.scrollTo({ top: 0, behavior: 'auto' }); });
+    const navRestart = $('#btnResultRestart');
+    if (navRestart) navRestart.addEventListener('click', () => { renderHome({ mode: 'name' }); window.scrollTo({ top: 0, behavior: 'auto' }); });
     const toSaju = $('#btnNameToSaju');
     if (toSaju) toSaju.addEventListener('click', () => { clearInviteUrl(); renderHome({ mode: 'saju' }); window.scrollTo({ top: 0, behavior: 'auto' }); });
     const home = $('#btnNameHome');
@@ -1536,6 +1800,7 @@
      COMPAT (초대 링크로 들어온 사람의 화면 — 초대자 생년월일 비노출)
      ========================================================= */
   function renderCompat(comp) {
+    disposeStoryStudio();
     state.view = 'compat';
     document.title = `${comp.aName} × ${comp.bName} 2027 궁합 · 2027 신년 사주`;
     const A = comp.A, B = comp.B;
@@ -1558,6 +1823,7 @@
 
     view.innerHTML = `
       <section class="compat">
+        ${resultNavHTML('compat')}
         <div class="compat-hero">
           <div class="eyebrow">2027 궁합 · 초대 링크로 열림</div>
           <h1 class="compat-names"><span>${esc(comp.aName)}</span><span class="x">×</span><span>${esc(comp.bName)}</span></h1>
@@ -1581,6 +1847,8 @@
         </div>
 
         <div class="duo reveal in">${duo}</div>
+
+        ${storyStudioHTML('couple')}
 
         <div class="card reveal" style="--d:60ms">
           <div class="card-label">2027 같이 터지는 달 <span class="en">TOGETHER</span></div>
@@ -1626,23 +1894,17 @@
     GA.track('view_compat_result', { score: comp.score, band: comp.band });
     bt('compat_run', { nick: firstChar(comp.bName), mode: 'compat' });
 
-    const btnStory = $('#btnStoryCouple');
-    if (btnStory) btnStory.addEventListener('click', async () => {
-      if (btnStory.disabled) return;
-      const original = btnStory.innerHTML;
-      btnStory.disabled = true;
-      btnStory.innerHTML = `${ICO.download} 카드를 만드는 중…`;
-      try {
-        await SajuCard.saveCouple(comp, { url: SHARE_URL_TEXT });
-        showToast('궁합 스토리 카드 PNG가 저장됐어요! 📸');
+    const storyFlow = mountStoryStudio({
+      build: () => SajuCard.makeCouple(comp, { url: SHARE_URL_TEXT }),
+      onSaved: () => {
         GA.track('save_story_card', { type: 'couple', score: comp.score });
         bt('story_saved', { nick: firstChar(comp.bName), mode: 'couple' });
-      } catch (e) {
-        showToast('카드 저장에 실패했어요. 다시 시도해 주세요.');
-      }
-      btnStory.disabled = false;
-      btnStory.innerHTML = original;
+      },
+      shareTitle: `${comp.aName} × ${comp.bName} 2027 궁합`,
+      shareText: '우리 둘의 2027 케미 점수 확인해 봐! 재미로 보는 신년 궁합'
     });
+    const btnStory = $('#btnStoryCouple');
+    if (btnStory) btnStory.addEventListener('click', () => { storyFlow.share(btnStory); });
 
     const btnMy = $('#btnMySaju');
     if (btnMy) btnMy.addEventListener('click', () => {
@@ -1652,13 +1914,16 @@
       window.scrollTo({ top: 0, behavior: 'auto' });
     });
 
-    const home = $('#btnHome');
-    if (home) home.addEventListener('click', () => {
+    const goHome = () => {
       clearInviteUrl();
       state.inviter = null; state.inviterReport = null; state.compat = null;
       renderHome();
       window.scrollTo({ top: 0, behavior: 'auto' });
-    });
+    };
+    const home = $('#btnHome');
+    if (home) home.addEventListener('click', goHome);
+    const navBack = $('#btnResultRestart');
+    if (navBack) navBack.addEventListener('click', goHome);
   }
 
   /* =========================================================

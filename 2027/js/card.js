@@ -792,27 +792,73 @@ const SajuCard = (() => {
     return String(s || '나').replace(/[\\/:*?"<>|\s]/g, '').slice(0, 12) || '나';
   }
 
-  function downloadCanvas(canvas, fileName) {
+  function canvasToBlob(canvas) {
     return new Promise((resolve, reject) => {
-      const trigger = (href, revoke) => {
-        const a = document.createElement('a');
-        a.href = href;
-        a.download = fileName;
-        a.rel = 'noopener';
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => { document.body.removeChild(a); if (revoke) URL.revokeObjectURL(href); }, 1500);
-        resolve(fileName);
-      };
       if (canvas.toBlob) {
         canvas.toBlob((blob) => {
           if (!blob) { reject(new Error('이미지를 만들지 못했어요.')); return; }
-          trigger(URL.createObjectURL(blob), true);
+          resolve(blob);
         }, 'image/png');
-      } else {
-        trigger(canvas.toDataURL('image/png'), false);
+        return;
       }
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const bin = atob((dataUrl.split(',')[1]) || '');
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        resolve(new Blob([arr], { type: 'image/png' }));
+      } catch (e) { reject(new Error('이미지를 만들지 못했어요.')); }
     });
+  }
+
+  /* 캔버스 → 미리보기(blobUrl) · 공유 시트(File) · 꾹 눌러 저장(dataUrl)에 함께 쓰는 자산 */
+  async function toAsset(canvas, fileName) {
+    const blob = await canvasToBlob(canvas);
+    let file = null;
+    try {
+      if (typeof File !== 'undefined') file = new File([blob], fileName, { type: 'image/png' });
+    } catch (e) { file = null; }
+    return { canvas, blob, blobUrl: URL.createObjectURL(blob), dataUrl: '', file, fileName };
+  }
+
+  async function makeSingle(report, opts) {
+    const canvas = document.createElement('canvas');
+    await drawSingle(canvas, report, opts);
+    return toAsset(canvas, `2027-saju-${safeName(report.name)}.png`);
+  }
+
+  async function makeCouple(comp, opts) {
+    const canvas = document.createElement('canvas');
+    await drawCouple(canvas, comp, opts);
+    return toAsset(canvas, `2027-compat-${safeName(comp.aName)}-${safeName(comp.bName)}.png`);
+  }
+
+  async function makeName(res, opts) {
+    const canvas = document.createElement('canvas');
+    await drawName(canvas, res, opts);
+    return toAsset(canvas, `2027-name-${safeName(res.aName)}-${safeName(res.bName)}.png`);
+  }
+
+  /* 보조 경로: 파일 앱으로 내려받기 (<a download>) */
+  function downloadAsset(asset) {
+    return new Promise((resolve) => {
+      const a = document.createElement('a');
+      a.href = asset.blobUrl || asset.dataUrl;
+      a.download = asset.fileName || '2027-story-card.png';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+      resolve(asset.fileName);
+    });
+  }
+
+  /* 기존 인터페이스 유지: 캔버스 → 바로 파일 다운로드 */
+  async function downloadCanvas(canvas, fileName) {
+    const asset = await toAsset(canvas, fileName);
+    const out = await downloadAsset(asset);
+    setTimeout(() => { try { URL.revokeObjectURL(asset.blobUrl); } catch (e) { /* ignore */ } }, 4000);
+    return out;
   }
 
   async function saveSingle(report, opts) {
@@ -833,6 +879,6 @@ const SajuCard = (() => {
     return downloadCanvas(canvas, `2027-name-${safeName(res.aName)}-${safeName(res.bName)}.png`);
   }
 
-  return { drawSingle, drawCouple, drawName, saveSingle, saveCouple, saveName, ensureFonts, W, H, renderPreview: { drawSingle, drawCouple, drawName } };
+  return { drawSingle, drawCouple, drawName, makeSingle, makeCouple, makeName, downloadAsset, saveSingle, saveCouple, saveName, ensureFonts, W, H, renderPreview: { drawSingle, drawCouple, drawName } };
 })();
 if (typeof window !== 'undefined') window.SajuCard = SajuCard;
