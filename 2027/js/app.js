@@ -30,6 +30,7 @@
   const state = {
     view: 'home',
     homeMode: 'saju',
+    talismanDraft: null,
     report: null,
     inviter: null,
     inviterReport: null,
@@ -364,21 +365,33 @@
 
   function talismanStudioHTML(d) {
     d = d || {};
+    const isHome = d.variant === 'home';
+    const selKind = d.kind || 'luck';
+    const selChar = d.char || 'mint';
     const kinds = (typeof SajuCard !== 'undefined' && SajuCard.TALISMAN_KINDS) ? SajuCard.TALISMAN_KINDS : [];
     const chars = (typeof SajuCard !== 'undefined' && SajuCard.TALISMAN_CHARS) ? SajuCard.TALISMAN_CHARS : [];
     const KIND_EMOJI = { luck: '🍀', love: '💗', money: '💰', pass: '🎓', health: '🌿' };
     const CHAR_EMOJI = { mint: '🐶', pink: '🐑', lemon: '🐱', lavender: '🐰' };
-    const kindHTML = kinds.map((k, i) => `
-      <button type="button" class="tal-kind ${i === 0 ? 'is-on' : ''}" data-kind="${esc(k.id)}" aria-pressed="${i === 0}">
+    const kindHTML = kinds.map((k) => {
+      const on = k.id === selKind;
+      return `
+      <button type="button" class="tal-kind ${on ? 'is-on' : ''}" data-kind="${esc(k.id)}" aria-pressed="${on}">
         <span class="tk-emo" aria-hidden="true">${KIND_EMOJI[k.id] || '✨'}</span><span>${esc(k.label)}</span>
-      </button>`).join('');
-    const charHTML = chars.map((c, i) => `
-      <button type="button" class="tal-theme ${i === 0 ? 'is-on' : ''}" data-char="${esc(c.id)}" aria-pressed="${i === 0}">
+      </button>`;
+    }).join('');
+    const charHTML = chars.map((c) => {
+      const on = c.id === selChar;
+      return `
+      <button type="button" class="tal-theme ${on ? 'is-on' : ''}" data-char="${esc(c.id)}" aria-pressed="${on}">
         <span class="tal-swatch" style="background:linear-gradient(150deg, ${c.card[0]}, ${c.card[1]})"><span class="tal-emo" aria-hidden="true">${CHAR_EMOJI[c.id] || '✨'}</span></span>
         <span class="tal-theme-tx"><b>${esc(c.label)}</b><small>${esc(c.sub)}</small></span>
-      </button>`).join('');
+      </button>`;
+    }).join('');
+    const shareLabel = isHome ? '인스타·카톡 공유하기' : '부적 공유하기';
+    const viewLabel = isHome ? '사진첩용 이미지 크게 보기' : '사진첩용 크게 보기';
+    const namePh = isHome ? '이름 (비워도 OK)' : '이름';
     return `
-      <div class="card talisman-studio reveal" id="talismanStudio">
+      <div class="card talisman-studio reveal${isHome ? ' is-home' : ''}" id="talismanStudio">
         <div class="card-label"><span class="tal-title-spark" aria-hidden="true">✨</span> 나만의 2027 행운 부적 꾸미기 <span class="en">LUCKY AMULET</span></div>
         <div class="talisman-body">
           <div class="talisman-preview-wrap">
@@ -398,7 +411,7 @@
           <div class="tal-fields">
             <label class="tal-field">
               <span class="tal-field-k">내 이름</span>
-              <input class="tal-input" id="talName" type="text" maxlength="12" value="${esc(d.name || '')}" placeholder="이름" autocomplete="off" enterkeyhint="done">
+              <input class="tal-input" id="talName" type="text" maxlength="12" value="${esc(d.name || '')}" placeholder="${namePh}" autocomplete="off" enterkeyhint="done">
             </label>
             <label class="tal-field">
               <span class="tal-field-k">한 줄 소원</span>
@@ -406,8 +419,8 @@
             </label>
           </div>
           <div class="tal-actions">
-            <button class="btn btn-gold tal-btn" id="talShare" type="button">${ICO.share}<span>부적 공유하기</span></button>
-            <button class="btn btn-soft tal-btn" id="talView" type="button">${ICO.eye}<span>사진첩용 크게 보기</span></button>
+            <button class="btn btn-gold tal-btn" id="talShare" type="button">${ICO.share}<span>${shareLabel}</span></button>
+            <button class="btn btn-soft tal-btn" id="talView" type="button">${ICO.eye}<span>${viewLabel}</span></button>
           </div>
         </div>
         <p class="story-studio-note">${ICO.shield}<span>종류·캐릭터·이름·소원을 바꾸면 <b>9:16 부적포카</b>가 바로 바뀌어요. 폰 뒤에 끼우거나 <b>인스타 스토리</b>로 바로 써 보세요.</span></p>
@@ -497,8 +510,21 @@
       }).catch(() => { pendingPaint = false; });
     }
 
+    function emitChange() {
+      if (!opts.onChange) return;
+      try {
+        opts.onChange({
+          kind: cur.kind,
+          char: cur.char,
+          name: inputName ? inputName.value : cur.name,
+          wish: inputWish ? inputWish.value : cur.wish
+        });
+      } catch (e) { /* ignore */ }
+    }
+
     function refresh(delay) {
       if (disposed) return;
+      emitChange();
       clearTimeout(timer);
       const mySeq = ++seq;
       if (delay > 0) {
@@ -961,7 +987,7 @@
 
   function modeTabsHTML(mode) {
     return `
-      <div class="mode-tabs" role="tablist" aria-label="운세 모드 선택">
+      <div class="mode-tabs mode-tabs-3" role="tablist" aria-label="운세 모드 선택">
         <button type="button" class="mode-tab" role="tab" id="modeTabSaju" data-mode="saju" aria-selected="${mode === 'saju' ? 'true' : 'false'}">
           <span class="mt-ico">${ICO.spark}</span>
           <span class="mt-txt"><b>2027 신년 사주</b><small>이름+생일 · 신년 운세</small></span>
@@ -970,6 +996,10 @@
           <span class="mt-ico">${ICO.heart}</span>
           <span class="mt-txt"><b>이름 천생연분</b><small>이름만 · 천생연분 점수</small></span>
         </button>
+        <button type="button" class="mode-tab mode-tab-talisman" role="tab" id="modeTabTalisman" data-mode="talisman" aria-selected="${mode === 'talisman' ? 'true' : 'false'}">
+          <span class="mt-ico mt-ico-emo" aria-hidden="true">🍀</span>
+          <span class="mt-txt"><b>행운 부적포카</b><small>이름·소원 넣고 바로 저장</small></span>
+        </button>
       </div>`;
   }
 
@@ -977,15 +1007,17 @@
     disposeStoryStudio();
     disposeTalismanStudio();
     opts = opts || {};
-    const mode = opts.mode === 'name' ? 'name' : 'saju';
+    const mode = opts.mode === 'name' ? 'name' : (opts.mode === 'talisman' ? 'talisman' : 'saju');
     state.homeMode = mode;
     const inv = mode === 'saju' ? (state.inviterReport || null) : null;
     const nameInv = mode === 'name' ? (state.nameInviter || null) : null;
     const invite = !!(inv || nameInv);
-    state.view = mode === 'name' ? (nameInv ? 'name-invite' : 'name') : (inv ? 'form-invite' : 'form');
+    state.view = mode === 'name' ? (nameInv ? 'name-invite' : 'name') : (mode === 'talisman' ? 'talisman' : (inv ? 'form-invite' : 'form'));
     document.title = mode === 'name'
       ? (nameInv ? `${nameInv}님과의 이름 천생연분` : '이름 천생연분 · 이름만으로 보는 궁합')
-      : (inv ? `${inv.name}님과의 2027 궁합 · 2027 신년 사주` : '2027 신년 사주 · 둘이 보는 궁합');
+      : (mode === 'talisman'
+        ? '행운 부적포카 · 2027 나만의 행운 부적'
+        : (inv ? `${inv.name}님과의 2027 궁합 · 2027 신년 사주` : '2027 신년 사주 · 둘이 보는 궁합'));
     formState.gender = 'm';
     formState.calendar = 'solar';
     formState.unknownTime = true;
@@ -1022,6 +1054,18 @@
             <p class="hero-sub-home">두 이름만 넣으면 <b>3초 만에</b> 천생연분 점수 확인</p>
           </div>`;
       }
+    } else if (mode === 'talisman') {
+      heroHTML = `
+        <div class="hero hero-home">
+          <div class="hero-orn" style="margin-top:0;margin-bottom:12px"><i></i></div>
+          <div class="eyebrow">2027 · 나만의 부적포카</div>
+          <div class="hero-lockup">
+            <span class="hero-stamp-sm">福</span>
+            <h1 class="hero-title-home">행운 부적포카</h1>
+            <span class="tal-hero-clover" aria-hidden="true">🍀</span>
+          </div>
+          <p class="hero-sub-home">이름과 소원만 넣으면 <b>3초 만에</b> 나만의 부적포카 완성</p>
+        </div>`;
     } else if (inv) {
       heroHTML = `
         <div class="hero hero-home invite-hero">
@@ -1161,6 +1205,13 @@
             <div class="teaser reveal in" style="--d:120ms"><span class="teaser-ico">心</span><div><div class="teaser-t">스토리 카드 · 초대 링크</div><div class="teaser-s">9:16 PNG 저장 · 내 이름만 담긴 링크로 공유</div></div></div>
           </div>`;
       }
+    } else if (mode === 'talisman') {
+      extraHTML = `
+        <div class="teaser-grid">
+          <div class="teaser reveal in"><span class="teaser-ico">🍀</span><div><div class="teaser-t">부적 종류 5종</div><div class="teaser-s">행운 · 연애 · 돈벼락 · 합격 · 건강</div></div></div>
+          <div class="teaser reveal in" style="--d:60ms"><span class="teaser-ico">✨</span><div><div class="teaser-t">파스텔 캐릭터 4종</div><div class="teaser-s">클로버 강아지 · 하트 양 · 별빛 냥이 · 행운 토끼</div></div></div>
+          <div class="teaser reveal in" style="--d:120ms"><span class="teaser-ico">${ICO.share}</span><div><div class="teaser-t">인스타 · 카톡 공유</div><div class="teaser-s">9:16 부적포카 PNG로 바로 저장</div></div></div>
+        </div>`;
     } else if (inv) {
       extraHTML = `<p class="home-note">${ICO.shield}<span>초대한 분의 생년월일 숫자는 보이지 않고, <b>사주 캐릭터와 띠</b>만 보여요.</span></p>`;
     } else {
@@ -1172,21 +1223,50 @@
         </div>`;
     }
 
+    const tDraft = state.talismanDraft || {};
+    const talismanHomeHTML = talismanStudioHTML({
+      variant: 'home',
+      kind: tDraft.kind || 'luck',
+      char: tDraft.char || 'mint',
+      name: tDraft.name != null ? tDraft.name : '시원',
+      wish: tDraft.wish != null ? tDraft.wish : '2027년 하고 싶은 일 다 이루어져라!'
+    });
+
     view.innerHTML = `
       <section class="home mode-${mode} ${invite ? 'is-invite' : ''}">
         ${heroHTML}
         ${invite ? '' : modeTabsHTML(mode)}
-        ${mode === 'name' ? nameFormHTML : sajuFormHTML}
+        ${mode === 'name' ? nameFormHTML : (mode === 'talisman' ? talismanHomeHTML : sajuFormHTML)}
         ${extraHTML}
         <div class="home-foot">
-          <span class="step-chip">2027 신년 사주 · 이름 천생연분</span>
+          <span class="step-chip">2027 신년 사주 · 이름 천생연분 · 행운 부적포카</span>
         </div>
       </section>`;
 
     if (mode === 'name') bindNameForm(nameInv);
+    else if (mode === 'talisman') bindTalismanHome();
     else bindSajuForm();
     if (!invite) bindModeTabs();
     initReveal();
+  }
+
+  function bindTalismanHome() {
+    const cur = state.talismanDraft || {};
+    mountTalismanStudio({
+      mode: 'talisman',
+      variant: 'home',
+      kind: cur.kind || 'luck',
+      char: cur.char || 'mint',
+      name: cur.name != null ? cur.name : '시원',
+      wish: cur.wish != null ? cur.wish : '2027년 하고 싶은 일 다 이루어져라!',
+      shareTitle: '2027 나만의 행운 부적포카',
+      shareText: '2027 정미년 나만의 행운 부적포카 — 재미로 보는 신년 운세',
+      onChange: (st) => { state.talismanDraft = st; },
+      onSaved: (st) => {
+        GA.track('save_story_card', { type: 'talisman', kind: st.kind, char: st.char });
+        bt('story_saved', { nick: firstChar(st.name || '시원'), mode: 'talisman' });
+      }
+    });
   }
 
   function saveDraft() {
@@ -2312,6 +2392,9 @@
       showToast('초대 링크가 올바르지 않아요. 내 사주부터 볼까요?');
       clearInviteUrl();
     }
+    const modeParam = String(params.get('mode') || '').toLowerCase();
+    if (modeParam === 'talisman') { renderHome({ mode: 'talisman' }); return; }
+    if (modeParam === 'name') { renderHome({ mode: 'name' }); return; }
     renderHome({ mode: 'saju' });
   }
 

@@ -1309,3 +1309,50 @@ html.story-modal-open, body.story-modal-open { overflow: hidden; }
   .tal-theme-tx b { font-size: 13px; }
   .tal-actions .btn { font-size: 13.5px; padding: 13px 8px; }
 }
+
+/* =========================================================
+   v21 — 🍀 첫 화면 3모드 탭 · 행운 부적포카 홈 모드
+   ========================================================= */
+.mode-tabs.mode-tabs-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mode-tabs.mode-tabs-3 .mode-tab {
+  flex-direction: column; align-items: center; justify-content: flex-start;
+  text-align: center; gap: 5px; padding: 10px 3px 9px; border-radius: 15px;
+}
+.mode-tabs.mode-tabs-3 .mode-tab .mt-ico { width: 30px; height: 30px; border-radius: 10px; }
+.mode-tabs.mode-tabs-3 .mode-tab .mt-txt { align-items: center; gap: 2px; width: 100%; }
+.mode-tabs.mode-tabs-3 .mode-tab .mt-txt b { font-size: 12px; letter-spacing: -0.03em; }
+.mode-tabs.mode-tabs-3 .mode-tab .mt-txt small { font-size: 9.4px; letter-spacing: -0.03em; white-space: nowrap; }
+.mode-tabs.mode-tabs-3 .mode-tab-talisman .mt-ico-emo {
+  font-size: 15px; line-height: 1;
+  background: linear-gradient(135deg, rgba(114, 176, 143, 0.3), rgba(232, 203, 142, 0.1));
+}
+.mode-tabs.mode-tabs-3 .mode-tab-talisman[aria-selected="true"] .mt-ico-emo {
+  background: linear-gradient(135deg, #F3DDAE, #DCB06C);
+}
+
+.tal-hero-clover { font-size: 20px; line-height: 1; align-self: center; filter: drop-shadow(0 4px 10px rgba(114, 176, 143, 0.35)); }
+
+.home .talisman-studio { margin-top: 13px; }
+.talisman-studio.is-home .tal-actions { grid-template-columns: 1fr; gap: 8px; }
+.talisman-studio.is-home .tal-actions .btn { padding: 13px 10px; font-size: 13.5px; }
+.talisman-studio.is-home .tal-actions .btn svg { width: 16px; height: 16px; }
+.talisman-studio.is-home .talisman-preview { width: 190px; }
+
+@media (max-width: 359px) {
+  .mode-tabs.mode-tabs-3 { gap: 4px; }
+  .mode-tabs.mode-tabs-3 .mode-tab { padding: 9px 2px 8px; }
+  .mode-tabs.mode-tabs-3 .mode-tab .mt-txt b { font-size: 11px; }
+  .mode-tabs.mode-tabs-3 .mode-tab .mt-txt small { font-size: 8.4px; letter-spacing: -0.04em; }
+  .talisman-studio.is-home .talisman-preview { width: 178px; }
+}
+
+@media (min-width: 760px) {
+  .mode-tabs.mode-tabs-3 { gap: 8px; }
+  .mode-tabs.mode-tabs-3 .mode-tab { flex-direction: row; align-items: center; text-align: left; padding: 11px 10px; gap: 7px; }
+  .mode-tabs.mode-tabs-3 .mode-tab .mt-ico { width: 28px; height: 28px; }
+  .mode-tabs.mode-tabs-3 .mode-tab .mt-txt { align-items: flex-start; }
+  .mode-tabs.mode-tabs-3 .mode-tab .mt-txt b { font-size: 12.5px; }
+  .mode-tabs.mode-tabs-3 .mode-tab .mt-txt small { font-size: 9.5px; letter-spacing: -0.02em; }
+  .talisman-studio.is-home .tal-actions { grid-template-columns: 1fr 1fr; }
+  .talisman-studio.is-home .talisman-preview { width: 230px; }
+}
