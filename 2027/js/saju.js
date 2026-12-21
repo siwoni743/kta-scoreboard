@@ -866,7 +866,7 @@ const Saju = (() => {
     const domKey = EL_NAME[elMax], lackKey = EL_NAME[elMin];
     const domEasy = EL_EASY[domKey], lackEasy = EL_EASY[lackKey];
     const favEasy = fav.list.map(i => EL_EASY[EL_NAME[i]]);
-    const easySummary = `${domEasy} 기운이 가장 많아요. ${EL_MANY_TIP[domKey]}! ${lackEasy} 기운은 가장 적으니 ${EL_LACK_TIP[lackKey]}! 2027년엔 ${favEasy.join(' · ')} 기운을 곁에 두면 좋아요.`;
+    const easySummary = `가장 많은 건 ${domEasy} 기운이에요. ${EL_MANY_TIP[domKey]}! 가장 적은 건 ${lackEasy} 기운이에요. ${EL_LACK_TIP[lackKey]}! 2027년엔 ${favEasy.join(' · ')} 기운을 곁에 두면 좋아요.`;
 
     const overall = Math.round(clamp((wealth * 0.28 + love * 0.24 + achieve * 0.28 + health * 0.2) + 4 + relSum * 0.22 + (r2() * 2 - 1) * 1.5, 46, 98));
 

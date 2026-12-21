@@ -1012,7 +1012,7 @@
             <div class="lucky-cell">
               <div class="lucky-k">행운의 숫자</div>
               <div class="lucky-v"><span class="num">${rep.lucky.number}</span></div>
-              <div class="lucky-item">${esc(elKo(rep.lucky.el))}의 숫자</div>
+              <div class="lucky-item">${esc(elKo(rep.lucky.el))} 기운의 숫자</div>
             </div>
             <div class="lucky-cell">
               <div class="lucky-k">행운의 방향</div>
