@@ -1,9 +1,0 @@
-<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>mobile preview</title>
-<style>html,body{margin:0;background:#1a1a1a;height:100%}#wrap{padding:16px 0 0 16px}iframe{width:390px;height:844px;border:0;border-radius:0;background:#070B18;box-shadow:0 0 0 1px #444}</style>
-</head><body><div id="wrap"><iframe id="f"></iframe></div>
-<script>
-  var p = new URLSearchParams(location.search).get('c');
-  document.getElementById('f').src = './?m=6' + (p ? '&c=' + encodeURIComponent(p) : '');
-</script>
-</body></html>
