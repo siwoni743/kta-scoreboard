@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>mobile preview tmp</title>
+  <style>
+    html, body { margin: 0; background: #20263a; }
+    body { display: flex; justify-content: center; padding: 0; }
+    iframe { border: 0; width: 390px; height: 844px; background: #070B18; display: block; }
+  </style>
+</head>
+<body>
+  <iframe id="fr" src="./index.html"></iframe>
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var fr = document.getElementById('fr');
+      fr.style.height = (p.get('h') || '844') + 'px';
+      fr.src = p.get('src') || './index.html';
+    })();
+  </script>
+</body>
+</html>
