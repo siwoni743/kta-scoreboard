@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141E40"/>
+      <stop offset="1" stop-color="#070B18"/>
+    </linearGradient>
+    <linearGradient id="seal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E5694A"/>
+      <stop offset="1" stop-color="#C4442A"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#E8CB8E" stroke-opacity=".45" stroke-width="1.5"/>
+  <circle cx="42" cy="20" r="13" fill="#F6E2B6"/>
+  <circle cx="35" cy="16" r="12" fill="#0E1630"/>
+  <rect x="15" y="24" width="34" height="28" rx="7" fill="url(#seal)"/>
+  <text x="32" y="43" text-anchor="middle" font-family="serif" font-size="17" fill="#FBF4E6" font-weight="700">丁未</text>
+  <circle cx="14" cy="14" r="1.4" fill="#F6E2B6"/>
+  <circle cx="22" cy="9" r="1" fill="#F7F1E3" opacity=".7"/>
+  <circle cx="52" cy="44" r="1.2" fill="#F7F1E3" opacity=".6"/>
+</svg>
