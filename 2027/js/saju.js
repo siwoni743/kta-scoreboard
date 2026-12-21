@@ -595,6 +595,62 @@ const Saju = (() => {
     ]
   };
 
+  /* ---------- 2027 귀인 띠 · 짝꿍 유형 ---------- */
+  const NOBLE_TIPS = [
+    '새로운 시작과 배움에 기회가 트여요',
+    '표현과 열정에 불이 붙어요',
+    '안정과 신뢰가 쌓이며 실속이 생겨요',
+    '결단과 정리하는 일에 운이 따라요',
+    '지혜와 소통에서 길이 열려요'
+  ];
+  function calcNoble(p, fav) {
+    const dmEl = STEMS[p.dayStem].el;
+    const dmHanja = STEMS[p.dayStem].hanja;
+    const favEl = fav.primary;
+    // 음양을 짝지어 물상 대표 천간을 고른다 (일간이 음이면 양간, 양이면 음간)
+    const stem = favEl * 2 + (STEMS[p.dayStem].yin ? 0 : 1);
+    const master = DAY_MASTERS[stem];
+    const elName = EL_NAME[favEl];
+
+    // 귀인 띠: 일지·연지와 육합/삼합, 내게 필요한 기운을 채워 주는 지지를 우선
+    let best = 0, bestScore = -Infinity, bestRel = branchRel(0, p.dayBranch);
+    for (let b = 0; b < 12; b++) {
+      const rDay = branchRel(b, p.dayBranch);
+      const rYear = branchRel(b, p.yearBranch);
+      const bel = BRANCHES[b].el;
+      let sc = rDay.score * 1.0 + rYear.score * 0.5;
+      if (fav.list.includes(bel)) sc += 6;
+      if (elRel(bel, dmEl) === 'generates') sc += 5; // 지지 오행이 나를 생함
+      if (b === 7) sc += 1.2; // 2027 未 기운 보너스
+      if (b === p.yearBranch) sc -= 3;
+      if (sc > bestScore) { bestScore = sc; best = b; bestRel = rDay; }
+    }
+    const nb = BRANCHES[best];
+    let relationLabel, relTxt;
+    if (bestRel.type === '六合') {
+      relationLabel = '천생 짝꿍 · 육합(六合) 귀인';
+      relTxt = `일지 ${BRANCHES[p.dayBranch].hanja}${BRANCHES[p.dayBranch].ko}지와 육합(六合)을 이루는`;
+    } else if (bestRel.type === '三合') {
+      relationLabel = '함께 뜨는 사이 · 삼합(三合) 귀인';
+      relTxt = `일지와 삼합(三合)의 한 축을 이루는`;
+    } else if (elRel(nb.el, dmEl) === 'generates') {
+      relationLabel = '나를 살리는 · 상생(相生) 귀인';
+      relTxt = '나를 생(生)해 주는';
+    } else {
+      relationLabel = '빈칸을 채우는 · 보완 귀인';
+      relTxt = `내게 부족한 ${EL_NAME[nb.el]} 기운을 채워 주는`;
+    }
+    const reason = `${nb.animal}띠(${nb.hanja})는 ${relTxt} 귀인 띠예요. 2027년에는 ${master.title}(${STEMS[stem].hanja}${elName}) 같은 기운의 친구 — ${nb.animal}띠이거나 ${elName} 기운이 강한 친구 — 와 함께할 때 ${NOBLE_TIPS[favEl]}.`;
+
+    return {
+      stem, stemHanja: STEMS[stem].hanja, stemKo: STEMS[stem].ko, elName,
+      title: master.title, emoji: master.emoji, tag: master.tag,
+      branch: best, branchHanja: nb.hanja, branchKo: nb.ko, animal: nb.animal,
+      relType: bestRel.type, relationLabel, reason,
+      display: `${master.title}(${STEMS[stem].hanja}${elName}) · ${nb.animal}띠`
+    };
+  }
+
   /* ---------- 메인: 사주 리포트 ---------- */
   function calcReport(input) {
     const name = (input.name || '주인공').trim().slice(0, 12) || '주인공';
@@ -812,6 +868,7 @@ const Saju = (() => {
       spoiler, keywords,
       months, bestMonth: bestM, worstMonth: worstM,
       bestMObj, worstMObj,
+      noble: calcNoble(p, fav),
       lucky, texts, secret,
       seed
     };
@@ -1017,7 +1074,7 @@ const Saju = (() => {
     STEMS, BRANCHES, ELS, EL_NAME, MONTH_PILLARS_2027, MONTH_PILLAR_NAMES,
     lunarToSolar, solarToLunar, leapMonthOfLunarYear, lunarMonthLength,
     solarLongitude, ipchunJD, calcPillars, calcReport, compat,
-    encodeInvite, decodeInvite, tenGod, branchRel, elRel, particle,
+    encodeInvite, decodeInvite, tenGod, branchRel, elRel, particle, calcNoble,
     _internal: { hashInt, rng, elementWeights, favorable }
   };
 })();

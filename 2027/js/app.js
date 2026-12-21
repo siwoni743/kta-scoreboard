@@ -9,12 +9,14 @@
   const view = $('#view');
   const toastEl = $('#toast');
   const srLive = $('#srLive');
+  const GA = (typeof window !== 'undefined' && window.SajuGA) ? window.SajuGA : { track() {} };
+  const SYM = (typeof window !== 'undefined' && window.SajuSymbols) ? window.SajuSymbols : { svg: () => '' };
 
   const UNLOCK_KEY = 'saju2027-unlocked';
   const SHARE_URL_TEXT = 'siwoni743.github.io/kta-scoreboard/2027/';
 
   const state = {
-    view: 'landing',
+    view: 'home',
     report: null,
     inviter: null,
     inviterReport: null,
@@ -30,6 +32,10 @@
     return location.origin + location.pathname.replace(/index\.html$/, '');
   }
 
+  function clearInviteUrl() {
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+  }
+
   const ICO = {
     lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
     copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>',
@@ -40,7 +46,8 @@
     shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.5v5.2c0 4.2 2.9 7.3 7 8.8 4.1-1.5 7-4.6 7-8.8V6.5l-7-3Z"/></svg>',
     spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c.7 4.6 3.2 7.1 8.5 8.5-5.3 1.4-7.8 3.9-8.5 8.5-.7-4.6-3.2-7.1-8.5-8.5 5.3-1.4 7.8-3.9 8.5-8.5Z"/></svg>',
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>',
-    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20Z"/></svg>'
   };
 
   /* ---------- toast ---------- */
@@ -67,7 +74,7 @@
     els.forEach(el => io.observe(el));
   }
 
-  /* ---------- clipboard / share ---------- */
+  /* ---------- clipboard ---------- */
   async function copyText(text) {
     try {
       if (navigator.clipboard && window.isSecureContext) {
@@ -103,60 +110,19 @@
   }
 
   /* =========================================================
-     LANDING
+     HOME (랜딩 + 3초 입력 폼 통합 / 초대 모드 겸용)
      ========================================================= */
-  function renderLanding() {
-    state.view = 'landing';
-    document.title = '2027 신년 사주 · 둘이 보는 궁합';
-    view.innerHTML = `
-      <section class="landing">
-        <div class="hero">
-          <div class="hero-orn" style="margin-top:0;margin-bottom:16px"><i></i></div>
-          <div class="eyebrow">2027 丁未年 · 붉은 양의 해</div>
-          <div class="hero-year">2027</div>
-          <span class="hero-stamp">丁未</span>
-          <h1 class="hero-title">신년 사주</h1>
-          <p class="hero-sub">정미년, 올해의 운을 미리 읽고<br>둘 사이의 케미까지 확인해 봐요.</p>
-          <div class="hero-cta">
-            <button class="btn btn-gold btn-lg" id="btnStart" type="button">내 2027 사주 보기 <span class="arr">→</span></button>
-          </div>
-          <p class="hero-note">1분이면 충분해요 · 가입 없이 바로 · 무료</p>
-        </div>
-        <div class="teaser-grid">
-          <div class="teaser reveal"><span class="teaser-ico">丁</span><div><div class="teaser-t">2027 한 줄 스포일러</div><div class="teaser-s">정미년의 기운과 키워드 3</div></div></div>
-          <div class="teaser reveal" style="--d:80ms"><span class="teaser-ico">未</span><div><div class="teaser-t">월별 운세 흐름</div><div class="teaser-s">대박 나는 달 · 조심할 달 한눈에</div></div></div>
-          <div class="teaser reveal" style="--d:160ms"><span class="teaser-ico">緣</span><div><div class="teaser-t">둘이 보는 2027 궁합</div><div class="teaser-s">초대 링크 하나로 우리 둘의 케미 점수</div></div></div>
-        </div>
-        <div style="text-align:center;margin-top:26px"><span class="step-chip">四柱 · 2027 丁未年</span></div>
-      </section>`;
-    const start = $('#btnStart');
-    if (start) start.addEventListener('click', () => { renderForm(); window.scrollTo({ top: 0, behavior: 'auto' }); });
-    initReveal();
-  }
+  const formState = { gender: 'm', calendar: 'solar', unknownTime: true };
 
-  /* =========================================================
-     FORM
-     ========================================================= */
-  const formState = { gender: null, calendar: 'solar', unknownTime: false };
-
-  function renderForm(opts) {
+  function renderHome(opts) {
     opts = opts || {};
-    const invite = opts.invite === true || state.view === 'form-invite';
+    const invite = opts.invite === true && !!state.inviterReport;
+    const inv = invite ? state.inviterReport : null;
     state.view = invite ? 'form-invite' : 'form';
-    document.title = invite ? `${state.inviter.name}님과의 2027 궁합 · 2027 신년 사주` : '내 2027 사주 보기 · 2027 신년 사주';
-    formState.gender = null;
+    document.title = invite ? `${state.inviter.name}님과의 2027 궁합 · 2027 신년 사주` : '2027 신년 사주 · 둘이 보는 궁합';
+    formState.gender = 'm';
     formState.calendar = 'solar';
-    formState.unknownTime = false;
-
-    const inv = state.inviterReport;
-    const inviteBanner = invite && inv ? `
-      <div class="invite-banner reveal in">
-        <span class="invite-avatar">${esc(inv.name.slice(0, 1))}</span>
-        <div>
-          <div class="invite-t"><b>${esc(inv.name)}</b>님이 보낸 2027 궁합 초대</div>
-          <div class="invite-s">${esc(inv.dayMaster.stemHanja)}${esc(inv.dayMaster.elName)} · ${esc(inv.dayMaster.title)} · ${esc(inv.solarText)}</div>
-        </div>
-      </div>` : '';
+    formState.unknownTime = true;
 
     let yearOpts = '<option value="">년도</option>';
     for (let y = 2026; y >= 1930; y--) yearOpts += `<option value="${y}">${y}년</option>`;
@@ -173,67 +139,109 @@
     for (let mi = 0; mi < 60; mi += 5) minOpts += `<option value="${mi}">${pad2(mi)}분</option>`;
     minOpts = minOpts.replace('<option value="0">00분</option>', '<option value="0" selected>00분</option>');
 
-    view.innerHTML = `
-      <section class="form-view">
-        <div class="view-head">
-          <span class="step-chip">${invite ? 'STEP 02 · 궁합' : 'STEP 01 · 사주'}</span>
-          <h1 class="view-title">${invite ? `${esc(inv.name)}님과의<br>2027 궁합을 볼게요` : '내 사주 정보를<br>알려 주세요'}</h1>
-          <p class="view-desc">${invite ? '내 정보만 입력하면 두 사람의 2027 케미를 바로 확인할 수 있어요.' : '생년월일시로 정미년 한 해의 운세와 숨은 기운을 풀어 드려요.'}</p>
+    const inviteHero = inv ? `
+      <div class="hero hero-home invite-hero">
+        <div class="hero-orn" style="margin-top:0;margin-bottom:12px"><i></i></div>
+        <div class="eyebrow">2027 丁未年 · 궁합 초대가 도착했어요</div>
+        <h1 class="hero-title-home"><span class="accent">${esc(inv.name)}</span>님과의 2027 궁합</h1>
+        <div class="invite-banner in">
+          <span class="invite-avatar">${SYM.svg(inv.dayMaster.stem, 28)}</span>
+          <div>
+            <div class="invite-t"><b>${esc(inv.name)}</b>님 (${esc(inv.dayMaster.title)} · ${esc(inv.zodiac.animal)}띠)과의 2027 궁합</div>
+            <div class="invite-s">${esc(inv.dayMaster.stemHanja)}${esc(inv.dayMaster.elName)} · ${esc(inv.dayMaster.tag)}</div>
+          </div>
         </div>
-        ${inviteBanner}
-        <form class="form-card" id="sajuForm" novalidate autocomplete="off">
+        <p class="hero-sub-home">내 이름과 생일만 넣으면 <b>우리 둘의 2027 케미</b>를 바로 볼 수 있어요.</p>
+      </div>` : `
+      <div class="hero hero-home">
+        <div class="hero-orn" style="margin-top:0;margin-bottom:12px"><i></i></div>
+        <div class="eyebrow">2027 丁未年 · 붉은 양의 해</div>
+        <div class="hero-lockup">
+          <span class="hero-year-sm">2027</span>
+          <span class="hero-stamp-sm">丁未</span>
+          <h1 class="hero-title-home">신년 사주</h1>
+        </div>
+        <p class="hero-sub-home">이름과 생일만 넣고 <b>3초 만에</b> 내 2027 운세 확인</p>
+      </div>`;
+
+    view.innerHTML = `
+      <section class="home ${invite ? 'is-invite' : ''}">
+        ${inviteHero}
+        <form class="form-card home-form" id="sajuForm" novalidate autocomplete="off">
           <div class="field">
             <label class="field-label" for="fName">이름 또는 닉네임</label>
             <input class="input" id="fName" name="name" type="text" maxlength="12" placeholder="예: 시원" enterkeyhint="done" autocomplete="off">
           </div>
-          <div class="field">
-            <div class="field-label">성별</div>
-            <div class="seg" id="segGender" role="group" aria-label="성별">
-              <button type="button" data-value="m" aria-pressed="false">남성</button>
-              <button type="button" data-value="f" aria-pressed="false">여성</button>
-            </div>
-          </div>
-          <div class="field">
-            <div class="field-label">생년월일</div>
-            <div class="seg" id="segCal" role="group" aria-label="양력 음력" style="margin-bottom:9px">
-              <button type="button" data-value="solar" aria-pressed="true">양력</button>
-              <button type="button" data-value="lunar" aria-pressed="false">음력</button>
-            </div>
+          <div class="field" style="margin-bottom:14px">
+            <div class="field-label"><span>생년월일</span><span class="opt" id="calLabel">양력</span></div>
             <div class="date-row">
               <select class="select placeholder" id="fYear" aria-label="출생 연도">${yearOpts}</select>
               <select class="select placeholder" id="fMonth" aria-label="출생 월">${monthOpts}</select>
               <select class="select placeholder" id="fDay" aria-label="출생 일">${dayOpts}</select>
             </div>
-            <div class="toggle-row" id="leapRow" style="display:none">
-              <button type="button" class="chip-toggle" id="leapChip" aria-pressed="false">윤달이에요</button>
-              <span class="leap-note" id="leapNote"></span>
-            </div>
           </div>
-          <div class="field">
-            <div class="field-label">태어난 시간 <span class="opt">모르면 "시간 모름"을 눌러 주세요</span></div>
-            <div class="time-row" id="timeRow">
-              <select class="select placeholder" id="fHour" aria-label="출생 시">${hourOpts}</select>
-              <select class="select" id="fMin" aria-label="출생 분">${minOpts}</select>
+          <details class="fold" id="detailFold">
+            <summary class="fold-sum">
+              <span class="fold-ico">${ICO.clock}</span>
+              <span class="fold-main">
+                <span class="fold-txt">태어난 시간 · 음력 상세 설정</span>
+                <span class="fold-cur" id="foldCur">양력 · 시간 모름 · 남성</span>
+              </span>
+              <span class="fold-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="fold-body">
+              <div class="field">
+                <div class="field-label">성별</div>
+                <div class="seg" id="segGender" role="group" aria-label="성별">
+                  <button type="button" data-value="m" aria-pressed="true">남성</button>
+                  <button type="button" data-value="f" aria-pressed="false">여성</button>
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-label">달력 기준</div>
+                <div class="seg" id="segCal" role="group" aria-label="양력 음력">
+                  <button type="button" data-value="solar" aria-pressed="true">양력</button>
+                  <button type="button" data-value="lunar" aria-pressed="false">음력</button>
+                </div>
+                <div class="toggle-row" id="leapRow" style="display:none">
+                  <button type="button" class="chip-toggle" id="leapChip" aria-pressed="false">윤달이에요</button>
+                  <span class="leap-note" id="leapNote"></span>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:4px">
+                <div class="field-label">태어난 시간 <span class="opt">모르면 그대로 두세요</span></div>
+                <div class="time-row disabled" id="timeRow">
+                  <select class="select placeholder" id="fHour" aria-label="출생 시">${hourOpts}</select>
+                  <select class="select" id="fMin" aria-label="출생 분">${minOpts}</select>
+                </div>
+                <div class="toggle-row">
+                  <button type="button" class="chip-toggle" id="unknownChip" aria-pressed="true">${ICO.clock} 시간 모름</button>
+                </div>
+              </div>
             </div>
-            <div class="toggle-row">
-              <button type="button" class="chip-toggle" id="unknownChip" aria-pressed="false">${ICO.clock} 시간 모름</button>
-            </div>
-          </div>
+          </details>
           <div class="form-error" id="formError" role="alert"></div>
-          <button class="btn btn-gold btn-submit" type="submit" id="btnSubmit">${invite ? '우리의 2027 궁합 보기' : '내 2027 사주 풀어보기'} <span class="arr">→</span></button>
-          <p class="form-foot">${ICO.shield}<span>입력한 정보는 서버로 전송·저장되지 않고 이 브라우저에서만 계산돼요.</span></p>
+          <button class="btn btn-gold btn-submit" type="submit" id="btnSubmit">${invite ? '우리의 2027 궁합 보기' : '내 2027 사주 보기'} <span class="arr">→</span></button>
+          <p class="form-foot">${ICO.shield}<span>${invite ? '내 정보는 서버로 전송·저장되지 않고 이 브라우저에서만 계산돼요.' : '입력한 정보는 서버로 전송·저장되지 않고 이 브라우저에서만 계산돼요.'}</span></p>
         </form>
-        <div class="bottom-nav">
-          <button class="link-btn" id="btnBackHome" type="button">처음으로</button>
+
+        ${invite ? `<p class="home-note">${ICO.shield}<span>초대한 분의 생년월일 숫자는 보이지 않고, <b>사주 캐릭터와 띠</b>만 보여요.</span></p>` : `
+        <div class="teaser-grid">
+          <div class="teaser reveal in"><span class="teaser-ico">丁</span><div><div class="teaser-t">2027 한 줄 스포일러</div><div class="teaser-s">정미년의 기운과 키워드 3 · 종합 점수</div></div></div>
+          <div class="teaser reveal in" style="--d:60ms"><span class="teaser-ico">未</span><div><div class="teaser-t">월별 운세 흐름 · 귀인 띠</div><div class="teaser-s">대박 나는 달 · 조심할 달 · 나를 빛내줄 귀인</div></div></div>
+          <div class="teaser reveal in" style="--d:120ms"><span class="teaser-ico">緣</span><div><div class="teaser-t">둘이 보는 2027 궁합</div><div class="teaser-s">링크 하나로 우리 둘의 케미 점수 · 생일 비공개</div></div></div>
+        </div>`}
+
+        <div class="home-foot">
+          <span class="step-chip">四柱 · 2027 丁未年</span>
         </div>
       </section>`;
 
-    bindForm();
-    const f = $('#fName');
-    if (f) f.focus({ preventScroll: true });
+    bindHomeForm();
+    initReveal();
   }
 
-  function bindForm() {
+  function bindHomeForm() {
     const form = $('#sajuForm');
     const nameInput = $('#fName');
     const segGender = $('#segGender');
@@ -243,13 +251,23 @@
     const leapRow = $('#leapRow'), leapChip = $('#leapChip'), leapNote = $('#leapNote');
     const timeRow = $('#timeRow'), unknownChip = $('#unknownChip');
     const errEl = $('#formError');
+    const foldCur = $('#foldCur'), calLabel = $('#calLabel');
 
     const setErr = (msg) => { errEl.textContent = msg || ''; if (msg) errEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
 
     const markSelect = (sel) => {
-      const wrap = sel;
-      if (sel.value === '') wrap.classList.add('placeholder'); else wrap.classList.remove('placeholder');
+      if (sel.value === '') sel.classList.add('placeholder'); else sel.classList.remove('placeholder');
     };
+
+    function updateFoldUI() {
+      const lunar = formState.calendar === 'lunar';
+      const isLeap = lunar && leapChip.getAttribute('aria-pressed') === 'true';
+      const calTxt = lunar ? (isLeap ? '음력 윤달' : '음력') : '양력';
+      const timeTxt = (formState.unknownTime || hourSel.value === '') ? '시간 모름' : `${pad2(hourSel.value)}시`;
+      const genderTxt = formState.gender === 'f' ? '여성' : '남성';
+      if (foldCur) foldCur.textContent = `${calTxt} · ${timeTxt} · ${genderTxt}`;
+      if (calLabel) calLabel.textContent = calTxt;
+    }
 
     function updateLeapUI() {
       const lunar = formState.calendar === 'lunar';
@@ -319,6 +337,7 @@
       if (!b) return;
       formState.gender = b.dataset.value;
       $$('button', segGender).forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      updateFoldUI();
       setErr('');
     });
     segCal.addEventListener('click', (e) => {
@@ -326,12 +345,13 @@
       if (!b) return;
       formState.calendar = b.dataset.value;
       $$('button', segCal).forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-      updateLeapUI(); updateDayOptions(); setErr('');
+      updateLeapUI(); updateDayOptions(); updateFoldUI(); setErr('');
     });
     [yearSel, monthSel, daySel, hourSel].forEach(sel => {
       sel.addEventListener('change', () => {
         markSelect(sel);
         if (sel === yearSel || sel === monthSel) { updateLeapUI(); updateDayOptions(); }
+        updateFoldUI();
         setErr('');
       });
     });
@@ -339,13 +359,19 @@
       if (leapChip.disabled) return;
       const on = leapChip.getAttribute('aria-pressed') !== 'true';
       leapChip.setAttribute('aria-pressed', on ? 'true' : 'false');
-      updateDayOptions(); setErr('');
+      updateDayOptions(); updateFoldUI(); setErr('');
     });
     unknownChip.addEventListener('click', () => {
       const on = unknownChip.getAttribute('aria-pressed') !== 'true';
       unknownChip.setAttribute('aria-pressed', on ? 'true' : 'false');
       formState.unknownTime = on;
-      if (on) timeRow.classList.add('disabled'); else timeRow.classList.remove('disabled');
+      if (on) {
+        timeRow.classList.add('disabled');
+        hourSel.value = ''; hourSel.classList.add('placeholder');
+      } else {
+        timeRow.classList.remove('disabled');
+      }
+      updateFoldUI();
       setErr('');
     });
     nameInput.addEventListener('input', () => setErr(''));
@@ -354,7 +380,6 @@
       e.preventDefault();
       const name = nameInput.value.trim().replace(/\s+/g, ' ');
       if (!name) { setErr('이름 또는 닉네임을 적어 주세요.'); nameInput.focus(); return; }
-      if (!formState.gender) { setErr('성별을 선택해 주세요.'); return; }
       const y = +yearSel.value, m = +monthSel.value, d = +daySel.value;
       if (!y || !m || !d) { setErr('생년월일을 모두 선택해 주세요.'); return; }
 
@@ -367,8 +392,7 @@
         if (d > len) { setErr(`음력 ${y}년 ${m}월${leap ? ' (윤달)' : ''}은 ${len}일까지예요.`); return; }
       }
       let h = null, mi = null;
-      if (!formState.unknownTime) {
-        if (hourSel.value === '') { setErr('태어난 시간을 선택하거나 "시간 모름"을 눌러 주세요.'); return; }
+      if (!formState.unknownTime && hourSel.value !== '') {
         h = +hourSel.value;
         mi = +minSel.value || 0;
       }
@@ -392,11 +416,9 @@
       }
     });
 
-    const back = $('#btnBackHome');
-    if (back) back.addEventListener('click', () => renderLanding());
-
     updateLeapUI();
     updateDayOptions();
+    updateFoldUI();
   }
 
   /* =========================================================
@@ -407,6 +429,16 @@
     if (s >= 72) return { cls: 'b2', txt: '순항' };
     if (s >= 60) return { cls: 'b1', txt: '무난' };
     return { cls: 'b0', txt: '신중' };
+  }
+
+  function accHTML(id, title, sub, body) {
+    return `<details class="acc" id="${id}">
+      <summary class="acc-head">
+        <span class="acc-main"><span class="acc-t">${title}</span>${sub ? `<span class="acc-sub">${sub}</span>` : ''}</span>
+        <span class="acc-arrow" aria-hidden="true">▾</span>
+      </summary>
+      <div class="acc-body">${body}</div>
+    </details>`;
   }
 
   function secretCardHTML(rep, unlocked) {
@@ -488,11 +520,16 @@
     </svg>`;
   }
 
-  function monthDetailHTML(mo) {
+  function monthCleanText(mo) {
     let txt = mo.line.replace(/^\d+월\([^)]*\)\s*—\s*/, '');
-    const tag = mo.isBest ? '최고의 달' : mo.isWorst ? '조심할 달' : '';
     if (mo.isBest) txt = txt.replace(/^2027년 최고의 달!\s*/, '');
     if (mo.isWorst) txt = txt.replace(/^조심할 달\.\s*/, '');
+    return txt;
+  }
+
+  function monthDetailHTML(mo) {
+    const txt = monthCleanText(mo);
+    const tag = mo.isBest ? '최고의 달' : mo.isWorst ? '조심할 달' : '';
     return `<b>${mo.m}월 · ${mo.pillar}월 · ${mo.score}점${tag ? ' · ' + tag : ''}</b><br>${esc(txt)}`;
   }
 
@@ -500,6 +537,7 @@
     state.view = 'result';
     document.title = `${rep.name}님의 2027 신년 사주 · 2027 신년 사주`;
     const d = rep.dayMaster;
+    const nob = rep.noble;
     const pillarDefs = [['년주', rep.pillars.year, ''], ['월주', rep.pillars.month, ''], ['일주', rep.pillars.day, 'day'], ['시주', rep.pillars.hour, '']];
     const pillarsHTML = pillarDefs.map(([pos, p, cls]) => p
       ? `<div class="pillar ${cls}"><div class="pos">${pos}</div><div class="hj">${p.hanja}</div><div class="ko">${p.ko}</div></div>`
@@ -528,35 +566,93 @@
         <div class="score-head"><span class="score-name">${s.label}</span><span class="score-band ${bi.cls}">${bi.txt}</span></div>
         <div class="score-num">${s.score}<small>/100</small></div>
         <div class="score-bar"><i data-w="${s.score}"></i></div>
-        <p class="score-text">${esc(s.text)}</p>
+      </div>`;
+    }).join('');
+    const fortuneDetailHTML = scoreKeys.map(k => {
+      const s = rep.scores[k];
+      const bi = scoreBandInfo(s.score);
+      return `<div class="fd-item">
+        <div class="fd-head"><h4>${s.label}</h4><span class="fd-score">${s.score}점 · ${bi.txt}</span></div>
+        <p>${esc(s.text)}</p>
       </div>`;
     }).join('');
 
     const monthChips = rep.months.map(mo => `<button type="button" class="m-chip ${mo.isBest ? 'best' : ''} ${mo.isWorst ? 'worst' : ''}" data-m="${mo.m}" aria-pressed="${mo.m === rep.bestMonth ? 'true' : 'false'}">${mo.m}월</button>`).join('');
     const bestMo = rep.months[rep.bestMonth - 1], worstMo = rep.months[rep.worstMonth - 1];
+    const monthAllHTML = rep.months.map(mo => `
+      <div class="ma-row ${mo.isBest ? 'best' : ''} ${mo.isWorst ? 'worst' : ''}">
+        <span class="ma-m">${mo.m}월</span>
+        <span class="ma-p">${mo.pillar}월 · ${mo.score}점</span>
+        <p class="ma-l">${esc(monthCleanText(mo))}</p>
+      </div>`).join('');
 
     view.innerHTML = `
       <section class="result">
-        <div class="res-head">
-          <div class="eyebrow">2027 신년 사주 리포트</div>
-          <h1 class="res-name"><span class="accent">${esc(rep.name)}</span>님의 정미년</h1>
-          <p class="res-meta">${rep.calendar === 'lunar' ? `음력 ${esc(rep.lunarText)} · 양력 ${rep.solarText}` : `양력 ${rep.solarText}`} · ${esc(rep.timeText)} · ${esc(rep.zodiac.animal)}띠</p>
-          <div class="overall-chip"><span>2027 종합 운세</span><span class="tick"></span><b>${rep.overall}</b><span>점</span></div>
-        </div>
-
-        <div class="card spoiler-card reveal">
-          <div class="card-label">2027 한 줄 스포일러 <span class="en">SPOILER</span></div>
+        <div class="card res-hero reveal in" id="resHero">
+          <div class="res-hero-top">
+            <span class="eyebrow">2027 신년 사주 리포트</span>
+            <span class="res-zodiac">${esc(rep.zodiac.animal)}띠 · ${rep.calendar === 'lunar' ? `음력 ${esc(rep.lunarText)}` : `양력 ${rep.solarText}`}</span>
+          </div>
+          <div class="res-hero-main">
+            <div class="emblem emblem-lg">${SYM.svg(d.stem, 112)}</div>
+            <div class="res-hero-info">
+              <h1 class="res-name"><span class="accent">${esc(rep.name)}</span>님의 정미년</h1>
+              <div class="res-master">${esc(d.title)} <span>${d.stemHanja}${d.elName} · ${esc(d.pol)}</span></div>
+              <div class="res-meta">${esc(rep.timeText)} 출생 · ${rep.hasTime ? '사주 4기둥' : '사주 3기둥'}</div>
+            </div>
+            <div class="res-overall"><span class="k">종합</span><b>${rep.overall}</b><span class="u">점</span></div>
+          </div>
           <p class="spoiler-text">${esc(rep.spoiler)}</p>
           <div class="kw-row">${rep.keywords.map(k => `<span class="kw">#${esc(k)}</span>`).join('')}</div>
+          <div class="res-cta">
+            <button class="btn btn-gold" id="btnStory" type="button">${ICO.download}<span>스토리 카드 저장하기</span></button>
+            <button class="btn btn-ghost" id="btnShareTop" type="button">${ICO.share}<span>내 궁합 링크 보내기</span></button>
+          </div>
+        </div>
+
+        <div class="card noble-card reveal in" style="--d:40ms">
+          <div class="card-label">2027년 나를 빛내줄 귀인 <span class="en">NOBLE</span></div>
+          <div class="noble-main">
+            <div class="emblem emblem-md">${SYM.svg(nob.stem, 84)}</div>
+            <div class="noble-info">
+              <div class="noble-badge">${esc(nob.relationLabel)}</div>
+              <div class="noble-type">${esc(nob.title)}<span>(${nob.stemHanja}${esc(nob.elName)}) · ${esc(nob.animal)}띠</span></div>
+            </div>
+          </div>
+          <p class="noble-desc">${esc(nob.reason)}</p>
+          <button class="btn btn-soft noble-share" id="btnNobleShare" type="button">${ICO.share} 이 유형 친구에게 궁합 링크 보내기</button>
         </div>
 
         <div class="card reveal" style="--d:60ms">
+          <div class="card-label">2027 운세 점수 <span class="en">FORTUNE</span></div>
+          <div class="score-grid">${scoreHTML}</div>
+          ${accHTML('accFortune', '4대 운세 자세히 보기', '재물 · 연애 · 성취 · 건강 풀이', `<div class="fortune-detail">${fortuneDetailHTML}</div>`)}
+        </div>
+
+        <div class="card reveal" style="--d:80ms">
+          <div class="card-label">2027 월별 운세 흐름 <span class="en">MONTHLY FLOW</span></div>
+          <div class="chart-wrap">${buildChart(rep.months)}</div>
+          <div class="chart-legend">
+            <span><i class="legend-dot" style="background:#F6E2B6"></i>대박 나는 달</span>
+            <span><i class="legend-dot" style="background:#E2603F"></i>조심할 달</span>
+            <span><i class="legend-dot" style="background:rgba(247,241,227,.5)"></i>월별 점수</span>
+          </div>
+          <div class="hl-row">
+            <div class="hl-chip"><div><span class="hl-k">대박 나는 달</span><span class="hl-v">${rep.bestMonth}월</span></div><span class="hl-t">${bestMo.pillar}월<br>${bestMo.score}점</span></div>
+            <div class="hl-chip worst"><div><span class="hl-k">조심할 달</span><span class="hl-v">${rep.worstMonth}월</span></div><span class="hl-t">${worstMo.pillar}월<br>${worstMo.score}점</span></div>
+          </div>
+          <div class="month-chips" role="tablist" aria-label="월별 운세 선택">${monthChips}</div>
+          <div class="month-detail" id="monthDetail">${monthDetailHTML(bestMo)}</div>
+          ${accHTML('accMonths', '12개월 상세 풀이 펼치기', '1월~12월 한 줄씩', `<div class="month-all">${monthAllHTML}</div>`)}
+        </div>
+
+        <div class="card reveal" style="--d:100ms">
           <div class="card-label">타고난 나 <span class="en">DAY MASTER</span></div>
           <div class="master-top">
-            <div class="master-seal"><span class="han">${d.stemHanja}</span><span class="el">${d.elName} · ${d.pol}</span></div>
+            <div class="emblem emblem-md">${SYM.svg(d.stem, 84)}</div>
             <div>
               <h2 class="master-title">${esc(d.title)}<span class="emo">${d.emoji}</span></h2>
-              <div class="master-tag">${esc(d.tag)}</div>
+              <div class="master-tag">${esc(d.tag)} · ${d.stemHanja}${d.elName}(${esc(d.pol)})</div>
             </div>
           </div>
           <p class="master-desc">${esc(d.desc)}</p>
@@ -565,7 +661,7 @@
           <p class="ten-desc">2027 정미년의 하늘 기운은 <b>丁火</b>, 당신에게는 <b>${esc(rep.ten2027)}</b>이에요. ${esc(rep.tenDesc)}</p>
         </div>
 
-        <div class="card reveal" style="--d:80ms">
+        <div class="card reveal" style="--d:110ms">
           <div class="card-label">오행 밸런스 <span class="en">FIVE ELEMENTS</span></div>
           ${elRows}
           <div class="el-summary">
@@ -574,28 +670,7 @@
           </div>
         </div>
 
-        <div class="card reveal" style="--d:100ms">
-          <div class="card-label">2027 운세 점수 <span class="en">FORTUNE</span></div>
-          <div class="score-grid">${scoreHTML}</div>
-        </div>
-
         <div class="card reveal" style="--d:120ms">
-          <div class="card-label">2027 월별 운세 흐름 <span class="en">MONTHLY FLOW</span></div>
-          <div class="chart-wrap">${buildChart(rep.months)}</div>
-          <div class="chart-legend">
-            <span><i class="legend-dot" style="background:#F6E2B6"></i>대박 나는 달</span>
-            <span><i class="legend-dot" style="background:#E2603F"></i>조심할 달</span>
-            <span><i class="legend-dot" style="background:rgba(247,241,227,.5)"></i>월별 점수</span>
-          </div>
-          <div class="month-detail" id="monthDetail">${monthDetailHTML(bestMo)}</div>
-          <div class="month-chips" role="tablist" aria-label="월별 운세 선택">${monthChips}</div>
-          <div class="hl-row">
-            <div class="hl-chip"><div><span class="hl-k">대박 나는 달</span><span class="hl-v">${rep.bestMonth}월</span></div><span class="hl-t">${bestMo.pillar}월<br>${bestMo.score}점</span></div>
-            <div class="hl-chip worst"><div><span class="hl-k">조심할 달</span><span class="hl-v">${rep.worstMonth}월</span></div><span class="hl-t">${worstMo.pillar}월<br>${worstMo.score}점</span></div>
-          </div>
-        </div>
-
-        <div class="card reveal" style="--d:140ms">
           <div class="card-label">2027 행운 레시피 <span class="en">LUCKY KIT</span></div>
           <div class="lucky-grid">
             <div class="lucky-cell">
@@ -625,21 +700,20 @@
           </div>
         </div>
 
-        ${secretCardHTML(rep, state.unlocked).replace('class="card secret-card"', 'class="card secret-card reveal" style="--d:160ms"')}
+        ${secretCardHTML(rep, state.unlocked).replace('class="card secret-card"', 'class="card secret-card reveal" style="--d:140ms"')}
 
-        <div class="card reveal" id="shareCard" style="--d:180ms">
+        <div class="card reveal" id="shareCard" style="--d:160ms">
           <div class="card-label">둘이 보는 2027 신년 궁합 <span class="en">CHEMI</span></div>
           <p class="share-desc">내 초대 링크를 보내면, 상대는 자기 정보만 입력하고 바로 <b>우리 둘의 2027 케미</b>를 확인할 수 있어요.</p>
           <div class="link-box">
-            <input class="link-input" id="inviteLinkInput" readonly placeholder="초대 링크를 만들면 여기에 표시돼요" aria-label="내 궁합 초대 링크">
+            <input class="link-input" id="inviteLinkInput" readonly placeholder="링크를 만들면 여기에 표시돼요" aria-label="내 궁합 초대 링크">
             <button class="btn btn-soft" id="btnCopyLink" type="button" aria-label="링크 복사">${ICO.copy}</button>
           </div>
           <div class="btn-row">
             <button class="btn btn-gold" id="btnMakeInvite" type="button">${ICO.link} 내 궁합 초대 링크 만들기</button>
             <button class="btn btn-ghost" id="btnShareInvite" type="button">${ICO.share} 공유하기</button>
           </div>
-          <button class="btn btn-ghost story-btn" id="btnStory" type="button">${ICO.download} 스토리 카드 저장하기 <span style="font-family:var(--f-num);opacity:.55;font-size:10.5px;letter-spacing:.06em;margin-left:2px">1080×1920 PNG</span></button>
-          <p class="share-note">링크에는 <b>이름·생년월일시</b>가 담겨요. 궁합을 볼 상대에게만 보내 주세요. 스토리 카드는 <b>9:16 인스타 스토리</b> 비율 PNG로 저장돼요.</p>
+          <p class="share-note">${ICO.shield}<span><b>생년월일 숫자는 숨겨지고</b> 초대 링크를 연 상대에게는 <b>내 사주 캐릭터와 띠</b>만 보여요. 스토리 카드는 <b>9:16 인스타 스토리</b> 비율 PNG로 저장돼요.</span></p>
         </div>
 
         <div class="bottom-nav">
@@ -656,65 +730,85 @@
         $$('.score-bar i').forEach(el => { el.style.width = el.dataset.w + '%'; });
       }, 140);
     });
+    GA.track('view_result', { overall: rep.overall, ten2027: rep.ten2027 });
   }
 
   function bindResultEvents(rep) {
     const linkInput = $('#inviteLinkInput');
     const makeLink = () => baseUrl() + '?c=' + Saju.encodeInvite(rep);
 
-    async function doCopyInvite(btn) {
+    async function flashBtn(btn, iconOnly) {
+      if (!btn) return;
+      const prev = btn.innerHTML;
+      btn.innerHTML = iconOnly ? ICO.check : `${ICO.check} 복사 완료`;
+      setTimeout(() => { if (btn.isConnected) btn.innerHTML = prev; }, 2200);
+    }
+
+    async function doCopyInvite(btn, method) {
       const link = makeLink();
       if (linkInput) linkInput.value = link;
       const ok = await copyText(link);
       unlockSecret();
       if (ok) {
         showToast('초대 링크 복사 완료! 시크릿이 열렸어요 ✨');
-        if (btn) {
-          if (btn.id === 'btnMakeInvite') {
-            btn.innerHTML = `${ICO.check} 복사 완료`;
-          } else {
-            const prev = btn.innerHTML;
-            btn.innerHTML = ICO.check;
-            setTimeout(() => { if (btn.isConnected) btn.innerHTML = prev; }, 2200);
-          }
-        }
+        GA.track('copy_compat_link', { method: method || 'copy' });
+        flashBtn(btn, btn && btn.id === 'btnCopyLink');
       } else {
         if (linkInput) { linkInput.focus(); linkInput.select(); }
         showToast('링크가 만들어졌어요. 길게 눌러 복사해 주세요.');
       }
+      return ok;
     }
 
-    async function doShareInvite() {
+    async function doShareInvite(opts) {
+      opts = opts || {};
       const link = makeLink();
       if (linkInput) linkInput.value = link;
+      const method = opts.method || 'share';
+      const text = opts.text || `${rep.name}님의 2027 신년 사주를 보고, 우리 둘의 궁합도 확인해 봐요!`;
       if (navigator.share) {
         try {
-          await navigator.share({
-            title: '2027 신년 사주 · 둘이 보는 궁합',
-            text: `${rep.name}님의 2027 신년 사주를 보고, 우리 둘의 궁합도 확인해 봐요!`,
-            url: link
-          });
+          await navigator.share({ title: '2027 신년 사주 · 둘이 보는 궁합', text, url: link });
           unlockSecret();
+          GA.track('copy_compat_link', { method });
           showToast('공유 완료! 시크릿이 열렸어요 ✨');
-          return;
+          return true;
         } catch (err) {
-          if (err && err.name === 'AbortError') return;
+          if (err && err.name === 'AbortError') return false;
         }
       }
       const ok = await copyText(link);
       unlockSecret();
-      showToast(ok ? '초대 링크를 복사했어요. 친구에게 보내 보세요!' : '링크가 만들어졌어요. 길게 눌러 복사해 주세요.');
+      if (ok) {
+        GA.track('copy_compat_link', { method: method + '_copy' });
+        showToast(opts.toast || '초대 링크를 복사했어요. 친구에게 보내 보세요!');
+      } else {
+        if (linkInput) { linkInput.focus(); linkInput.select(); }
+        showToast('링크가 만들어졌어요. 길게 눌러 복사해 주세요.');
+      }
+      return ok;
     }
 
     const btnMake = $('#btnMakeInvite');
-    if (btnMake) btnMake.addEventListener('click', () => doCopyInvite(btnMake));
+    if (btnMake) btnMake.addEventListener('click', () => doCopyInvite(btnMake, 'make'));
     const btnCopy = $('#btnCopyLink');
-    if (btnCopy) btnCopy.addEventListener('click', () => doCopyInvite(btnCopy));
+    if (btnCopy) btnCopy.addEventListener('click', () => doCopyInvite(btnCopy, 'copy'));
     const btnShare = $('#btnShareInvite');
-    if (btnShare) btnShare.addEventListener('click', doShareInvite);
+    if (btnShare) btnShare.addEventListener('click', () => doShareInvite({ method: 'share' }));
+
+    const btnShareTop = $('#btnShareTop');
+    if (btnShareTop) btnShareTop.addEventListener('click', () => doShareInvite({ method: 'top' }));
+
+    const nob = rep.noble;
+    const btnNoble = $('#btnNobleShare');
+    if (btnNoble) btnNoble.addEventListener('click', () => doShareInvite({
+      method: 'noble',
+      text: `${rep.name}님이 "${nob.title}(${nob.stemHanja}${nob.elName}) · ${nob.animal}띠" 친구에게 보내는 2027 궁합 초대 — 우리 케미 확인해 봐!`,
+      toast: `${nob.animal}띠 친구에게 보낼 궁합 링크를 복사했어요!`
+    }));
 
     const btnUnlock = $('#btnUnlockShare');
-    if (btnUnlock) btnUnlock.addEventListener('click', () => doCopyInvite(null));
+    if (btnUnlock) btnUnlock.addEventListener('click', () => doCopyInvite(null, 'unlock'));
 
     const btnStory = $('#btnStory');
     if (btnStory) btnStory.addEventListener('click', async () => {
@@ -725,6 +819,7 @@
       try {
         await SajuCard.saveSingle(rep, { url: SHARE_URL_TEXT });
         showToast('스토리 카드 PNG가 저장됐어요! 스토리에 올려 보세요 📸');
+        GA.track('save_story_card', { type: 'single', stem: rep.dayMaster.stemHanja });
       } catch (e) {
         showToast('카드 저장에 실패했어요. 다시 시도해 주세요.');
       }
@@ -740,34 +835,37 @@
       if (detail) detail.innerHTML = monthDetailHTML(mo);
       $$('.m-chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.m === String(m) ? 'true' : 'false'));
     }
-    const chips = $$('.m-chip');
-    chips.forEach(c => c.addEventListener('click', () => selectMonth(+c.dataset.m)));
+    $$('.m-chip').forEach(c => c.addEventListener('click', () => selectMonth(+c.dataset.m)));
     $$('.m-dot').forEach(d => d.addEventListener('click', () => selectMonth(+d.dataset.m)));
 
     const restart = $('#btnRestart');
-    if (restart) restart.addEventListener('click', () => { renderForm(); window.scrollTo({ top: 0, behavior: 'auto' }); });
+    if (restart) restart.addEventListener('click', () => { renderHome(); window.scrollTo({ top: 0, behavior: 'auto' }); });
     const home = $('#btnHome');
-    if (home) home.addEventListener('click', () => { renderLanding(); window.scrollTo({ top: 0, behavior: 'auto' }); });
+    if (home) home.addEventListener('click', () => { renderHome(); window.scrollTo({ top: 0, behavior: 'auto' }); });
   }
 
   /* =========================================================
-     COMPAT
+     COMPAT (초대 링크로 들어온 사람의 화면 — 초대자 생년월일 비노출)
      ========================================================= */
   function renderCompat(comp) {
     state.view = 'compat';
     document.title = `${comp.aName} × ${comp.bName} 2027 궁합 · 2027 신년 사주`;
     const A = comp.A, B = comp.B;
     const R = 74, CIRC = 2 * Math.PI * R;
+    const domPct = (X) => {
+      const idx = X.elements.items.findIndex(x => x.key === X.elements.dominant);
+      return Math.round(X.elements.pct[idx]);
+    };
     const duo = `
       <div class="duo-card">
+        <div class="emblem emblem-sm">${SYM.svg(A.dayMaster.stem, 56)}</div>
         <div class="duo-name">${esc(comp.aName)}</div>
-        <div class="duo-hj">${A.dayMaster.stemHanja}</div>
-        <div class="duo-desc">${A.dayMaster.elName} · ${esc(A.dayMaster.title)}<br>${esc(A.elements.dominant)} ${Math.round(A.elements.pct[A.elements.items.findIndex(x => x.key === A.elements.dominant)])}% · 부족 ${esc(A.elements.lacking)}</div>
+        <div class="duo-desc">${esc(A.dayMaster.title)}<br>${A.dayMaster.stemHanja}${A.dayMaster.elName} · ${esc(A.zodiac.animal)}띠<br>${esc(A.elements.dominant)} ${domPct(A)}% · 부족 ${esc(A.elements.lacking)}</div>
       </div>
       <div class="duo-card">
+        <div class="emblem emblem-sm">${SYM.svg(B.dayMaster.stem, 56)}</div>
         <div class="duo-name">${esc(comp.bName)}</div>
-        <div class="duo-hj">${B.dayMaster.stemHanja}</div>
-        <div class="duo-desc">${B.dayMaster.elName} · ${esc(B.dayMaster.title)}<br>${esc(B.elements.dominant)} ${Math.round(B.elements.pct[B.elements.items.findIndex(x => x.key === B.elements.dominant)])}% · 부족 ${esc(B.elements.lacking)}</div>
+        <div class="duo-desc">${esc(B.dayMaster.title)}<br>${B.dayMaster.stemHanja}${B.dayMaster.elName} · ${esc(B.zodiac.animal)}띠<br>${esc(B.elements.dominant)} ${domPct(B)}% · 부족 ${esc(B.elements.lacking)}</div>
       </div>`;
 
     view.innerHTML = `
@@ -775,7 +873,7 @@
         <div class="compat-hero">
           <div class="eyebrow">2027 신년 궁합 · 정미년</div>
           <h1 class="compat-names"><span>${esc(comp.aName)}</span><span class="x">×</span><span>${esc(comp.bName)}</span></h1>
-          <p class="compat-meta">${esc(comp.aName)}님이 보낸 초대 링크로 열었어요</p>
+          <p class="compat-meta">${esc(comp.aName)}님 (${esc(A.dayMaster.title)} · ${esc(A.zodiac.animal)}띠)이 보낸 초대 링크로 열었어요</p>
         </div>
 
         <div class="card reveal in">
@@ -794,7 +892,7 @@
           <div class="quote-card">“${esc(comp.oneLine)}”</div>
         </div>
 
-        <div class="duo reveal">${duo}</div>
+        <div class="duo reveal in">${duo}</div>
 
         <div class="card reveal" style="--d:60ms">
           <div class="card-label">2027 같이 터지는 달 <span class="en">TOGETHER</span></div>
@@ -815,10 +913,12 @@
           <div class="note-bubble"><div class="note-to">${esc(comp.aName)}에게</div><p class="note-txt">${esc(comp.notes.toA)}</p></div>
         </div>
 
-        <div class="compat-actions reveal" style="--d:120ms">
+        <div class="compat-actions reveal in" style="--d:120ms">
           <button class="btn btn-gold" id="btnStoryCouple" type="button">${ICO.download} 우리 궁합 스토리 카드 저장하기</button>
           <button class="btn btn-ghost" id="btnMySaju" type="button">내 2027 사주도 보기</button>
         </div>
+
+        <p class="compat-note">${ICO.shield}<span>${esc(comp.aName)}님의 생년월일 숫자는 화면에 표시되지 않아요.</span></p>
 
         <div class="bottom-nav">
           <button class="link-btn" id="btnHome" type="button">처음으로</button>
@@ -832,6 +932,7 @@
         if (fg) fg.style.strokeDashoffset = String(CIRC * (1 - Math.min(1, comp.score / 100)));
       }, 180);
     });
+    GA.track('view_compat_result', { score: comp.score, band: comp.band });
 
     const btnStory = $('#btnStoryCouple');
     if (btnStory) btnStory.addEventListener('click', async () => {
@@ -842,6 +943,7 @@
       try {
         await SajuCard.saveCouple(comp, { url: SHARE_URL_TEXT });
         showToast('궁합 스토리 카드 PNG가 저장됐어요! 📸');
+        GA.track('save_story_card', { type: 'couple', score: comp.score });
       } catch (e) {
         showToast('카드 저장에 실패했어요. 다시 시도해 주세요.');
       }
@@ -851,17 +953,17 @@
 
     const btnMy = $('#btnMySaju');
     if (btnMy) btnMy.addEventListener('click', () => {
-      try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+      clearInviteUrl();
       state.inviter = null; state.inviterReport = null; state.compat = null;
-      renderForm({ invite: false });
+      renderHome();
       window.scrollTo({ top: 0, behavior: 'auto' });
     });
 
     const home = $('#btnHome');
     if (home) home.addEventListener('click', () => {
-      try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+      clearInviteUrl();
       state.inviter = null; state.inviterReport = null; state.compat = null;
-      renderLanding();
+      renderHome();
       window.scrollTo({ top: 0, behavior: 'auto' });
     });
   }
@@ -872,9 +974,9 @@
   function boot() {
     const brand = $('#brandHome');
     if (brand) brand.addEventListener('click', () => {
-      try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+      clearInviteUrl();
       state.inviter = null; state.inviterReport = null; state.compat = null;
-      renderLanding();
+      renderHome();
       window.scrollTo({ top: 0, behavior: 'auto' });
     });
 
@@ -886,17 +988,16 @@
         try {
           state.inviter = inv;
           state.inviterReport = Saju.calcReport(inv);
-          state.view = 'form-invite';
-          renderForm({ invite: true });
+          renderHome({ invite: true });
           return;
         } catch (e) {
           state.inviter = null; state.inviterReport = null;
         }
       }
       showToast('초대 링크가 올바르지 않아요. 내 사주부터 볼까요?');
-      try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+      clearInviteUrl();
     }
-    renderLanding();
+    renderHome();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

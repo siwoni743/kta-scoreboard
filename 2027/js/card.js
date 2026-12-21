@@ -337,7 +337,7 @@ const SajuCard = (() => {
   }
 
   function drawTop(ctx, typeLabel, sealTop, sealBottom) {
-    drawTracked(ctx, typeLabel, W / 2, 132, { size: 27, family: F_SANS, weight: 500, color: C.gold, spacing: 5 });
+    drawTracked(ctx, typeLabel, W / 2, 104, { size: 25, family: F_SANS, weight: 500, color: C.gold, spacing: 5 });
     // big 2027
     setFont(ctx, 112, F_NUM, 300);
     ctx.fillStyle = C.goldBright;
@@ -351,6 +351,47 @@ const SajuCard = (() => {
     sparkle(ctx, 956, 310, 7, 'rgba(246,226,182,0.55)');
   }
 
+  /* 10간 물상 골드 라인아트 엠블럼(메달리온) */
+  function drawEmblem(ctx, stem, cx, cy, r) {
+    if (typeof SajuSymbols === 'undefined') return;
+    ctx.save();
+    // 은은한 발광
+    let rg = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.85);
+    rg.addColorStop(0, 'rgba(232,203,142,0.22)');
+    rg.addColorStop(1, 'rgba(232,203,142,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.85, 0, Math.PI * 2); ctx.fill();
+    // 원판
+    const g = ctx.createRadialGradient(cx, cy - r * 0.35, r * 0.1, cx, cy, r);
+    g.addColorStop(0, 'rgba(232,203,142,0.22)');
+    g.addColorStop(0.62, 'rgba(232,203,142,0.06)');
+    g.addColorStop(1, 'rgba(8,13,28,0.55)');
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(232,203,142,0.82)'; ctx.stroke();
+    // 바깥 고리
+    ctx.beginPath(); ctx.arc(cx, cy, r + 9, 0, Math.PI * 2);
+    ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(232,203,142,0.34)'; ctx.stroke();
+    // 네 방향 다이아
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2;
+      const x = cx + Math.cos(a) * (r + 9), y = cy + Math.sin(a) * (r + 9);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#0A1024'; ctx.strokeStyle = 'rgba(232,203,142,0.75)'; ctx.lineWidth = 1.3;
+      ctx.fillRect(-4.5, -4.5, 9, 9); ctx.strokeRect(-4.5, -4.5, 9, 9);
+      ctx.restore();
+    }
+    // 물상 심볼
+    SajuSymbols.draw(ctx, stem, cx, cy, r * 1.42);
+    ctx.restore();
+  }
+
+  function drawSymbolCaption(ctx, stem, cx, y, size) {
+    if (typeof SajuSymbols === 'undefined') return;
+    const inf = SajuSymbols.info(stem);
+    drawTracked(ctx, `${inf.hanja} · ${inf.name}`, cx, y, { size: size || 21, family: F_SANS, weight: 600, color: C.gold, spacing: 2.2 });
+  }
+
   /* ===================== 싱글 카드 ===================== */
   async function drawSingle(canvas, report, opts) {
     opts = opts || {};
@@ -359,6 +400,8 @@ const SajuCard = (() => {
     const ctx = canvas.getContext('2d');
     drawBG(ctx, report.seed || 2027);
     drawTop(ctx, '2 0 2 7   신 년   사 주', '丁', '未');
+    drawEmblem(ctx, report.dayMaster.stem, 600, 222, 86);
+    drawSymbolCaption(ctx, report.dayMaster.stem, 600, 342, 22);
 
     const nameText = report.name + '님의 정미년';
     const nameSize = fitSize(ctx, nameText, F_SERIF_B, 400, 880, 68, 40);
@@ -476,6 +519,16 @@ const SajuCard = (() => {
     const ctx = canvas.getContext('2d');
     drawBG(ctx, (comp.seed % 100000) + 7);
     drawTop(ctx, '2 0 2 7   신 년   궁 합', '緣', '分');
+    // 두 사람의 물상 엠블럼
+    drawEmblem(ctx, comp.A.dayMaster.stem, 506, 220, 66);
+    drawEmblem(ctx, comp.B.dayMaster.stem, 680, 220, 66);
+    setFont(ctx, 30, F_NUM, 400);
+    ctx.fillStyle = C.gold;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('×', 593, 222);
+    drawSymbolCaption(ctx, comp.A.dayMaster.stem, 506, 340, 19);
+    drawSymbolCaption(ctx, comp.B.dayMaster.stem, 680, 340, 19);
 
     // names
     const names = `${comp.aName}  ×  ${comp.bName}`;
