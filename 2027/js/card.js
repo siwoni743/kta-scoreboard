@@ -406,14 +406,13 @@ const SajuCard = (() => {
   }
 
   function footer(ctx, url, brand) {
-    drawTracked(ctx, brand || '2027 신년 운세', W / 2, 1720, { size: 23, family: F_SANS, weight: 500, color: 'rgba(232,203,142,0.62)', spacing: 3 });
     urlBadge(ctx, url || CARD_URL, {
-      y: 1734, h: 78,
+      y: 1724, h: 76,
       fg: '#FFFBF0', ctaColor: '#F6E2B6', arrowColor: '#E8CB8E',
       fill: 'rgba(232,203,142,0.14)', stroke: 'rgba(232,203,142,0.9)', strokeW: 2.5,
-      maxW: 900, ctaSize: 30, urlSize: 48, padX: 46
+      maxW: 900, ctaSize: 29, urlSize: 46, padX: 44
     });
-    drawTracked(ctx, '재미로 보는 2027 신년 운세', W / 2, 1848, { size: 20, family: F_SANS, weight: 400, color: 'rgba(247,241,227,0.46)', spacing: 1.5 });
+    drawTracked(ctx, `${brand || '2027 신년 운세'} · 재미로 보는 운세`, W / 2, 1842, { size: 20, family: F_SANS, weight: 500, color: 'rgba(247,241,227,0.52)', spacing: 1.5 });
   }
 
   function drawTop(ctx, typeLabel, sealTop, sealBottom, subtitle) {
