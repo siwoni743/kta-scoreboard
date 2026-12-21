@@ -113,7 +113,8 @@
         <div class="hero">
           <div class="hero-orn" style="margin-top:0;margin-bottom:16px"><i></i></div>
           <div class="eyebrow">2027 丁未年 · 붉은 양의 해</div>
-          <div class="hero-year">2027<span class="hero-stamp">丁未</span></div>
+          <div class="hero-year">2027</div>
+          <span class="hero-stamp">丁未</span>
           <h1 class="hero-title">신년 사주</h1>
           <p class="hero-sub">정미년, 올해의 운을 미리 읽고<br>둘 사이의 케미까지 확인해 봐요.</p>
           <div class="hero-cta">
@@ -122,9 +123,9 @@
           <p class="hero-note">1분이면 충분해요 · 가입 없이 바로 · 무료</p>
         </div>
         <div class="teaser-grid">
-          <div class="teaser reveal"><span class="teaser-ico">丁</span><div><div class="teaser-t">2027 한 줄 스포일러</div><div class="teaser-s">정미년, 나에게 오는 한 해의 기운과 키워드 3</div></div></div>
-          <div class="teaser reveal" style="--d:80ms"><span class="teaser-ico">未</span><div><div class="teaser-t">월별 운세 흐름</div><div class="teaser-s">대박 나는 달과 조심할 달까지 한눈에</div></div></div>
-          <div class="teaser reveal" style="--d:160ms"><span class="teaser-ico">緣</span><div><div class="teaser-t">둘이 보는 2027 궁합</div><div class="teaser-s">초대 링크 하나로 우리 둘의 케미 점수 확인</div></div></div>
+          <div class="teaser reveal"><span class="teaser-ico">丁</span><div><div class="teaser-t">2027 한 줄 스포일러</div><div class="teaser-s">정미년, 나에게 오는 기운과 키워드 3</div></div></div>
+          <div class="teaser reveal" style="--d:80ms"><span class="teaser-ico">未</span><div><div class="teaser-t">월별 운세 흐름</div><div class="teaser-s">대박 나는 달 · 조심할 달 한눈에</div></div></div>
+          <div class="teaser reveal" style="--d:160ms"><span class="teaser-ico">緣</span><div><div class="teaser-t">둘이 보는 2027 궁합</div><div class="teaser-s">초대 링크 하나로 우리 둘의 케미 점수</div></div></div>
         </div>
         <div style="text-align:center;margin-top:26px"><span class="step-chip">四柱 · 2027 丁未年</span></div>
       </section>`;
