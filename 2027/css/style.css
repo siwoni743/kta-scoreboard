@@ -114,11 +114,19 @@ ul { margin: 0; padding: 0; list-style: none; }
 .brand-txt { font-size: 13px; font-weight: 600; color: var(--cream); letter-spacing: 0.02em; }
 .topbar-tag { font-size: 11px; color: var(--cream-faint); letter-spacing: 0.08em; }
 .site-foot {
-  display: flex; justify-content: center; align-items: center; gap: 9px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 7px;
   padding: 30px 0 6px; font-size: 11px; color: rgba(247, 241, 227, 0.3);
   letter-spacing: 0.04em; font-family: var(--f-sans);
 }
+.site-foot-row { display: flex; justify-content: center; align-items: center; gap: 9px; }
 .site-foot .dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(232, 203, 142, 0.4); }
+.site-foot-contact { font-size: 11px; letter-spacing: 0.02em; }
+.site-foot-contact a {
+  color: rgba(232, 203, 142, 0.6); text-decoration: none;
+  border-bottom: 1px solid rgba(232, 203, 142, 0.22); padding-bottom: 1px;
+  transition: color 0.2s, border-color 0.2s;
+}
+.site-foot-contact a:hover { color: rgba(247, 241, 227, 0.88); border-bottom-color: rgba(232, 203, 142, 0.55); }
 
 /* ---------- buttons ---------- */
 .btn {
