@@ -336,7 +336,7 @@ const SajuCard = (() => {
     drawTracked(ctx, '재미로 보는 2027 신년 운세', W / 2, 1832, { size: 21, family: F_SANS, weight: 400, color: 'rgba(247,241,227,0.32)', spacing: 1.5 });
   }
 
-  function drawTop(ctx, typeLabel, sealTop, sealBottom) {
+  function drawTop(ctx, typeLabel, sealTop, sealBottom, subtitle) {
     drawTracked(ctx, typeLabel, W / 2, 104, { size: 25, family: F_SANS, weight: 500, color: C.gold, spacing: 5 });
     // big 2027
     setFont(ctx, 112, F_NUM, 300);
@@ -345,7 +345,7 @@ const SajuCard = (() => {
     ctx.textBaseline = 'alphabetic';
     ctx.fillText('2027', 96, 262);
     // small year subtitle
-    drawTracked(ctx, '정미년 · 붉은 양의 해', 100, 306, { size: 25, family: F_SANS, weight: 500, color: C.creamDim, spacing: 2.5, align: 'left' });
+    drawTracked(ctx, subtitle || '정미년 · 붉은 양의 해', 100, 306, { size: 25, family: F_SANS, weight: 500, color: C.creamDim, spacing: 2.5, align: 'left' });
     seal(ctx, 812, 162, 118, sealTop, sealBottom);
     sparkle(ctx, 780, 150, 10, 'rgba(246,226,182,0.8)');
     sparkle(ctx, 956, 310, 7, 'rgba(246,226,182,0.55)');
@@ -649,6 +649,148 @@ const SajuCard = (() => {
     return canvas;
   }
 
+  /* ===================== 이름 천생연분 카드 ===================== */
+  function drawPyramidCanvas(ctx, rows, cx, yTop) {
+    const maxLen = rows[0].length;
+    const step = maxLen > 1 ? Math.min(96, 720 / (maxLen - 1)) : 0;
+    const rowH = 52;
+    rows.forEach((row, ri) => {
+      const cy = yTop + ri * rowH + 22;
+      const isLast = ri === rows.length - 1;
+      const r = isLast ? 27 : 21;
+      const offset = (row.length - 1) / 2;
+      row.forEach((v, ci) => {
+        const x = cx + (ci - offset) * step;
+        ctx.beginPath(); ctx.arc(x, cy, r, 0, Math.PI * 2);
+        if (isLast) {
+          const g = ctx.createLinearGradient(x - r, cy - r, x + r, cy + r);
+          g.addColorStop(0, '#FAEAC6'); g.addColorStop(1, '#DCB06C');
+          ctx.fillStyle = g; ctx.fill();
+          ctx.fillStyle = '#1C1508';
+        } else {
+          ctx.fillStyle = ri === 0 ? 'rgba(232,203,142,0.09)' : 'rgba(8,13,28,0.52)';
+          ctx.fill();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = ri === 0 ? 'rgba(232,203,142,0.42)' : 'rgba(232,203,142,0.3)';
+          ctx.stroke();
+          ctx.fillStyle = ri === 0 ? C.goldBright : C.cream;
+        }
+        setFont(ctx, (ri === 0 && v >= 10) ? r * 0.84 : r * 1.06, F_NUM, 600);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(v), x, cy + 1);
+      });
+    });
+    return yTop + rows.length * rowH;
+  }
+
+  async function drawName(canvas, res, opts) {
+    opts = opts || {};
+    await ensureFonts();
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    drawBG(ctx, (res.seed % 100000) + 11);
+    drawTop(ctx, '2 0 2 7   이 름   천 생 연 분', '天', '分', '한글 획수 · 이름 궁합');
+
+    // 두 이름의 물상 엠블럼
+    drawEmblem(ctx, res.a.stem, 506, 220, 66);
+    drawEmblem(ctx, res.b.stem, 680, 220, 66);
+    setFont(ctx, 30, F_NUM, 400);
+    ctx.fillStyle = C.gold;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('×', 593, 222);
+    drawTracked(ctx, `${res.aName} · ${res.a.total}획`, 506, 340, { size: 19, family: F_SANS, weight: 600, color: C.gold, spacing: 1.4 });
+    drawTracked(ctx, `${res.bName} · ${res.b.total}획`, 680, 340, { size: 19, family: F_SANS, weight: 600, color: C.gold, spacing: 1.4 });
+
+    // 두 이름
+    const names = `${res.aName}  ×  ${res.bName}`;
+    const nSize = fitSize(ctx, names, F_SERIF_B, 400, 900, 62, 32);
+    setFont(ctx, nSize, F_SERIF_B, 400);
+    ctx.fillStyle = C.cream;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(names, W / 2, 420);
+    drawTracked(ctx, `한글 획수 이름 궁합 · ${res.aTotal + res.bTotal}획`, W / 2, 466, { size: 24, family: F_SANS, weight: 400, color: C.creamDim, spacing: 1.2 });
+
+    divider(ctx, 508);
+
+    // 천생연분 점수
+    drawTracked(ctx, '천생연분 점수', W / 2, 556, { size: 24, family: F_SANS, weight: 600, color: C.gold, spacing: 3.2 });
+    const numTxt = String(res.score);
+    setFont(ctx, 204, F_NUM, 600);
+    const nw = ctx.measureText(numTxt).width;
+    setFont(ctx, 58, F_NUM, 500);
+    const pw = ctx.measureText('%').width;
+    const totalW = nw + 10 + pw;
+    const x0 = W / 2 - totalW / 2;
+    const numGrad = ctx.createLinearGradient(x0, 0, x0 + totalW, 0);
+    numGrad.addColorStop(0, '#FBF0D6');
+    numGrad.addColorStop(0.55, '#E8CB8E');
+    numGrad.addColorStop(1, '#C89B5A');
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    setFont(ctx, 204, F_NUM, 600);
+    ctx.fillStyle = numGrad;
+    ctx.fillText(numTxt, x0, 760);
+    setFont(ctx, 58, F_NUM, 500);
+    ctx.fillStyle = C.goldBright;
+    ctx.fillText('%', x0 + nw + 10, 760);
+    if (res.rawPct === 0) {
+      drawTracked(ctx, '00 → 100점 천생연분!', W / 2, 796, { size: 21, family: F_SANS, weight: 500, color: C.gold, spacing: 1.5 });
+    }
+
+    // 케미 칭호 (최대 2줄)
+    let tSize = 46;
+    for (const sz of [46, 42, 38, 34, 30]) {
+      setFont(ctx, sz, F_SERIF_B, 400);
+      if (wrapText(ctx, res.title, 880).length <= 2) { tSize = sz; break; }
+      tSize = sz;
+    }
+    setFont(ctx, tSize, F_SERIF_B, 400);
+    const tLines = wrapText(ctx, res.title, 880).slice(0, 2);
+    const tLH = Math.round(tSize * 1.3);
+    ctx.fillStyle = C.goldBright;
+    ctx.textAlign = 'center';
+    let y = 850;
+    tLines.forEach((ln, i) => ctx.fillText(ln, W / 2, y + i * tLH));
+    y = 850 + (tLines.length - 1) * tLH + 36;
+
+    // 한 줄 평 패널
+    setFont(ctx, 30, F_SERIF, 400);
+    let oLines = wrapText(ctx, res.oneLine, 800);
+    if (oLines.length > 3) { setFont(ctx, 27, F_SERIF, 400); oLines = wrapText(ctx, res.oneLine, 810); }
+    oLines = oLines.slice(0, 3);
+    const oLH = 42;
+    const panelH = 72 + oLines.length * oLH + 16;
+    rr(ctx, 84, y, 912, panelH, 28);
+    ctx.fillStyle = 'rgba(232,203,142,0.08)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(232,203,142,0.28)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    drawTracked(ctx, '두 이름에게 한마디', 118, y + 42, { size: 21, family: F_SANS, weight: 600, color: C.gold, spacing: 2.4, align: 'left' });
+    ctx.fillStyle = '#FBF5E8';
+    ctx.textAlign = 'left';
+    setFont(ctx, oLines.length > 3 ? 27 : 30, F_SERIF, 400);
+    oLines.forEach((ln, i) => ctx.fillText(ln, 118, y + 86 + i * oLH));
+    y += panelH + 42;
+
+    // 이름점 숫자 피라미드
+    drawTracked(ctx, '이름점 숫자 피라미드', 96, y, { size: 22, family: F_SANS, weight: 600, color: C.gold, spacing: 2.6, align: 'left' });
+    y = drawPyramidCanvas(ctx, res.rows, W / 2, y + 16);
+    y += 22;
+
+    // 2027 운명 키워드
+    if (y < 1640) {
+      drawTracked(ctx, '2027 두 이름 운명 키워드', 96, y, { size: 22, family: F_SANS, weight: 600, color: C.gold, spacing: 2.6, align: 'left' });
+      pillRow(ctx, res.keywords, 96, y + 16, 888);
+    }
+
+    footer(ctx, opts.url || 'siwoni743.github.io/kta-scoreboard/2027/', '2027 丁未年 · 이름 천생연분');
+    return canvas;
+  }
+
   function safeName(s) {
     return String(s || '나').replace(/[\\/:*?"<>|\s]/g, '').slice(0, 12) || '나';
   }
@@ -688,6 +830,12 @@ const SajuCard = (() => {
     return downloadCanvas(canvas, `2027-compat-${safeName(comp.aName)}-${safeName(comp.bName)}.png`);
   }
 
-  return { drawSingle, drawCouple, saveSingle, saveCouple, ensureFonts, W, H, renderPreview: { drawSingle, drawCouple } };
+  async function saveName(res, opts) {
+    const canvas = document.createElement('canvas');
+    await drawName(canvas, res, opts);
+    return downloadCanvas(canvas, `2027-name-${safeName(res.aName)}-${safeName(res.bName)}.png`);
+  }
+
+  return { drawSingle, drawCouple, drawName, saveSingle, saveCouple, saveName, ensureFonts, W, H, renderPreview: { drawSingle, drawCouple, drawName } };
 })();
 if (typeof window !== 'undefined') window.SajuCard = SajuCard;
