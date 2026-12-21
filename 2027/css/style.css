@@ -633,28 +633,28 @@ ul { margin: 0; padding: 0; list-style: none; }
    ========================================================= */
 .home { padding-top: 8px; }
 .hero-home { text-align: center; padding: 16px 0 14px; }
-.hero-lockup { display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 10px; }
+.hero-lockup { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
 .hero-year-sm {
-  font-family: var(--f-num); font-weight: 300; font-size: 62px; line-height: 0.95; letter-spacing: -0.03em;
+  font-family: var(--f-num); font-weight: 300; font-size: 54px; line-height: 0.95; letter-spacing: -0.03em;
   background: linear-gradient(160deg, #FBF0D6 0%, #E9CB8F 46%, #C89B5A 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 8px 26px rgba(232, 203, 142, 0.22));
 }
 .hero-stamp-sm {
-  width: 30px; height: 30px; border-radius: 8px; align-self: flex-start; margin-top: 2px;
+  width: 27px; height: 27px; border-radius: 7px; align-self: flex-start; margin-top: 2px;
   display: inline-flex; align-items: center; justify-content: center;
   background: linear-gradient(140deg, #E5694A, #C4442A); color: #FBF4E6;
-  font-family: var(--f-serif); font-size: 11px; letter-spacing: -0.04em; transform: rotate(6deg);
+  font-family: var(--f-serif); font-size: 10px; letter-spacing: -0.04em; transform: rotate(6deg);
   box-shadow: 0 5px 14px rgba(226, 96, 63, 0.35), inset 0 0 0 1.2px rgba(251, 244, 230, 0.28);
 }
 .hero-title-home {
-  font-family: var(--f-serif); font-weight: 400; font-size: 38px; line-height: 1.22;
-  letter-spacing: 0.05em; color: #FBF5E8; text-shadow: 0 6px 26px rgba(0, 0, 0, 0.45);
+  font-family: var(--f-serif); font-weight: 400; font-size: 31px; line-height: 1.22;
+  letter-spacing: 0.03em; color: #FBF5E8; text-shadow: 0 6px 26px rgba(0, 0, 0, 0.45); white-space: nowrap;
 }
 .hero-title-home .accent { color: var(--gold-bright); }
 .hero-sub-home { font-size: 13px; line-height: 1.65; color: var(--cream-dim); margin-top: 10px; word-break: keep-all; }
 .hero-sub-home b { color: var(--gold-bright); font-weight: 600; }
-.invite-hero .hero-title-home { font-size: 29px; margin-top: 11px; line-height: 1.32; letter-spacing: 0.02em; }
+.invite-hero .hero-title-home { font-size: 27px; margin-top: 11px; line-height: 1.32; letter-spacing: 0.01em; white-space: normal; }
 .invite-hero .invite-banner { margin: 14px 0 0; text-align: left; }
 
 .home-form { padding: 18px 16px 15px; border-radius: 24px; }

@@ -10,12 +10,20 @@
   </style>
 </head>
 <body>
-  <iframe id="fr" src="./index.html"></iframe>
+  <iframe id="fr"></iframe>
   <script>
     (function () {
       var p = new URLSearchParams(location.search);
       var fr = document.getElementById('fr');
       fr.style.height = (p.get('h') || '844') + 'px';
+      fr.addEventListener('load', function () {
+        try {
+          var d = fr.contentDocument;
+          var st = d.createElement('style');
+          st.textContent = '::-webkit-scrollbar{width:0;height:0;display:none}html{scrollbar-width:none}';
+          d.head.appendChild(st);
+        } catch (e) {}
+      });
       fr.src = p.get('src') || './index.html';
     })();
   </script>
