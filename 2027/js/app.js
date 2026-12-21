@@ -489,9 +489,11 @@
   }
 
   function monthDetailHTML(mo) {
-    const txt = mo.line.replace(/^\d+월\([^)]*\)\s*—\s*/, '');
-    const tag = mo.isBest ? ' · 최고의 달' : mo.isWorst ? ' · 조심할 달' : '';
-    return `<b>${mo.m}월 · ${mo.pillar}월 · ${mo.score}점${tag}</b><br>${esc(txt)}`;
+    let txt = mo.line.replace(/^\d+월\([^)]*\)\s*—\s*/, '');
+    const tag = mo.isBest ? '최고의 달' : mo.isWorst ? '조심할 달' : '';
+    if (mo.isBest) txt = txt.replace(/^2027년 최고의 달!\s*/, '');
+    if (mo.isWorst) txt = txt.replace(/^조심할 달\.\s*/, '');
+    return `<b>${mo.m}월 · ${mo.pillar}월 · ${mo.score}점${tag ? ' · ' + tag : ''}</b><br>${esc(txt)}`;
   }
 
   function renderResult(rep) {
