@@ -60,6 +60,7 @@ window.SajuBackend = (() => {
           viewerId: viewerId(),
           nick: (params && params.nick) || '',
           detail: (params && params.detail) || '',
+          via: (params && params.via) || '',
           mode: (params && params.mode) || ''
         })
       }).catch(() => {});
@@ -74,6 +75,7 @@ window.SajuBackend = (() => {
       body: JSON.stringify({
         mode: opts && opts.mode,
         ownerName: (opts && opts.ownerName) || '',
+        via: (opts && opts.via) || '',
         viewerId: viewerId()
       })
     });
@@ -86,11 +88,11 @@ window.SajuBackend = (() => {
   }
 
   /* 친구가 링크를 열었을 때 클릭 기록 */
-  async function clickInvite(r) {
+  async function clickInvite(r, opts) {
     if (isExcluded()) return { ok: true, excluded: true, counted: false };
     return request('/api/invite?action=click', {
       method: 'POST',
-      body: JSON.stringify({ r, viewerId: viewerId() })
+      body: JSON.stringify({ r, via: (opts && opts.via) || '', viewerId: viewerId() })
     });
   }
 

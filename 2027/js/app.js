@@ -19,6 +19,7 @@
   const UNLOCK_NAME_KEY = 'saju2027-reward-name-v1';
   const PENDING_SAJU_KEY = 'saju2027-pending-saju-v1';
   const PENDING_NAME_KEY = 'saju2027-pending-name-v1';
+  const VIA_KEY = 'saju2027-via-v1';
   const SHARE_URL_TEXT = 'unse27.vercel.app';
   const BACKEND = (typeof window !== 'undefined' && window.SajuBackend) ? window.SajuBackend : null;
   const LIVE_LOCK = !!(BACKEND && BACKEND.enabled);
@@ -38,8 +39,10 @@
     nameResult: null,
     compat: null,
     unlockedSaju: false,
-    unlockedName: false
+    unlockedName: false,
+    via: ''
   };
+  try { state.via = sessionStorage.getItem(VIA_KEY) || ''; } catch (e) { /* ignore */ }
   try { state.unlockedSaju = localStorage.getItem(UNLOCK_SAJU_KEY) === '1'; } catch (e) { /* ignore */ }
   try { state.unlockedName = localStorage.getItem(UNLOCK_NAME_KEY) === '1'; } catch (e) { /* ignore */ }
   // 결과 화면의 '링크 복사' 동작을 보상 카드 버튼에서도 부를 수 있게 연결
@@ -61,7 +64,67 @@
     const hit = list.find((k) => k.id === id);
     return (hit && hit.label) || '행운 부적';
   };
-  function bt(event, params) { if (BACKEND) BACKEND.track(event, params); }
+  function bt(event, params) {
+    if (!BACKEND) return;
+    BACKEND.track(event, Object.assign({ via: getVia() }, params || {}));
+  }
+
+  /* ---------- 유입 경로(via): 누구를 통해서 왔는지 세션에 기억 ---------- */
+  function saveVia(v) {
+    const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 30);
+    if (!s) return;
+    state.via = s;
+    try { sessionStorage.setItem(VIA_KEY, s); } catch (e) { /* ignore */ }
+  }
+  function getVia() { return state.via || ''; }
+
+  function detectExternalVia() {
+    const ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+    const ref = String((typeof document !== 'undefined' && document.referrer) || '');
+    if (/Instagram/i.test(ua) || /instagram\.com/i.test(ref)) return '인스타그램';
+    if (/KAKAOTALK|kakao/i.test(ua) || /kakao\.com/i.test(ref)) return '카카오톡';
+    if (/TikTok|musical_ly|BytedanceWebview/i.test(ua)) return '틱톡';
+    if (/Threads/i.test(ua) || /threads\.net/i.test(ref)) return '스레드';
+    if (/FBAN|FBAV|FB_IAB/i.test(ua) || /facebook\.com/i.test(ref)) return '페이스북';
+    if (/NAVER\(inapp/i.test(ua) || /naver\.com/i.test(ref)) return '네이버';
+    if (/DaumApps|Daum/i.test(ua)) return '다음';
+    if (/Line\//i.test(ua)) return '라인';
+    if (/Twitter/i.test(ua) || /t\.co\//i.test(ref)) return 'X';
+    if (ref) {
+      try {
+        const h = new URL(ref).hostname.replace(/^www\./i, '');
+        if (h && h !== location.hostname) return h;
+      } catch (e) { /* ignore */ }
+    }
+    return '직접';
+  }
+
+  async function initVia(params) {
+    const r = params.get('r');
+    const nCode = params.get('n');
+    const cCode = params.get('c');
+    // 1) ?r= 초대 코드 → 초대한 사람 이름
+    if (r && /^[A-Za-z0-9]{6,12}$/.test(r) && LIVE_LOCK && BACKEND) {
+      try {
+        const d = await BACKEND.getInvite(r);
+        const who = d && d.nick ? String(d.nick).replace(/\s+/g, ' ').trim() : '';
+        if (who) { saveVia(`${who} 초대`); return; }
+      } catch (e) { /* 초대 조회 실패 → 링크 속 이름으로 폴백 */ }
+    }
+    // 2) ?n= / ?c= 링크 속 보낸 사람 이름
+    if (nCode && typeof SajuName !== 'undefined') {
+      const nm = SajuName.decodeName(nCode);
+      if (nm) { saveVia(`${nm} 궁합`); return; }
+    }
+    if (cCode) {
+      const inv = Saju.decodeInvite(cCode);
+      if (inv && inv.name) { saveVia(`${inv.name} 궁합`); return; }
+    }
+    // 3) 같은 세션에서 이미 들어온 경로가 있으면 유지
+    if (state.via) return;
+    // 4) 외부 유입(인앱 브라우저 UA·referrer)
+    saveVia(detectExternalVia());
+  }
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad2 = (n) => String(n).padStart(2, '0');
@@ -772,7 +835,7 @@
     if (!LIVE_LOCK) return null;
     if (inviteRef[kind]) return inviteRef[kind];
     try {
-      const d = await BACKEND.createInvite({ mode: kind, ownerName });
+      const d = await BACKEND.createInvite({ mode: kind, ownerName, via: getVia() });
       if (d && d.ok && d.r) { inviteRef[kind] = d.r; return d.r; }
     } catch (e) { /* 백엔드 장애 → 기존 즉시 해제 동작으로 폴백 */ }
     return null;
@@ -2360,19 +2423,22 @@
       window.scrollTo({ top: 0, behavior: 'auto' });
     });
 
-    bt('page_view', {});
+    const params = new URLSearchParams(location.search);
+    const refParam = params.get('r');
+
+    initVia(params).catch(() => {}).then(() => {
+      bt('page_view', {});
+      if (refParam && LIVE_LOCK && /^[A-Za-z0-9]{6,12}$/.test(refParam) && (params.get('n') || params.get('c'))) {
+        // 친구가 초대 링크(?c= 또는 ?n= + &r=)를 실제로 열었을 때 서버에 클릭을 기록
+        try { BACKEND.clickInvite(refParam, { via: getVia() }).catch(() => {}); } catch (e) { /* ignore */ }
+      }
+    });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) return;
       if (pendingInvite.saju && rewardStateFor('saju') === 'pending') checkPending('saju', false);
       if (pendingInvite.name && rewardStateFor('name') === 'pending') checkPending('name', false);
     });
 
-    const params = new URLSearchParams(location.search);
-    const refParam = params.get('r');
-    if (refParam && LIVE_LOCK && /^[A-Za-z0-9]{6,12}$/.test(refParam) && (params.get('n') || params.get('c'))) {
-      // 친구가 초대 링크(?c= 또는 ?n= + &r=)를 실제로 열었을 때 서버에 클릭을 기록
-      try { BACKEND.clickInvite(refParam).catch(() => {}); } catch (e) { /* ignore */ }
-    }
     const nCode = params.get('n');
     if (nCode) {
       const nm = (typeof SajuName !== 'undefined') ? SajuName.decodeName(nCode) : null;
