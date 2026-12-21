@@ -8,8 +8,14 @@
 window.SajuBackend = (() => {
   'use strict';
   const VIEWER_KEY = 'saju2027-viewer-v1';
+  const EXCLUDE_KEY = 'unse27_exclude_me';
   const host = (typeof location !== 'undefined') ? location.hostname : '';
   const ENABLED = /\.vercel\.app$/i.test(host) || host === 'localhost' || host === '127.0.0.1';
+
+  /* 관리자 본인 기기 여부 — admin.html 로그인 시 localStorage에 '1'로 저장, 토글 가능 */
+  function isExcluded() {
+    try { return localStorage.getItem(EXCLUDE_KEY) === '1'; } catch (e) { return false; }
+  }
 
   function viewerId() {
     let v = '';
@@ -41,9 +47,9 @@ window.SajuBackend = (() => {
     return data;
   }
 
-  /* 이벤트 전송 (실패해도 조용히 무시) */
+  /* 이벤트 전송 (실패해도 조용히 무시) — 통계 제외 기기는 아예 보내지 않음 */
   function track(event, params) {
-    if (!ENABLED) return;
+    if (!ENABLED || isExcluded()) return;
     try {
       fetch('/api/track', {
         method: 'POST',
@@ -61,6 +67,7 @@ window.SajuBackend = (() => {
 
   /* 새 초대 코드 발급 → { ok, r, invite } */
   async function createInvite(opts) {
+    if (isExcluded()) return { ok: false, excluded: true };
     return request('/api/invite', {
       method: 'POST',
       body: JSON.stringify({
@@ -73,16 +80,18 @@ window.SajuBackend = (() => {
 
   /* 초대 상태 확인 → { ok, r, mode, clicks, unlocked } */
   async function getInvite(r) {
+    if (isExcluded()) return { ok: true, excluded: true, unlocked: false, clicks: 0 };
     return request('/api/invite?r=' + encodeURIComponent(r), { method: 'GET' });
   }
 
   /* 친구가 링크를 열었을 때 클릭 기록 */
   async function clickInvite(r) {
+    if (isExcluded()) return { ok: true, excluded: true, counted: false };
     return request('/api/invite?action=click', {
       method: 'POST',
       body: JSON.stringify({ r, viewerId: viewerId() })
     });
   }
 
-  return { enabled: ENABLED, viewerId, track, createInvite, getInvite, clickInvite };
+  return { enabled: ENABLED, viewerId, isExcluded, track, createInvite, getInvite, clickInvite };
 })();
