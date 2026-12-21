@@ -56,3 +56,20 @@
 ## 수정 시
 - 정적 파일만 고쳐 `main`에 푸시하면 30초~1분 뒤 반영됩니다.
 - 브라우저·CDN 캐시를 피하려면 `index.html`의 `?v=` 숫자를 올려 주세요.
+
+
+## Vercel 백엔드 (unse27.vercel.app)
+
+- 배포 주소: https://unse27.vercel.app/ · 관리자: https://unse27.vercel.app/admin.html
+- `api/invite.js` — 초대 코드(`refId` 8자) 생성 / 상태 조회(`GET ?r=`) / 친구 클릭 기록(`POST ?action=click`). 초대자 본인·중복 viewerId는 집계 제외, 첫 친구 클릭 시 `unlocked=true`.
+- `api/track.js` — `page_view`, `saju_run`, `name_run`, `compat_run`, `invite_created`, `story_saved`, `affiliate_click`, `ad_impression` 이벤트를 KST 일별·누적 카운터와 최근 활동 60건으로 저장 (생년월일·전체 이름은 저장하지 않음. 닉네임 앞글자만).
+- `api/admin.js` — `x-admin-pin` 헤더(또는 `pin`)로 보호된 관리자 통계 JSON. Vercel 환경변수 `ADMIN_PIN`으로 PIN을 바꿀 수 있음(기본값 0731 — 운영에서는 반드시 설정).
+- `lib/kv.js` — Upstash Redis REST 헬퍼 (`KV_REST_API_URL`, `KV_REST_API_TOKEN`, 외부 npm 패키지 없음).
+- `js/backend.js` — 프론트엔드 백엔드 헬퍼. `.vercel.app`/localhost에서만 활성화되고 GitHub Pages 정적 호스팅에서는 기존 즉시 잠금해제로 자동 폴백.
+- `admin.html` — 미드나잇 네이비 × 샴페인 골드 톤의 관리자 대시보드 (PIN 로그인, KPI 11종, 7일 차트, 전환 퍼널, 모드 비율, 실시간 활동 피드, 15초 자동 새로고침).
+- `vercel.json` — 없음(정적 파일 + `api/` 자동 함수 인식).
+
+### 진짜 공유 잠금해제 흐름
+1. 결과 화면에서 `링크 복사하고 비밀 운세 바로 열기` → `POST /api/invite`로 `refId` 발급 → `?c=...&r=...`(사주) / `?n=...&r=...`(이름) 링크 복사.
+2. 직후 보상 카드는 **친구 클릭 대기(pending)** 상태 — "친구가 이 링크를 1번만 누르면 비밀 보상이 열려요! (현재 대기 중 · 0/1명)" + `확인하기` 버튼 + 5초 폴링.
+3. 친구가 그 링크를 열면(다른 viewerId) 서버가 클릭을 기록하고 `unlocked=true` → 내 화면이 자동으로 컨페티와 함께 열림.

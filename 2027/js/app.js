@@ -17,7 +17,11 @@
 
   const UNLOCK_SAJU_KEY = 'saju2027-reward-saju-v1';
   const UNLOCK_NAME_KEY = 'saju2027-reward-name-v1';
+  const PENDING_SAJU_KEY = 'saju2027-pending-saju-v1';
+  const PENDING_NAME_KEY = 'saju2027-pending-name-v1';
   const SHARE_URL_TEXT = 'siwoni743.github.io/kta-scoreboard/2027/';
+  const BACKEND = (typeof window !== 'undefined' && window.SajuBackend) ? window.SajuBackend : null;
+  const LIVE_LOCK = !!(BACKEND && BACKEND.enabled);
 
   // 사주 오행 이름을 쉬운 말로 (목→나무 …)
   const EL_KO = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
@@ -39,6 +43,14 @@
   try { state.unlockedName = localStorage.getItem(UNLOCK_NAME_KEY) === '1'; } catch (e) { /* ignore */ }
   // 결과 화면의 '링크 복사' 동작을 보상 카드 버튼에서도 부를 수 있게 연결
   const rewardCtl = { saju: null, name: null };
+  // 친구 클릭 대기(진짜 잠금해제) 상태
+  const pendingInvite = { saju: null, name: null };
+  const inviteRef = { saju: null, name: null };
+  const pollTimer = { saju: null, name: null };
+  try { pendingInvite.saju = localStorage.getItem(PENDING_SAJU_KEY) || null; } catch (e) { /* ignore */ }
+  try { pendingInvite.name = localStorage.getItem(PENDING_NAME_KEY) || null; } catch (e) { /* ignore */ }
+  const firstChar = (s) => Array.from(String(s == null ? '' : s).trim())[0] || '';
+  function bt(event, params) { if (BACKEND) BACKEND.track(event, params); }
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad2 = (n) => String(n).padStart(2, '0');
@@ -131,16 +143,113 @@
     setTimeout(() => { el.querySelectorAll('.confetti').forEach(n => n.remove()); }, 1500);
   }
 
+  function clearPending(kind) {
+    pendingInvite[kind] = null;
+    stopPolling(kind);
+    try { localStorage.removeItem(kind === 'name' ? PENDING_NAME_KEY : PENDING_SAJU_KEY); } catch (e) { /* ignore */ }
+  }
+
+  function setPending(kind, r) {
+    pendingInvite[kind] = r;
+    inviteRef[kind] = r;
+    try { localStorage.setItem(kind === 'name' ? PENDING_NAME_KEY : PENDING_SAJU_KEY, r); } catch (e) { /* ignore */ }
+  }
+
+  function rewardStateFor(kind) {
+    if (kind === 'name' ? state.unlockedName : state.unlockedSaju) return 'unlocked';
+    if (LIVE_LOCK && pendingInvite[kind]) return 'pending';
+    return 'locked';
+  }
+
+  function rewardDataFor(kind) {
+    return kind === 'name' ? state.nameResult : state.report;
+  }
+
+  function updateRewardWait(kind, clicks) {
+    const card = $('#rewardCard');
+    if (!card || card.dataset.kind !== kind) return;
+    const n = Math.max(0, Math.min(1, Number(clicks) || 0));
+    const tag = $('#rewardWaitTag');
+    if (tag) tag.textContent = '현재 대기 중 · ' + n + '/1명';
+    const fill = $('#rewardWaitFill');
+    if (fill) fill.style.width = (n * 100) + '%';
+  }
+
+  function rerenderRewardCard(kind, opts) {
+    const el = $('#rewardCard');
+    const data = rewardDataFor(kind);
+    if (!el || el.dataset.kind !== kind || !data) return;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = rewardCardHTML(kind, data, rewardStateFor(kind));
+    const fresh = tmp.firstElementChild;
+    if (opts && opts.celebrate) fresh.classList.add('unlocking');
+    el.replaceWith(fresh);
+    if (opts && opts.celebrate) celebrateReward(fresh);
+    bindRewardButton(kind);
+    initReveal();
+  }
+
+  async function ensureInviteRef(kind, ownerName) {
+    if (!LIVE_LOCK) return null;
+    if (inviteRef[kind]) return inviteRef[kind];
+    try {
+      const d = await BACKEND.createInvite({ mode: kind, ownerName });
+      if (d && d.ok && d.r) { inviteRef[kind] = d.r; return d.r; }
+    } catch (e) { /* 백엔드 장애 → 기존 즉시 해제 동작으로 폴백 */ }
+    return null;
+  }
+
+  async function checkPending(kind, manual) {
+    const r = pendingInvite[kind];
+    if (!r || !LIVE_LOCK) return false;
+    try {
+      const d = await BACKEND.getInvite(r);
+      if (d && d.unlocked) {
+        unlockReward(kind, { fromFriend: true });
+        showToast('친구가 링크를 열었어요! 비밀 보상이 열렸어요 🎉');
+        return true;
+      }
+      updateRewardWait(kind, d && d.clicks);
+      if (manual) showToast('아직 친구가 링크를 열지 않았어요 · 현재 대기 중 (' + ((d && d.clicks) || 0) + '/1명)');
+      return false;
+    } catch (e) {
+      if (e && e.status === 404) {
+        // 만료되었거나 없는 초대 코드 → 대기 상태 해제
+        clearPending(kind);
+        inviteRef[kind] = null;
+        rerenderRewardCard(kind);
+        if (manual) showToast('초대 링크가 만료됐어요. 링크를 다시 만들어 보내 주세요.');
+        return false;
+      }
+      if (manual) showToast('지금 확인이 안 돼요. 잠시 뒤 다시 시도해 주세요.');
+      return false;
+    }
+  }
+
+  function startPolling(kind) {
+    if (!LIVE_LOCK || pollTimer[kind]) return;
+    pollTimer[kind] = setInterval(() => {
+      if (rewardStateFor(kind) !== 'pending') { stopPolling(kind); return; }
+      checkPending(kind, false);
+    }, 5000);
+    checkPending(kind, false);
+  }
+
+  function stopPolling(kind) {
+    if (pollTimer[kind]) { clearInterval(pollTimer[kind]); pollTimer[kind] = null; }
+  }
+
   function unlockReward(kind) {
     const already = kind === 'name' ? state.unlockedName : state.unlockedSaju;
+    clearPending(kind);
     if (already) return;
     if (kind === 'name') state.unlockedName = true; else state.unlockedSaju = true;
     try { localStorage.setItem(kind === 'name' ? UNLOCK_NAME_KEY : UNLOCK_SAJU_KEY, '1'); } catch (e) { /* ignore */ }
     const el = $('#rewardCard');
-    const data = kind === 'name' ? state.nameResult : state.report;
+    const data = rewardDataFor(kind);
     if (el && el.dataset.kind === kind && data) {
       const tmp = document.createElement('div');
-      tmp.innerHTML = rewardCardHTML(kind, data, true);
+      tmp.innerHTML = rewardCardHTML(kind, data, 'unlocked');
       const fresh = tmp.firstElementChild;
       fresh.classList.add('unlocking');
       el.replaceWith(fresh);
@@ -157,6 +266,9 @@
     if (btnUnlock && ctl) btnUnlock.addEventListener('click', () => ctl.copy(btnUnlock, 'reward'));
     const btnAgain = $('#btnRewardShare');
     if (btnAgain && ctl) btnAgain.addEventListener('click', () => ctl.copy(btnAgain, 'share_again'));
+    const btnCheck = $('#btnRewardCheck');
+    if (btnCheck && ctl) btnCheck.addEventListener('click', () => ctl.check(btnCheck));
+    if (LIVE_LOCK && rewardStateFor(kind) === 'pending') startPolling(kind);
   }
 
   function rewardItemsFor(kind, data) {
@@ -175,16 +287,22 @@
     ];
   }
 
-  function rewardCardHTML(kind, data, unlocked) {
+  function rewardCardHTML(kind, data, rewardState) {
+    const unlocked = rewardState === 'unlocked';
+    const pending = rewardState === 'pending';
     const items = rewardItemsFor(kind, data);
     const count = kind === 'name' ? '2가지' : '3가지';
     const sub = kind === 'name'
       ? (unlocked
         ? `${esc(data.aName)} × ${esc(data.bName)}, 둘만 아는 비밀 보상이에요.`
-        : '내 이름이 담긴 링크를 복사해서 보내면, 숨겨 둔 비밀 2가지가 바로 열려요.')
+        : pending
+          ? '친구가 이 링크를 1번만 누르면 비밀 보상이 열려요!'
+          : '내 이름이 담긴 링크를 복사해서 보내면, 숨겨 둔 비밀 2가지가 바로 열려요.')
       : (unlocked
         ? `${esc(data.name)}님만을 위한 2027 비밀 보상이에요.`
-        : '내 궁합 초대 링크를 복사해서 보내면, 숨겨 둔 비밀 3가지가 바로 열려요.');
+        : pending
+          ? '친구가 이 링크를 1번만 누르면 비밀 보상이 열려요!'
+          : '내 궁합 초대 링크를 복사해서 보내면, 숨겨 둔 비밀 3가지가 바로 열려요.');
     const itemsHTML = items.map((it, i) => {
       const lead = it.lead ? `<b>${esc(it.lead)}</b> ` : '';
       if (unlocked) {
@@ -209,18 +327,40 @@
     const safeNote = kind === 'name'
       ? '버튼 한 번이면 링크 복사 + 잠금 해제! 상대에게는 내 이름만 보여요.'
       : '버튼 한 번이면 링크 복사 + 잠금 해제! 상대에게는 내 생일 숫자가 보이지 않아요.';
+    const badgeLock = pending
+      ? '<span class="reward-badge-wait">⏳ 친구 클릭을 기다리는 중…</span>'
+      : '<span class="reward-badge-lock">🔒 친구한테 링크 보내면 바로 열려요!</span>';
+    const waitHTML = pending ? `
+        <div class="reward-wait" id="rewardWait" role="status">
+          <div class="reward-wait-top">
+            <span class="reward-wait-dot" aria-hidden="true"></span>
+            <b id="rewardWaitTag">현재 대기 중 · 0/1명</b>
+          </div>
+          <div class="reward-wait-bar" aria-hidden="true"><i id="rewardWaitFill"></i></div>
+          <p class="reward-wait-note">링크를 받은 친구가 열면 자동으로 열려요 · 5초마다 확인 중</p>
+        </div>` : '';
     const btn = unlocked
       ? `<button class="btn btn-soft reward-btn-again" id="btnRewardShare" type="button">${ICO.link}<span>친구한테 링크 다시 복사하기</span></button>`
-      : `<button class="btn btn-gold reward-btn" id="btnRewardUnlock" type="button">${ICO.link}<span>링크 복사하고 비밀 운세 바로 열기</span></button>
-         <p class="reward-note">${ICO.shield}<span>${safeNote}</span></p>`;
-    return `<div class="card reward-card ${unlocked ? 'unlocked' : 'locked'}" id="rewardCard" data-kind="${kind}" role="region" aria-label="공유 보상">
+      : pending
+        ? `<button class="btn btn-gold reward-btn" id="btnRewardCheck" type="button">${ICO.check}<span>확인하기</span></button>
+           <button class="btn btn-soft reward-btn-again" id="btnRewardShare" type="button">${ICO.link}<span>링크 다시 복사하기</span></button>
+           <p class="reward-note">${ICO.shield}<span>친구가 이 링크를 열면 이 화면이 저절로 열려요. 새로고침해도 대기 상태가 유지돼요.</span></p>`
+        : `<button class="btn btn-gold reward-btn" id="btnRewardUnlock" type="button">${ICO.link}<span>링크 복사하고 비밀 운세 바로 열기</span></button>
+           <p class="reward-note">${ICO.shield}<span>${safeNote}</span></p>`;
+    const title = unlocked
+      ? '🎉 비밀 보상 ' + count + '가 열렸어요!'
+      : pending
+        ? '🔒 비밀 보상 ' + count + ' — 아직 잠겨 있어요'
+        : '🎁 2027 비밀 보상 ' + count;
+    return `<div class="card reward-card ${rewardState}" id="rewardCard" data-kind="${kind}" role="region" aria-label="공유 보상">
       <div class="reward-glow" aria-hidden="true"></div>
       <div class="reward-head">
-        <span class="reward-badge-lock">🔒 친구한테 링크 보내면 바로 열려요!</span>
+        ${badgeLock}
         <span class="reward-badge-done">${ICO.check}<span>잠금 해제 완료!</span></span>
       </div>
-      <h3 class="reward-title">${unlocked ? '🎉 비밀 보상 ' + count + '가 열렸어요!' : '🎁 2027 비밀 보상 ' + count}</h3>
+      <h3 class="reward-title">${title}</h3>
       <p class="reward-sub">${sub}</p>
+      ${waitHTML}
       <ul class="reward-list">${itemsHTML}</ul>
       ${btn}
     </div>`;
@@ -232,6 +372,7 @@
     if (!el) return;
     if (!MON.hasAds()) { el.hidden = true; el.innerHTML = ''; return; }
     MON.mountAdSlot(el);
+    bt('ad_impression', {});
   }
 
   /* ---------- 제휴(개운 아이템) 버튼 ---------- */
@@ -253,6 +394,7 @@
   function bindAffiliateEvents() {
     $$('[data-aff-item]').forEach(a => a.addEventListener('click', () => {
       GA.track('affiliate_click', { item: a.dataset.affItem || '' });
+      bt('affiliate_click', { mode: 'saju' });
     }));
   }
 
@@ -938,7 +1080,7 @@
           </div>
         </div>
 
-        ${rewardCardHTML('saju', rep, state.unlockedSaju)}
+        ${rewardCardHTML('saju', rep, rewardStateFor('saju'))}
 
         <div class="card noble-card reveal in" style="--d:40ms">
           <div class="card-label">2027년 내 편 띠 <span class="en">MY TEAM</span></div>
@@ -1066,11 +1208,12 @@
       }, 140);
     });
     GA.track('view_result', { overall: rep.overall, ten2027: rep.ten2027 });
+    bt('saju_run', { nick: firstChar(rep.name), mode: 'saju' });
   }
 
   function bindResultEvents(rep) {
     const linkInput = $('#inviteLinkInput');
-    const makeLink = () => baseUrl() + '?c=' + Saju.encodeInvite(rep);
+    const makeLink = (r) => baseUrl() + '?c=' + Saju.encodeInvite(rep) + (r ? '&r=' + encodeURIComponent(r) : '');
 
     async function flashBtn(btn, iconOnly) {
       if (!btn) return;
@@ -1080,9 +1223,24 @@
     }
 
     async function doCopyInvite(btn, method) {
-      const link = makeLink();
+      const r = await ensureInviteRef('saju', rep.name);
+      const link = makeLink(r);
       if (linkInput) linkInput.value = link;
       const ok = await copyText(link);
+      if (r) {
+        // 진짜 친구 클릭 잠금해제: 링크를 보낸 직후에는 아직 잠겨 있고, 친구가 열면 열려요.
+        setPending('saju', r);
+        rerenderRewardCard('saju');
+        if (ok) {
+          showToast('초대 링크 복사 완료! 친구가 링크를 1번 누르면 비밀 보상이 열려요');
+          GA.track('copy_compat_link', { method: method || 'copy' });
+          flashBtn(btn, btn && btn.id === 'btnCopyLink');
+        } else {
+          if (linkInput) { linkInput.focus(); linkInput.select(); }
+          showToast('링크가 만들어졌어요. 길게 눌러 복사해 주세요.');
+        }
+        return ok;
+      }
       unlockReward('saju');
       if (ok) {
         showToast('초대 링크 복사 완료! 비밀 보상이 열렸어요 ✨');
@@ -1097,26 +1255,31 @@
 
     async function doShareInvite(opts) {
       opts = opts || {};
-      const link = makeLink();
+      const r = await ensureInviteRef('saju', rep.name);
+      const link = makeLink(r);
       if (linkInput) linkInput.value = link;
       const method = opts.method || 'share';
       const text = opts.text || `${rep.name}님의 2027 신년 사주를 보고, 우리 둘의 궁합도 확인해 봐요!`;
+      const afterShare = () => {
+        if (r) { setPending('saju', r); rerenderRewardCard('saju'); }
+        else unlockReward('saju');
+      };
       if (navigator.share) {
         try {
           await navigator.share({ title: '2027 신년 사주 · 둘이 보는 궁합', text, url: link });
-          unlockReward('saju');
+          afterShare();
           GA.track('copy_compat_link', { method });
-          showToast('공유 완료! 비밀 보상이 열렸어요 ✨');
+          showToast(r ? '공유 완료! 친구가 링크를 열면 비밀 보상이 열려요' : '공유 완료! 비밀 보상이 열렸어요 ✨');
           return true;
         } catch (err) {
           if (err && err.name === 'AbortError') return false;
         }
       }
       const ok = await copyText(link);
-      unlockReward('saju');
+      afterShare();
       if (ok) {
         GA.track('copy_compat_link', { method: method + '_copy' });
-        showToast(opts.toast || '초대 링크를 복사했어요. 친구에게 보내 보세요!');
+        showToast(opts.toast || (r ? '초대 링크를 복사했어요. 친구가 열면 비밀 보상이 열려요!' : '초대 링크를 복사했어요. 친구에게 보내 보세요!'));
       } else {
         if (linkInput) { linkInput.focus(); linkInput.select(); }
         showToast('링크가 만들어졌어요. 길게 눌러 복사해 주세요.');
@@ -1124,7 +1287,10 @@
       return ok;
     }
 
-    rewardCtl.saju = { copy: (btn, method) => doCopyInvite(btn, method) };
+    rewardCtl.saju = {
+      copy: (btn, method) => doCopyInvite(btn, method),
+      check: () => checkPending('saju', true)
+    };
 
     const btnMake = $('#btnMakeInvite');
     if (btnMake) btnMake.addEventListener('click', () => doCopyInvite(btnMake, 'make'));
@@ -1154,6 +1320,7 @@
         await SajuCard.saveSingle(rep, { url: SHARE_URL_TEXT });
         showToast('스토리 카드 PNG가 저장됐어요! 스토리에 올려 보세요 📸');
         GA.track('save_story_card', { type: 'single', stem: rep.dayMaster.stemHanja });
+        bt('story_saved', { nick: firstChar(rep.name), mode: 'single' });
       } catch (e) {
         showToast('카드 저장에 실패했어요. 다시 시도해 주세요.');
       }
@@ -1236,7 +1403,7 @@
           </div>
         </div>
 
-        ${rewardCardHTML('name', res, state.unlockedName)}
+        ${rewardCardHTML('name', res, rewardStateFor('name'))}
 
         <div class="card reveal" style="--d:40ms">
           <div class="card-label">이름 글자 획수 풀이 <span class="en">STROKE</span></div>
@@ -1263,7 +1430,7 @@
           <div class="card-label">친구에게 내 이름 보내기 <span class="en">INVITE</span></div>
           <p class="share-desc"><b>${esc(linkName)}</b>님의 이름만 담긴 링크예요. 링크를 받은 친구가 자기 이름을 넣으면 바로 두 이름의 천생연분을 볼 수 있어요.</p>
           <div class="link-box">
-            <input class="link-input" id="nameLinkInput" readonly value="${esc(link)}" aria-label="이름 천생연분 초대 링크">
+            <input class="link-input" id="nameLinkInput" readonly value="${LIVE_LOCK ? '' : esc(link)}" placeholder="링크를 만들면 여기에 표시돼요" aria-label="이름 천생연분 초대 링크">
             <button class="btn btn-soft" id="btnNameCopy" type="button" aria-label="링크 복사">${ICO.copy}</button>
           </div>
           <p class="share-note">${ICO.shield}<span><b>이름 외의 정보(생일 등)는 전혀 담기지 않아요.</b> 스토리 카드는 9:16 인스타 스토리 비율 PNG로 저장돼요.</span></p>
@@ -1280,7 +1447,28 @@
 
     const linkInput = $('#nameLinkInput');
     async function copyNameLink(btn, method) {
-      const ok = await copyText(link);
+      const r = await ensureInviteRef('name', linkName);
+      const full = link + (r ? '&r=' + encodeURIComponent(r) : '');
+      if (linkInput) linkInput.value = full;
+      const ok = await copyText(full);
+      if (r) {
+        setPending('name', r);
+        rerenderRewardCard('name');
+        if (ok) {
+          showToast('초대 링크 복사 완료! 친구가 링크를 1번 누르면 비밀 보상이 열려요');
+          GA.track('copy_name_link', { method: method || 'copy' });
+          if (btn) {
+            const prev = btn.innerHTML;
+            const iconOnly = btn.classList.contains('btn-soft');
+            btn.innerHTML = iconOnly ? ICO.check : `${ICO.check} 복사 완료`;
+            setTimeout(() => { if (btn.isConnected) btn.innerHTML = prev; }, 2200);
+          }
+        } else {
+          if (linkInput) { linkInput.focus(); linkInput.select(); }
+          showToast('링크가 만들어졌어요. 길게 눌러 복사해 주세요.');
+        }
+        return ok;
+      }
       unlockReward('name');
       if (ok) {
         showToast('링크 복사 완료! 비밀 보상이 열렸어요 ✨');
@@ -1295,8 +1483,12 @@
         if (linkInput) { linkInput.focus(); linkInput.select(); }
         showToast('링크가 만들어졌어요. 길게 눌러 복사해 주세요.');
       }
+      return ok;
     }
-    rewardCtl.name = { copy: (btn, method) => copyNameLink(btn, method) };
+    rewardCtl.name = {
+      copy: (btn, method) => copyNameLink(btn, method),
+      check: () => checkPending('name', true)
+    };
     bindRewardButton('name');
     mountAdSlot();
 
@@ -1315,6 +1507,7 @@
         await SajuCard.saveName(res, { url: SHARE_URL_TEXT });
         showToast('이름 천생연분 카드 PNG가 저장됐어요! 📸');
         GA.track('save_story_card', { type: 'name', score: res.score });
+        bt('story_saved', { nick: firstChar(res.aName), mode: 'name' });
       } catch (e) {
         showToast('카드 저장에 실패했어요. 다시 시도해 주세요.');
       }
@@ -1335,6 +1528,7 @@
     });
 
     GA.track('view_name_result', { score: res.score, band: res.bandKey });
+    bt('name_run', { nick: firstChar(res.aName), mode: 'name' });
     initReveal();
   }
 
@@ -1430,6 +1624,7 @@
       }, 180);
     });
     GA.track('view_compat_result', { score: comp.score, band: comp.band });
+    bt('compat_run', { nick: firstChar(comp.bName), mode: 'compat' });
 
     const btnStory = $('#btnStoryCouple');
     if (btnStory) btnStory.addEventListener('click', async () => {
@@ -1441,6 +1636,7 @@
         await SajuCard.saveCouple(comp, { url: SHARE_URL_TEXT });
         showToast('궁합 스토리 카드 PNG가 저장됐어요! 📸');
         GA.track('save_story_card', { type: 'couple', score: comp.score });
+        bt('story_saved', { nick: firstChar(comp.bName), mode: 'couple' });
       } catch (e) {
         showToast('카드 저장에 실패했어요. 다시 시도해 주세요.');
       }
@@ -1477,7 +1673,19 @@
       window.scrollTo({ top: 0, behavior: 'auto' });
     });
 
+    bt('page_view', {});
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      if (pendingInvite.saju && rewardStateFor('saju') === 'pending') checkPending('saju', false);
+      if (pendingInvite.name && rewardStateFor('name') === 'pending') checkPending('name', false);
+    });
+
     const params = new URLSearchParams(location.search);
+    const refParam = params.get('r');
+    if (refParam && LIVE_LOCK && /^[A-Za-z0-9]{6,12}$/.test(refParam) && (params.get('n') || params.get('c'))) {
+      // 친구가 초대 링크(?c= 또는 ?n= + &r=)를 실제로 열었을 때 서버에 클릭을 기록
+      try { BACKEND.clickInvite(refParam).catch(() => {}); } catch (e) { /* ignore */ }
+    }
     const nCode = params.get('n');
     if (nCode) {
       const nm = (typeof SajuName !== 'undefined') ? SajuName.decodeName(nCode) : null;
