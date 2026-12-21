@@ -15,8 +15,8 @@
     affiliateItems: () => [], adfitUnit: () => '', adsenseClient: () => '', hasAds: () => false, mountAdSlot() {}
   };
 
-  const UNLOCK_SAJU_KEY = 'saju2027-reward-saju';
-  const UNLOCK_NAME_KEY = 'saju2027-reward-name';
+  const UNLOCK_SAJU_KEY = 'saju2027-reward-saju-v1';
+  const UNLOCK_NAME_KEY = 'saju2027-reward-name-v1';
   const SHARE_URL_TEXT = 'siwoni743.github.io/kta-scoreboard/2027/';
 
   // 사주 오행 이름을 쉬운 말로 (목→나무 …)
