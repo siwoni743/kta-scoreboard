@@ -170,18 +170,8 @@ const SajuCard = (() => {
       sparkle(ctx, x, y, 7 + r() * 9, `rgba(246,226,182,${0.35 + r() * 0.3})`);
     }
 
-    // crescent moon top right
-    ctx.save();
-    ctx.translate(898, 148);
-    ctx.beginPath();
-    ctx.arc(0, 0, 46, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(246,226,182,0.9)';
-    ctx.fill();
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.beginPath();
-    ctx.arc(-20, -12, 43, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    // crescent moon top right (offscreen so the cut-out stays transparent)
+    drawMoon(ctx, 952, 116, 34);
 
     // vignette
     rg = ctx.createRadialGradient(W / 2, H / 2, 420, W / 2, H / 2, 1150);
@@ -213,6 +203,18 @@ const SajuCard = (() => {
       ctx.strokeRect(-7, -7, 14, 14);
       ctx.restore();
     });
+  }
+
+  function drawMoon(ctx, cx, cy, r) {
+    const pad = 4, size = Math.ceil((r + pad) * 2);
+    const off = document.createElement('canvas');
+    off.width = size; off.height = size;
+    const o = off.getContext('2d');
+    o.fillStyle = 'rgba(246,226,182,0.94)';
+    o.beginPath(); o.arc(size / 2, size / 2, r, 0, Math.PI * 2); o.fill();
+    o.globalCompositeOperation = 'destination-out';
+    o.beginPath(); o.arc(size / 2 - r * 0.42, size / 2 - r * 0.24, r * 0.92, 0, Math.PI * 2); o.fill();
+    ctx.drawImage(off, cx - size / 2, cy - size / 2);
   }
 
   function sparkle(ctx, x, y, s, color) {
@@ -375,7 +377,7 @@ const SajuCard = (() => {
     divider(ctx, 510);
 
     // spoiler label
-    drawTracked(ctx, '2027 한 줄 스포일러', 96, 562, { size: 24, family: F_SANS, weight: 600, color: C.gold, spacing: 3, align: 'left' });
+    drawTracked(ctx, '2027 한 줄 스포일러', 96, 556, { size: 24, family: F_SANS, weight: 600, color: C.gold, spacing: 3, align: 'left' });
     // spoiler text: fit to <= 3 lines
     let spSize = 62, spLH = 90, spLines;
     for (const sz of [62, 58, 54, 50, 46]) {
@@ -388,11 +390,11 @@ const SajuCard = (() => {
     ctx.fillStyle = '#FBF5E8';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    let y = 606;
+    let y = 648;
     spLines.forEach((ln, i) => {
       ctx.fillText(ln, 96, y + i * spLH);
     });
-    y = 606 + (spLines.length - 1) * spLH + 36 + 24;
+    y = 648 + (spLines.length - 1) * spLH + 36 + 24;
 
     // keywords
     const kwBottom = pillRow(ctx, report.keywords, 96, y, 888);
@@ -477,23 +479,24 @@ const SajuCard = (() => {
 
     // names
     const names = `${comp.aName}  ×  ${comp.bName}`;
-    const nSize = fitSize(ctx, names, F_SERIF_B, 400, 880, 64, 34);
+    const nSize = fitSize(ctx, names, F_SERIF_B, 400, 880, 60, 32);
     setFont(ctx, nSize, F_SERIF_B, 400);
     ctx.fillStyle = C.cream;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(names, 96, 408);
-    // subtitle
-    setFont(ctx, 27, F_SANS, 400);
+    ctx.fillText(names, 96, 402);
+    const meta = `${comp.A.dayMaster.stemHanja}${comp.A.dayMaster.elName} · ${comp.A.dayMaster.title}   ×   ${comp.B.dayMaster.stemHanja}${comp.B.dayMaster.elName} · ${comp.B.dayMaster.title}`;
+    const mSize = fitSize(ctx, meta, F_SANS, 400, 880, 25, 17);
+    setFont(ctx, mSize, F_SANS, 400);
     ctx.fillStyle = C.creamDim;
-    ctx.fillText(`${comp.A.dayMaster.stemHanja}${comp.A.dayMaster.elName} · ${comp.A.dayMaster.title}   ×   ${comp.B.dayMaster.stemHanja}${comp.B.dayMaster.elName} · ${comp.B.dayMaster.title}`, 96, 456);
+    ctx.fillText(meta, 96, 448);
 
-    divider(ctx, 500);
+    divider(ctx, 492);
 
     // score ring
-    const cx = W / 2, cy = 660, R = 128;
+    const cx = W / 2, cy = 612, R = 104;
     ctx.save();
-    ctx.lineWidth = 12;
+    ctx.lineWidth = 10;
     ctx.strokeStyle = 'rgba(247,241,227,0.12)';
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
     const grd = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
@@ -505,81 +508,87 @@ const SajuCard = (() => {
     ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(1, comp.score / 100)));
     ctx.stroke();
     ctx.restore();
-    // small label above number inside ring
-    drawTracked(ctx, '케미 점수', cx, cy - 26, { size: 24, family: F_SANS, weight: 600, color: C.gold, spacing: 3 });
-    setFont(ctx, 136, F_NUM, 600);
+    drawTracked(ctx, '케미 점수', cx, cy - 20, { size: 21, family: F_SANS, weight: 600, color: C.gold, spacing: 3 });
+    setFont(ctx, 106, F_NUM, 600);
     ctx.fillStyle = C.cream;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(String(comp.score), cx, cy + 66);
-    setFont(ctx, 26, F_NUM, 500);
+    ctx.fillText(String(comp.score), cx, cy + 44);
+    setFont(ctx, 22, F_NUM, 500);
     ctx.fillStyle = C.creamFaint;
-    ctx.fillText('/ 100', cx, cy + 106);
+    ctx.fillText('/ 100', cx, cy + 76);
 
     // title (up to 2 lines)
-    let tSize = 56, tLH = 78;
-    for (const sz of [56, 50, 44, 40]) {
+    let tSize = 50;
+    for (const sz of [50, 46, 42, 38, 34]) {
       setFont(ctx, sz, F_SERIF_B, 400);
       const ls = wrapText(ctx, comp.title, 880);
       if (ls.length <= 2) { tSize = sz; break; }
     }
     setFont(ctx, tSize, F_SERIF_B, 400);
     const tLines = wrapText(ctx, comp.title, 880);
-    tLH = Math.round(tSize * 1.36);
+    const tLH = Math.round(tSize * 1.34);
     ctx.fillStyle = C.goldBright;
     ctx.textAlign = 'center';
-    let y = 858;
+    let y = 756;
     tLines.forEach((ln, i) => ctx.fillText(ln, W / 2, y + i * tLH));
-    y = 858 + (tLines.length - 1) * tLH + 52;
+    y = 756 + (tLines.length - 1) * tLH + 46;
 
     // tagline
-    setFont(ctx, 27, F_SANS, 500);
+    const tgSize = fitSize(ctx, comp.tagline, F_SANS, 500, 880, 24, 18);
+    setFont(ctx, tgSize, F_SANS, 500);
     ctx.fillStyle = C.creamDim;
     ctx.fillText(comp.tagline, W / 2, y);
-    y += 40;
+    y += 38;
 
     // one-line panel
-    setFont(ctx, 40, F_SERIF, 400);
-    let oLines = wrapText(ctx, comp.oneLine, 780);
-    if (oLines.length > 3) { setFont(ctx, 36, F_SERIF, 400); oLines = wrapText(ctx, comp.oneLine, 800); }
-    const oLH = 60;
-    const panelH = 96 + oLines.length * oLH;
-    rr(ctx, 84, y, 912, panelH, 30);
+    setFont(ctx, 35, F_SERIF, 400);
+    let oLines = wrapText(ctx, comp.oneLine, 792);
+    if (oLines.length > 3) { setFont(ctx, 32, F_SERIF, 400); oLines = wrapText(ctx, comp.oneLine, 800); }
+    oLines = oLines.slice(0, 3);
+    const oLH = 50;
+    const panelH = 84 + oLines.length * oLH + 14;
+    rr(ctx, 84, y, 912, panelH, 28);
     ctx.fillStyle = 'rgba(232,203,142,0.08)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(232,203,142,0.28)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    drawTracked(ctx, '서로에게 딱 맞는 한 줄', 120, y + 54, { size: 24, family: F_SANS, weight: 600, color: C.gold, spacing: 2.5, align: 'left' });
+    drawTracked(ctx, '서로에게 딱 맞는 한 줄', 118, y + 46, { size: 22, family: F_SANS, weight: 600, color: C.gold, spacing: 2.5, align: 'left' });
     ctx.fillStyle = '#FBF5E8';
     ctx.textAlign = 'left';
-    oLines.forEach((ln, i) => ctx.fillText(ln, 120, y + 118 + i * oLH));
-    y += panelH + 46;
+    oLines.forEach((ln, i) => ctx.fillText(ln, 118, y + 94 + i * oLH));
+    y += panelH + 44;
 
-    // together month + fight points
+    // together month
     const tm = comp.togetherMonths[0];
-    drawTracked(ctx, '2027 같이 터지는 달', 96, y, { size: 24, family: F_SANS, weight: 600, color: C.gold, spacing: 3, align: 'left' });
-    setFont(ctx, 52, F_NUM, 600);
+    drawTracked(ctx, '2027 같이 터지는 달', 96, y, { size: 22, family: F_SANS, weight: 600, color: C.gold, spacing: 3, align: 'left' });
+    setFont(ctx, 46, F_NUM, 600);
     ctx.fillStyle = C.goldBright;
     ctx.textAlign = 'left';
-    ctx.fillText(`${tm.m}월`, 96, y + 64);
+    ctx.fillText(`${tm.m}월`, 96, y + 56);
     setFont(ctx, 23, F_SANS, 500);
     ctx.fillStyle = C.creamDim;
-    const tmLine = wrapText(ctx, `${tm.pillar}월 · ${tm.line.replace(/^\d+월\([^)]*\)\s*—\s*/, '')}`, 690);
-    tmLine.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, 240, y + 36 + i * 32));
-    y += 112;
+    const tmLine = wrapText(ctx, `${tm.pillar}월 · ${tm.line.replace(/^\d+월\([^)]*\)\s*—\s*/, '')}`, 700);
+    tmLine.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, 236, y + 34 + i * 32));
+    y += 98;
 
-    drawTracked(ctx, '싸움 주의 포인트', 96, y, { size: 24, family: F_SANS, weight: 600, color: C.gold, spacing: 3, align: 'left' });
-    y += 44;
-    setFont(ctx, 27, F_SANS, 400);
+    // fight points (max 2 lines each)
+    drawTracked(ctx, '싸움 주의 포인트', 96, y, { size: 22, family: F_SANS, weight: 600, color: C.gold, spacing: 3, align: 'left' });
+    y += 42;
     comp.fights.slice(0, 3).forEach((f, idx) => {
+      setFont(ctx, 24, F_SANS, 400);
+      let ls = wrapText(ctx, f, 790);
+      let clipped = false;
+      if (ls.length > 2) { ls = ls.slice(0, 2); clipped = true; }
+      setFont(ctx, 21, F_NUM, 500);
       ctx.fillStyle = C.vermilion;
       ctx.textAlign = 'left';
-      ctx.fillText('0' + (idx + 1), 96, y + 4);
+      ctx.fillText('0' + (idx + 1), 96, y + 3);
+      setFont(ctx, 24, F_SANS, 400);
       ctx.fillStyle = C.cream;
-      const ls = wrapText(ctx, f, 780);
-      ls.slice(0, 3).forEach((ln, i) => ctx.fillText(ln, 148, y + i * 36));
-      y += ls.slice(0, 3).length * 36 + 14;
+      ls.forEach((ln, i) => ctx.fillText(ln + (clipped && i === ls.length - 1 ? '…' : ''), 148, y + i * 35));
+      y += ls.length * 35 + 13;
     });
 
     footer(ctx, opts.url || 'siwoni743.github.io/kta-scoreboard/2027/', '2027 丁未年 · 신년 궁합');

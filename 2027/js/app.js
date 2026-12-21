@@ -123,7 +123,7 @@
           <p class="hero-note">1분이면 충분해요 · 가입 없이 바로 · 무료</p>
         </div>
         <div class="teaser-grid">
-          <div class="teaser reveal"><span class="teaser-ico">丁</span><div><div class="teaser-t">2027 한 줄 스포일러</div><div class="teaser-s">정미년, 나에게 오는 기운과 키워드 3</div></div></div>
+          <div class="teaser reveal"><span class="teaser-ico">丁</span><div><div class="teaser-t">2027 한 줄 스포일러</div><div class="teaser-s">정미년의 기운과 키워드 3</div></div></div>
           <div class="teaser reveal" style="--d:80ms"><span class="teaser-ico">未</span><div><div class="teaser-t">월별 운세 흐름</div><div class="teaser-s">대박 나는 달 · 조심할 달 한눈에</div></div></div>
           <div class="teaser reveal" style="--d:160ms"><span class="teaser-ico">緣</span><div><div class="teaser-t">둘이 보는 2027 궁합</div><div class="teaser-s">초대 링크 하나로 우리 둘의 케미 점수</div></div></div>
         </div>

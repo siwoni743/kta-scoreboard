@@ -125,10 +125,10 @@ const Saju = (() => {
   ];
 
   const SECRET_OPPORTUNITY = [
-    '배움·자격증·새 프로젝트처럼 "아직 준비 안 됐어"라며 미뤄 둔 일',
+    '배움·자격증·새 프로젝트',
     '무대·발표·SNS처럼 사람들 앞에 서는 일',
     '계약·부동산·안정적인 수입처럼 발밑을 단단히 해 주는 일',
-    '정리·정산·규칙 만들기처럼 어질러진 것을 한 번에 매듭짓는 일',
+    '정리·정산·규칙 만들기처럼 어질러진 것을 매듭짓는 일',
     '네트워크·해외·이동처럼 낯선 곳에서 이어지는 인연'
   ];
 
@@ -757,7 +757,7 @@ const Saju = (() => {
     } else {
       secretPeople = `에너지를 빼가는 사람은 늘 바빠 보이는 사람이 아니라, 당신이 거절 못 하는 사람이에요. ${worstM}월엔 부탁을 하루 뒤에 답해도 괜찮아요. 반대로 ${bestM}월에 먼저 연락 온 사람은 놓치지 마세요.`;
     }
-    const secretChance = `가장 부족한 기운은 '${EL_NAME[elMin]}' — ${bestM}월, ${SECRET_OPPORTUNITY[elMin]}에서 숨은 기회가 와요. "아직 준비 안 됐어"라며 미뤄 둔 그 일, 올해는 한 번 시도해 볼 만해요.`;
+    const secretChance = `가장 부족한 기운은 '${EL_NAME[elMin]}' — ${bestM}월, ${SECRET_OPPORTUNITY[elMin]}에서 숨은 기회가 와요. "아직 준비 안 됐어"라며 미뤄 둔 일일수록 올해는 한 번 시도해 볼 만해요.`;
     const secret = { people: secretPeople, chance: secretChance };
 
     const overall = Math.round(clamp((wealth * 0.28 + love * 0.24 + achieve * 0.28 + health * 0.2) + 4 + relSum * 0.22 + (r2() * 2 - 1) * 1.5, 46, 98));
@@ -906,19 +906,19 @@ const Saju = (() => {
 
     // 싸움 주의 포인트
     const fights = [];
-    if (rel === 'generates') fights.push(`${pa('이')} ${pb('을')} 챙겨 주는 그림이 자연스러워요. 다만 ${pa('이')} 한쪽으로만 쏟다 지칠 수 있으니, ${pb('은')} 고마움을 말로 표현하는 게 이 관계의 숨은 루틴!`);
-    else if (rel === 'generated') fights.push(`${pb('이')} ${pa('을')} 챙겨 주는 그림이 자연스러워요. 다만 ${pb('이')} 한쪽으로만 쏟다 지칠 수 있으니, ${pa('은')} 고마움을 말로 표현하는 게 이 관계의 숨은 루틴!`);
-    else if (rel === 'same') fights.push(`둘 다 자기 방식이 옳다고 믿는 같은 결이에요. 양보를 기다리다 둘 다 삐질 수 있으니, 먼저 한 발 내딛는 쪽이 오늘의 승자!`);
-    else fights.push(`서로의 방식이 정반대라 "왜 저렇게 해?"가 튀어나오기 쉬워요. 결론보다 이유를 먼저 물어보면 싸움의 8할이 사라져요.`);
+    if (rel === 'generates') fights.push(`${pa('이')} ${pb('을')} 챙겨 주는 그림이 자연스러워요. 다만 ${pa('이')} 지칠 수 있으니, ${pb('은')} 고마움을 말로 표현해 주세요.`);
+    else if (rel === 'generated') fights.push(`${pb('이')} ${pa('을')} 챙겨 주는 그림이 자연스러워요. 다만 ${pb('이')} 지칠 수 있으니, ${pa('은')} 고마움을 말로 표현해 주세요.`);
+    else if (rel === 'same') fights.push(`둘 다 자기 방식이 옳다고 믿는 같은 결. 양보를 기다리다 둘 다 삐질 수 있어요.`);
+    else fights.push(`서로의 방식이 정반대라 "왜 저렇게 해?"가 튀어나오기 쉬워요. 이유를 먼저 물어보면 싸움의 8할이 사라져요.`);
 
-    if (dayRel.type === '冲') fights.push(`${lowM.m}월엔 약속 시간·연락 텀 같은 사소한 것에서 불씨가 붙어요. 그 달엔 중요한 대화를 살짝 미루는 것도 전략이에요.`);
-    else if (dayRel.type === '刑') fights.push(`서운한 걸 말하지 않고 쌓아 두면 어느 날 한꺼번에 터져요. 일주일에 한 번 "솔직 리뷰 타임"을 가져 보는 게 어때요?`);
-    else if (dayRel.type === '害') fights.push(`말 한마디가 엉뚱하게 꽂히는 순간이 있어요. "나는 이렇게 들렸어"라고 감정 대신 사실로 말하면 오해가 금방 풀려요.`);
-    else if (dayRel.type === '六合' || dayRel.type === '三合') fights.push(`너무 가까워져 서로의 사생활을 잊지 않도록 주의! 각자만의 시간을 존중해 주는 것도 케미의 일부예요.`);
+    if (dayRel.type === '冲') fights.push(`${lowM.m}월엔 약속 시간·연락 텀 같은 사소한 것에서 불씨가 붙어요. 중요한 대화는 그 달을 피해 보세요.`);
+    else if (dayRel.type === '刑') fights.push(`서운한 걸 쌓아 두면 한꺼번에 터져요. 일주일에 한 번 "솔직 리뷰 타임"을 가져 보세요.`);
+    else if (dayRel.type === '害') fights.push(`말 한마디가 엉뚱하게 꽂히는 순간이 있어요. 감정 대신 사실로 말하면 오해가 금방 풀려요.`);
+    else if (dayRel.type === '六合' || dayRel.type === '三合') fights.push(`너무 가까워져 서로의 사생활을 잊지 않도록 주의! 각자만의 시간도 케미의 일부예요.`);
     else if (dayRel.type === 'same') fights.push(`비슷한 고집이 만나면 양보가 사라져요. 작은 결정은 번갈아 양보하는 규칙 하나면 충분해요.`);
-    else fights.push(`표현 방식이 달라 "알고 보니 서운했던 일"이 생길 수 있어요. 짧게라도 하루 한 번 안부 체크하는 습관이 관계를 지켜요.`);
+    else fights.push(`표현 방식이 달라 서운한 일이 생길 수 있어요. 하루 한 번 안부 체크가 관계를 지켜요.`);
 
-    fights.push(`2027년 未토 기운으로 둘 다 현실·돈 이야기에 민감해질 수 있어요. 계획과 지출 규칙은 미리 말로 정해 두면 안전!`);
+    fights.push(`2027년 未토 기운으로 둘 다 돈·현실 이야기에 민감해져요. 지출 규칙은 미리 정해 두면 안전!`);
 
     // 서로에게 딱 맞는 한 줄
     const aImg = DAY_MASTERS[A.dayMaster.stem].title.replace(/^(봄날의|유연한|한낮의|어둠을 밝히는|흔들림 없는|생명을 키우는|단단한|빛나는|막힘없는|봄을 깨우는)\s*/, '');
