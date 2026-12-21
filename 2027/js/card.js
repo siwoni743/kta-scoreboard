@@ -22,7 +22,7 @@ const SajuCard = (() => {
     navy: '#080D1C'
   };
 
-  const SAMPLE = '2027 정미년 신년 사주 궁합 재물운 연애운 성취 학업운 건강운 丁未 木火土金水 1월 12월 가나다라마바사 #·×';
+  const SAMPLE = '2027 신년 사주 궁합 돈운 연애운 공부 일운 건강운 나무 불 흙 쇠 물 1월 12월 가나다라마바사 #·×';
 
   async function ensureFonts() {
     if (!document.fonts || !document.fonts.load) return;
@@ -303,15 +303,12 @@ const SajuCard = (() => {
     const rowH = 44, barH = 12;
     report.elements.items.forEach((el, i) => {
       const cy = y + i * rowH + rowH / 2;
-      // hanja
-      setFont(ctx, 27, F_SERIF_B, 400);
+      // 쉬운 이름 (나무 · 불 · 흙 · 쇠 · 물)
+      setFont(ctx, 26, F_SANS, 700);
       ctx.fillStyle = el.color;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(el.hanja, x, cy);
-      setFont(ctx, 19, F_SANS, 500);
-      ctx.fillStyle = C.creamDim;
-      ctx.fillText(el.key, x + 38, cy + 1);
+      ctx.fillText(el.easy || el.key, x, cy + 1);
       // track
       const bx = x + 86, bw = w - 86 - 96;
       rr(ctx, bx, cy - barH / 2, bw, barH, barH / 2);
@@ -331,7 +328,7 @@ const SajuCard = (() => {
   }
 
   function footer(ctx, url, brand) {
-    drawTracked(ctx, brand || '2027 丁未年 · 신년 사주', W / 2, 1738, { size: 25, family: F_SANS, weight: 500, color: C.goldDim, spacing: 3 });
+    drawTracked(ctx, brand || '2027 신년 운세', W / 2, 1738, { size: 25, family: F_SANS, weight: 500, color: C.goldDim, spacing: 3 });
     drawTracked(ctx, url, W / 2, 1790, { size: 27, family: F_NUM, weight: 500, color: C.creamDim, spacing: 0.6 });
     drawTracked(ctx, '재미로 보는 2027 신년 운세', W / 2, 1832, { size: 21, family: F_SANS, weight: 400, color: 'rgba(247,241,227,0.32)', spacing: 1.5 });
   }
@@ -345,7 +342,7 @@ const SajuCard = (() => {
     ctx.textBaseline = 'alphabetic';
     ctx.fillText('2027', 96, 262);
     // small year subtitle
-    drawTracked(ctx, subtitle || '정미년 · 붉은 양의 해', 100, 306, { size: 25, family: F_SANS, weight: 500, color: C.creamDim, spacing: 2.5, align: 'left' });
+    drawTracked(ctx, subtitle || '2027년 신년 운세', 100, 306, { size: 25, family: F_SANS, weight: 500, color: C.creamDim, spacing: 2.5, align: 'left' });
     seal(ctx, 812, 162, 118, sealTop, sealBottom);
     sparkle(ctx, 780, 150, 10, 'rgba(246,226,182,0.8)');
     sparkle(ctx, 956, 310, 7, 'rgba(246,226,182,0.55)');
@@ -389,7 +386,7 @@ const SajuCard = (() => {
   function drawSymbolCaption(ctx, stem, cx, y, size) {
     if (typeof SajuSymbols === 'undefined') return;
     const inf = SajuSymbols.info(stem);
-    drawTracked(ctx, `${inf.hanja} · ${inf.name}`, cx, y, { size: size || 21, family: F_SANS, weight: 600, color: C.gold, spacing: 2.2 });
+    drawTracked(ctx, `${inf.name} 타입`, cx, y, { size: size || 21, family: F_SANS, weight: 600, color: C.gold, spacing: 2.2 });
   }
 
   /* ===================== 싱글 카드 ===================== */
@@ -399,11 +396,11 @@ const SajuCard = (() => {
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
     drawBG(ctx, report.seed || 2027);
-    drawTop(ctx, '2 0 2 7   신 년   사 주', '丁', '未');
+    drawTop(ctx, '2 0 2 7   신 년   사 주', '大', '吉');
     drawEmblem(ctx, report.dayMaster.stem, 600, 222, 86);
     drawSymbolCaption(ctx, report.dayMaster.stem, 600, 342, 22);
 
-    const nameText = report.name + '님의 정미년';
+    const nameText = report.name + '님의 2027 운세';
     const nameSize = fitSize(ctx, nameText, F_SERIF_B, 400, 880, 68, 40);
     setFont(ctx, nameSize, F_SERIF_B, 400);
     ctx.fillStyle = C.cream;
@@ -411,7 +408,7 @@ const SajuCard = (() => {
     ctx.textBaseline = 'alphabetic';
     ctx.fillText(nameText, 96, 412);
 
-    const meta = `${report.calendar === 'lunar' ? '음력 ' + report.lunarText + ' · 양력 ' : ''}${report.solarText} · ${report.timeText} · 일간 ${report.dayMaster.stemHanja}${report.dayMaster.elName} · ${report.dayMaster.title}`;
+    const meta = `${report.calendar === 'lunar' ? '음력 ' + report.lunarText + ' · 양력 ' : ''}${report.solarText} · ${report.timeText} · ${report.dayMaster.easyTitle}`;
     const metaSize = fitSize(ctx, meta, F_SANS, 400, 880, 27, 19);
     setFont(ctx, metaSize, F_SANS, 400);
     ctx.fillStyle = C.creamDim;
@@ -452,7 +449,7 @@ const SajuCard = (() => {
     ctx.lineWidth = 1.5;
     ctx.stroke();
     const cats = [report.scores.wealth, report.scores.love, report.scores.achieve, report.scores.health];
-    const cardLabels = ['재물운', '연애운', '성취·학업운', '건강운'];
+    const cardLabels = ['돈운', '연애운', '공부·일운', '건강운'];
     cats.forEach((c, i) => {
       const colX = 84 + 912 * (i + 0.5) / 4;
       if (i > 0) {
@@ -471,7 +468,7 @@ const SajuCard = (() => {
     y += panelH + 50;
 
     // elements
-    drawTracked(ctx, '오행 밸런스', 96, y, { size: 24, family: F_SANS, weight: 600, color: C.gold, spacing: 3, align: 'left' });
+    drawTracked(ctx, '내 에너지 비율 (나무·불·흙·쇠·물)', 96, y, { size: 24, family: F_SANS, weight: 600, color: C.gold, spacing: 2, align: 'left' });
     const elBottom = elementBars(ctx, report, 96, y + 22, 888);
     y = elBottom + 46;
 
@@ -507,7 +504,7 @@ const SajuCard = (() => {
     setFont(ctx, 32, F_SANS, 600); ctx.fillStyle = C.cream;
     ctx.fillText(`${report.lucky.color} · ${report.lucky.number}`, 738, y + 103);
 
-    footer(ctx, opts.url || 'siwoni743.github.io/kta-scoreboard/2027/', '2027 丁未年 · 신년 사주 · 궁합');
+    footer(ctx, opts.url || 'siwoni743.github.io/kta-scoreboard/2027/', '2027 신년 사주 · 궁합');
     return canvas;
   }
 
@@ -538,7 +535,7 @@ const SajuCard = (() => {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillText(names, 96, 402);
-    const meta = `${comp.A.dayMaster.stemHanja}${comp.A.dayMaster.elName} · ${comp.A.dayMaster.title}   ×   ${comp.B.dayMaster.stemHanja}${comp.B.dayMaster.elName} · ${comp.B.dayMaster.title}`;
+    const meta = `${comp.A.dayMaster.easyTitle}   ×   ${comp.B.dayMaster.easyTitle}`;
     const mSize = fitSize(ctx, meta, F_SANS, 400, 880, 25, 17);
     setFont(ctx, mSize, F_SANS, 400);
     ctx.fillStyle = C.creamDim;
@@ -622,7 +619,7 @@ const SajuCard = (() => {
     ctx.fillText(`${tm.m}월`, 96, y + 56);
     setFont(ctx, 23, F_SANS, 500);
     ctx.fillStyle = C.creamDim;
-    const tmLine = wrapText(ctx, `${tm.pillar}월 · ${tm.line.replace(/^\d+월\([^)]*\)\s*—\s*/, '')}`, 700);
+    const tmLine = wrapText(ctx, tm.line.replace(/^\d+월(\([^)]*\))?\s*—\s*/, ''), 700);
     tmLine.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, 236, y + 34 + i * 32));
     y += 98;
 
@@ -645,7 +642,7 @@ const SajuCard = (() => {
     });
 
     if (y < 1620) divider(ctx, 1692);
-    footer(ctx, opts.url || 'siwoni743.github.io/kta-scoreboard/2027/', '2027 丁未年 · 신년 궁합');
+    footer(ctx, opts.url || 'siwoni743.github.io/kta-scoreboard/2027/', '2027 신년 궁합');
     return canvas;
   }
 
@@ -690,7 +687,7 @@ const SajuCard = (() => {
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
     drawBG(ctx, (res.seed % 100000) + 11);
-    drawTop(ctx, '2 0 2 7   이 름   천 생 연 분', '天', '分', '한글 획수 · 이름 궁합');
+    drawTop(ctx, '2 0 2 7   이 름   천 생 연 분', '天', '分', '이름만으로 보는 천생연분');
 
     // 두 이름의 물상 엠블럼
     drawEmblem(ctx, res.a.stem, 506, 220, 66);
@@ -776,18 +773,18 @@ const SajuCard = (() => {
     oLines.forEach((ln, i) => ctx.fillText(ln, 118, y + 86 + i * oLH));
     y += panelH + 42;
 
-    // 이름점 숫자 피라미드
-    drawTracked(ctx, '이름점 숫자 피라미드', 96, y, { size: 22, family: F_SANS, weight: 600, color: C.gold, spacing: 2.6, align: 'left' });
+    // 이름 숫자 피라미드
+    drawTracked(ctx, '이름 숫자 피라미드', 96, y, { size: 22, family: F_SANS, weight: 600, color: C.gold, spacing: 2.6, align: 'left' });
     y = drawPyramidCanvas(ctx, res.rows, W / 2, y + 16);
     y += 22;
 
-    // 2027 운명 키워드
+    // 2027 우리 이름 키워드
     if (y < 1640) {
-      drawTracked(ctx, '2027 두 이름 운명 키워드', 96, y, { size: 22, family: F_SANS, weight: 600, color: C.gold, spacing: 2.6, align: 'left' });
+      drawTracked(ctx, '2027년 우리 이름 키워드', 96, y, { size: 22, family: F_SANS, weight: 600, color: C.gold, spacing: 2.6, align: 'left' });
       pillRow(ctx, res.keywords, 96, y + 16, 888);
     }
 
-    footer(ctx, opts.url || 'siwoni743.github.io/kta-scoreboard/2027/', '2027 丁未年 · 이름 천생연분');
+    footer(ctx, opts.url || 'siwoni743.github.io/kta-scoreboard/2027/', '2027 이름 천생연분');
     return canvas;
   }
 

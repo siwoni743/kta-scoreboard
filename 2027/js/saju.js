@@ -38,99 +38,134 @@ const Saju = (() => {
   ];
 
   const ELS = [
-    { key: '목', hanja: '木', color: '#72B08F', label: '성장 · 기획 · 시작' },
-    { key: '화', hanja: '火', color: '#E86A4C', label: '열정 · 표현 · 확산' },
-    { key: '토', hanja: '土', color: '#D6AC6C', label: '안정 · 중재 · 현실' },
-    { key: '금', hanja: '金', color: '#DCD5C3', label: '결단 · 정리 · 규칙' },
-    { key: '수', hanja: '水', color: '#7595DA', label: '지혜 · 유연 · 소통' }
+    { key: '목', easy: '나무', hanja: '木', color: '#72B08F', label: '성장 · 시작', tip: '새로운 걸 시작하는 힘' },
+    { key: '화', easy: '불', hanja: '火', color: '#E86A4C', label: '열정 · 표현', tip: '열정과 표현을 키우는 힘' },
+    { key: '토', easy: '흙', hanja: '土', color: '#D6AC6C', label: '안정 · 중심', tip: '중심을 잡아 주는 안정의 힘' },
+    { key: '금', easy: '쇠', hanja: '金', color: '#DCD5C3', label: '결단 · 정리', tip: '결단하고 정리하는 힘' },
+    { key: '수', easy: '물', hanja: '水', color: '#7595DA', label: '지혜 · 유연', tip: '지혜롭게 유연하게 흐르는 힘' }
   ];
 
   const EL_NAME = ['목', '화', '토', '금', '수'];
   const EL_IDX = { 목: 0, 화: 1, 토: 2, 금: 3, 수: 4 };
+  // 한자·오행 용어 대신 쓰는 쉬운 말
+  const EL_EASY = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
+  const EL_MANY_TIP = {
+    목: '나무 기운이 많아서 새로운 걸 시작하는 힘이 넘쳐요',
+    화: '불 기운이 많아서 열정과 표현력이 넘쳐요',
+    토: '흙 기운이 많아서 마음이 든든하고 믿음직해요',
+    금: '쇠 기운이 많아서 결단이 빠르고 정리를 잘해요',
+    수: '물 기운이 많아서 생각이 깊고 유연해요'
+  };
+  const EL_LACK_TIP = {
+    목: '나무 기운을 채우면 새로운 걸 시작할 용기가 생겨요',
+    화: '불 기운을 채우면 열정과 표현력이 올라가요',
+    토: '흙 기운을 채우면 마음이 한결 편안해져요',
+    금: '쇠 기운을 채우면 결단력이 생겨요',
+    수: '물 기운을 채우면 머리가 맑아지고 유연해져요'
+  };
 
-  // 10천간 별 상(象)
+  // 10천간 별 상(象) — 쉽게 말한 성격 이름이 앞, 원래 이름(title)은 보조
   const DAY_MASTERS = [
     {
-      title: '봄날의 큰 나무', emoji: '🌳', tag: '리더십 · 성장 · 추진력',
-      desc: '하늘을 향해 곧게 뻗는 나무처럼, 목표를 정하면 물러서지 않는 사람. 그늘을 내어주는 넉넉함이 함께 있어요.'
+      title: '봄날의 큰 나무', easyTitle: '큰 나무 같은 성격', nick: '큰 나무', like: '큰 나무처럼 든든한',
+      emoji: '🌳', tag: '리더십 · 성장 · 추진력',
+      desc: '하늘을 향해 쭉 뻗는 나무처럼, 마음먹으면 끝까지 밀고 나가는 타입이에요. 친구한테 그늘을 나눠 주는 넉넉함도 있어요.'
     },
     {
-      title: '유연한 꽃과 덩굴', emoji: '🌿', tag: '섬세함 · 적응력 · 매력',
-      desc: '바람이 불면 몸을 낮추고 결국엔 꽃을 피우는 덩굴처럼, 부드러움 속에 단단한 생명력을 가졌어요.'
+      title: '유연한 꽃과 덩굴', easyTitle: '꽃과 덩굴 같은 성격', nick: '꽃과 덩굴', like: '꽃처럼 부드러운',
+      emoji: '🌿', tag: '섬세함 · 적응력 · 매력',
+      desc: '바람이 불면 살짝 몸을 낮췄다가 결국엔 꽃을 피우는 덩굴처럼, 부드러운데 속은 단단한 타입이에요.'
     },
     {
-      title: '한낮의 태양', emoji: '☀️', tag: '열정 · 표현 · 밝음',
-      desc: '어디에 있든 시선을 끄는 존재감. 감정이 정직하고, 주변 사람의 하루를 환하게 데워 주는 사람이에요.'
+      title: '한낮의 태양', easyTitle: '태양 같은 성격', nick: '태양', like: '태양처럼 밝은',
+      emoji: '☀️', tag: '열정 · 표현 · 밝음',
+      desc: '어디에 있든 눈에 띄는 타입이에요. 기분이 얼굴에 그대로 나오고, 주위 사람 기분까지 환하게 만들어 줘요.'
     },
     {
-      title: '어둠을 밝히는 촛불', emoji: '🕯️', tag: '감성 · 집중 · 따뜻함',
-      desc: '작지만 깊고 오래 빛나는 불빛처럼, 좋아하는 것에 집중하고 소중한 사람 곁을 조용히 밝혀 줘요.'
+      title: '어둠을 밝히는 촛불', easyTitle: '촛불 같은 성격', nick: '촛불', like: '촛불처럼 따뜻한',
+      emoji: '🕯️', tag: '감성 · 집중 · 따뜻함',
+      desc: '작지만 오래 빛나는 촛불처럼, 좋아하는 것에 푹 빠지고 소중한 사람 곁을 조용히 밝혀 주는 타입이에요.'
     },
     {
-      title: '흔들림 없는 큰 산', emoji: '⛰️', tag: '안정 · 신뢰 · 포용',
-      desc: '쉽게 흔들리지 않는 묵직함의 소유자. 힘들 때 곁에 있으면 왠지 다 잘될 것 같은 사람이에요.'
+      title: '흔들림 없는 큰 산', easyTitle: '큰 산 같은 성격', nick: '큰 산', like: '큰 산처럼 믿음직한',
+      emoji: '⛰️', tag: '안정 · 신뢰 · 포용',
+      desc: '쉽게 흔들리지 않는 든든한 타입이에요. 힘든 일이 있어도 곁에 있으면 왠지 다 잘될 것 같은 기분이 들어요.'
     },
     {
-      title: '생명을 키우는 논밭', emoji: '🌾', tag: '배려 · 현실감 · 섬세함',
-      desc: '무엇이든 심으면 자라게 하는 기름진 흙처럼, 주변을 조용히 살피고 챙기는 다정한 사람이에요.'
+      title: '생명을 키우는 논밭', easyTitle: '논밭 같은 성격', nick: '논밭', like: '논밭처럼 넉넉한',
+      emoji: '🌾', tag: '배려 · 현실감 · 섬세함',
+      desc: '무엇이든 심으면 잘 자라게 해 주는 기름진 흙처럼, 주변을 조용히 살피고 챙겨 주는 다정한 타입이에요.'
     },
     {
-      title: '단단한 명검', emoji: '⚔️', tag: '결단 · 의리 · 추진력',
-      desc: '한 번 마음먹으면 칼처럼 곧게 나아가는 사람. 옳고 그름이 분명하고, 한번 정든 사람은 끝까지 챙겨요.'
+      title: '단단한 명검', easyTitle: '강철 검 같은 성격', nick: '강철 검', like: '강철 검처럼 의리 있는',
+      emoji: '⚔️', tag: '결단 · 의리 · 추진력',
+      desc: '한 번 마음먹으면 칼처럼 곧게 나가는 타입이에요. 옳고 그름이 분명하고, 한번 정든 사람은 끝까지 챙겨요.'
     },
     {
-      title: '빛나는 보석', emoji: '💎', tag: '세련됨 · 직관 · 완벽',
-      desc: '빛을 머금은 원석처럼 감각이 예민하고 미감이 뛰어난 사람. 완벽을 향한 고집이 매력이에요.'
+      title: '빛나는 보석', easyTitle: '보석 같은 성격', nick: '보석', like: '보석처럼 빛나는',
+      emoji: '💎', tag: '세련됨 · 직관 · 완벽',
+      desc: '빛을 머금은 원석처럼 감각이 예민하고 보는 눈이 좋은 타입이에요. 완벽을 향한 고집이 오히려 매력이에요.'
     },
     {
-      title: '막힘없는 큰 바다', emoji: '🌊', tag: '큰 그림 · 지혜 · 자유',
-      desc: '작은 일에 얽매이지 않고 크게 흐르는 사람. 생각의 깊이가 있고 어디서든 길을 찾아내요.'
+      title: '막힘없는 큰 바다', easyTitle: '큰 바다 같은 성격', nick: '큰 바다', like: '큰 바다처럼 시원한',
+      emoji: '🌊', tag: '큰 그림 · 지혜 · 자유',
+      desc: '작은 일에 얽매이지 않고 크게 흐르는 타입이에요. 생각이 깊고, 어디서든 길을 찾아내요.'
     },
     {
-      title: '봄을 깨우는 이슬비', emoji: '🌧️', tag: '공감 · 상상력 · 잔잔함',
-      desc: '조용히 내려와 세상을 적시는 이슬비처럼, 사람의 마음을 잘 읽고 상상력이 풍부한 사람이에요.'
+      title: '봄을 깨우는 이슬비', easyTitle: '봄비 같은 성격', nick: '봄비', like: '봄비처럼 다정한',
+      emoji: '🌧️', tag: '공감 · 상상력 · 잔잔함',
+      desc: '조용히 내려와 세상을 촉촉하게 적시는 봄비처럼, 사람 마음을 잘 알아주고 상상력이 풍부한 타입이에요.'
     }
   ];
 
+  // 2027년 기운을 십신(비견·편재…) 대신 쉬운 말로
   const TEN_GOD_2027 = {
-    '비견': '나와 같은 기운이 힘을 보태는 해 — 내 편이 늘고 주도권이 커져요.',
-    '겁재': '경쟁과 속도가 붙는 해 — 쟁취할 기회와 지출이 함께 찾아와요.',
-    '식신': '재능이 밥이 되는 해 — 표현하고 만들수록 복이 따라와요.',
-    '상관': '톡톡 튀는 재치가 빛을 내는 해 — 다만 말이 칼이 되지 않게만.',
-    '편재': '뜻밖의 횡재와 큰 지출이 공존하는 해 — 넓게 보고 빠르게 잡아요.',
-    '정재': '성실한 수입이 차곡차곡 쌓이는 해 — 꾸준함이 최고의 재테크예요.',
-    '편관': '압박과 책임이 나를 단련하는 해 — 부딪혀 보면 오히려 강해져요.',
-    '정관': '규칙과 평가 속에서 인정받는 해 — 성실함이 곧 스펙이 돼요.',
-    '편인': '남다른 직관과 아이디어가 열리는 해 — 생각이 너무 깊어지지만 않게.',
-    '정인': '배움과 귀인이 따르는 해 — 문서·자격·합격에 유리해요.'
+    '비견': { label: '내 편이 늘어나는 해', desc: '친구와 같이 하면 일이 두 배로 잘 풀리고, 내가 앞장설 기회도 많아져요.' },
+    '겁재': { label: '승부욕이 타오르는 해', desc: '빨리 움직이는 만큼 기회도 빨리 와요. 다만 쓸 돈도 같이 늘어나니 충동 결제만 조심!' },
+    '식신': { label: '재능이 돈이 되는 해', desc: '표현하고 만들수록 좋은 일이 생겨요. 좋아하는 걸 SNS에 올리거나 직접 만들어 보면 복이 따라와요.' },
+    '상관': { label: '재치가 빛나는 해', desc: '톡톡 튀는 아이디어와 말솜씨가 빛나요. 다만 농담이 너무 세면 상처가 될 수 있으니 말조심만!' },
+    '편재': { label: '뜻밖의 행운이 오는 해', desc: '계획에 없던 행운이나 기회가 툭 들어와요. 크게 쓰는 돈도 같이 늘 수 있으니 지갑은 단단히!' },
+    '정재': { label: '차곡차곡 모으는 해', desc: '꾸준히 번 돈이 소소하게 쌓이는 해예요. 작은 아르바이트나 용돈 관리가 최고의 재테크!' },
+    '편관': { label: '도전이 나를 키우는 해', desc: '압박과 책임감이 커지지만, 부딪혀 보면 한 단계 더 단단해져요. 힘든 만큼 실력도 늘어요.' },
+    '정관': { label: '인정받는 해', desc: '규칙을 지키고 성실하게 하면 주변에서 인정받아요. 학교생활이나 시험에 좋은 해예요.' },
+    '편인': { label: '직관이 트이는 해', desc: '남들이 생각 못 한 아이디어가 톡톡 튀어나와요. 다만 생각이 너무 많아지면 밤잠이 달아날 수 있어요.' },
+    '정인': { label: '배움이 따르는 해', desc: '배움과 좋은 스승, 내 편이 따라와요. 시험·자격증·공부에 특히 좋은 해예요.' }
   };
 
   const TEN_GOD_SHORT = {
-    '비견': '함께', '겁재': '경쟁', '식신': '표현', '상관': '재치',
-    '편재': '행운', '정재': '성실', '편관': '도전', '정관': '인정',
+    '비견': '내 편', '겁재': '승부욕', '식신': '재능', '상관': '재치',
+    '편재': '뜻밖의 행운', '정재': '차곡차곡', '편관': '도전', '정관': '인정',
     '편인': '직관', '정인': '배움'
   };
 
   const LUCKY = [
-    { color: '세이지 그린', hex: '#6FA98B', number: 3, direction: '동쪽',
+    { color: '초록색', hex: '#6FA98B', number: 3, direction: '동쪽',
       action: '아침에 창문 열고 햇살 5분 쬐기 · 책상 위에 화분 하나 들이기', item: '초록색 소품' },
-    { color: '버밀리언 레드', hex: '#E2603F', number: 2, direction: '남쪽',
+    { color: '빨간색', hex: '#E2603F', number: 2, direction: '남쪽',
       action: '좋아하는 사람에게 먼저 안부 보내기 · 붉은색 소품 하나 챙기기', item: '붉은색 립밤·양말' },
-    { color: '샴페인 베이지', hex: '#D9B77A', number: 5, direction: '남서쪽',
+    { color: '베이지색', hex: '#D9B77A', number: 5, direction: '남서쪽',
       action: '방 한쪽 비우기 · 미뤄 둔 일 하나를 오늘 안에 끝내기', item: '베이지색 노트' },
-    { color: '펄 아이보리', hex: '#EDE6D6', number: 4, direction: '서쪽',
+    { color: '아이보리색', hex: '#EDE6D6', number: 4, direction: '서쪽',
       action: '안 쓰는 물건 세 가지 정리하기 · 흰색·실버 소품 매치하기', item: '실버 액세서리' },
-    { color: '미드나잇 블루', hex: '#5B7BD5', number: 1, direction: '북쪽',
+    { color: '파란색', hex: '#5B7BD5', number: 1, direction: '북쪽',
       action: '잠들기 전 물 한 잔 마시기 · 내일 할 일 세 줄 적어 두기', item: '파란색 필통·파우치' }
   ];
 
   const SECRET_OPPORTUNITY = [
-    '배움·자격증·새 프로젝트',
-    '무대·발표·SNS처럼 사람들 앞에 서는 일',
-    '계약·부동산·안정적인 수입처럼 발밑을 단단히 해 주는 일',
-    '정리·정산·규칙 만들기처럼 어질러진 것을 매듭짓는 일',
-    '네트워크·해외·이동처럼 낯선 곳에서 이어지는 인연'
+    '새로 시작하는 공부·자격증·프로젝트',
+    '무대·발표·SNS처럼 사람들 앞에 나서는 일',
+    '아르바이트·용돈 관리처럼 기반을 단단히 다지는 일',
+    '방 정리·가계부·할 일 정리처럼 어질러진 걸 끝내는 일',
+    '새 친구·모임·여행처럼 낯선 곳에서 이어지는 인연'
   ];
+
+  const TALISMAN = {
+    목: '망설이면 3일 안에 Go! 일단 시작하면 이겨요',
+    화: '먼저 웃고 먼저 연락하면 내 편이 늘어요',
+    토: '천천히 가도 괜찮아요. 꾸준함이 이겨요',
+    금: '정리 한 번이 운을 불러요. 미뤄 둔 1개 끝내기!',
+    수: '생각보다 한 박자 빠른 연락이 복을 불러요'
+  };
 
   /* ---------- 유틸 ---------- */
   const mod = (n, m) => ((n % m) + m) % m;
@@ -487,47 +522,47 @@ const Saju = (() => {
   function buildFortuneTexts(ctx) {
     const { scores, bestM, worstM, lucky, fav, ten, hasTime } = ctx;
     const best = bestM + '월', worst = worstM + '월';
-    const luckEl = EL_NAME[fav.primary];
+    const luckEl = EL_EASY[EL_NAME[fav.primary]];
     const texts = {};
 
-    // 재물운
+    // 돈운
     const wb = scoreBand(scores.wealth);
     texts.wealth = [
-      `지갑에 지퍼를 하나 더 달고 싶은 해예요. 계획에 없던 지출이 스쳐 지나가니 큰 결제는 하루만 재고 뒤에 결정하기. ${worst}만 지나면 숨통이 트여요.`,
-      `큰 횡재보다 알뜰한 승부가 어울리는 해. 작은 부수입과 절약이 차곡차곡 쌓여요. ${lucky.color} 소품 하나가 지갑의 문을 열어 줄지도 몰라요.`,
-      `들어오는 길은 넓고 나가는 길은 좁아지는 해. ${best} 전후로 뜻밖의 수입이나 거래 기회가 찾아와요. 충동 결제만 참으면 연말 잔고가 스스로를 칭찬합니다.`,
-      `${best}에 지갑의 문이 활짝 열리는 해! 미뤄 둔 정산·용돈·거래에서 기분 좋은 소식이 따라와요. 욕심내지만 않으면 연말에 웃는 얼굴로 통장을 확인할 수 있어요.`
+      `올해는 지출이 자꾸 새어 나가요. 갖고 싶은 게 생기면 하루만 재고 다시 결정하기! ${worst}만 지나면 숨통이 트여요.`,
+      `큰 횡재보다는 아낀 사람이 이기는 해예요. 용돈·아르바이트비를 나눠서 쓰면 차곡차곡 쌓여요. ${lucky.color} 소품 하나가 팁을 불러 줄지도 몰라요.`,
+      `들어오는 돈은 늘고 나가는 돈은 줄어드는 해예요. ${best}월쯤 뜻밖의 수입이나 좋은 거래가 들어와요. 충동 결제만 참으면 연말에 통장을 보며 뿌듯해져요.`,
+      `${best}월엔 지갑이 활짝 열려요! 미뤄 뒀던 용돈·정산·거래에서 기분 좋은 소식이 와요. 욕심만 조금 참으면 연말에 웃으면서 통장을 확인하게 돼요.`
     ][wb];
 
     // 연애운
     const lb = scoreBand(scores.love);
     texts.love = [
-      `타이밍이 장난을 치는 해. 서운한 마음을 삼키면 오해가 커지니 짧게라도 말로 꺼내요. ${worst}엔 연락 텀을 조금만 줄여 보세요.`,
-      `천천히, 그러나 꽤 깊어지는 해. 새 인연은 가벼운 약속에서 시작되고 오래된 인연은 대화 한 번으로 온도가 올라가요. ${lucky.color} 아이템이 큐피드 역할을 해요.`,
-      `눈이 마주치면 공기가 달라지는 해. ${best} 전후로 설레는 인연이 가까이에 있어요. 먼저 연락하는 쪽이 오늘의 승자!`,
-      `${best} 무렵, 마음의 문을 두드리는 사람이 진짜로 문 안으로 들어와요. 썸이든 연애든 '표현'이 열쇠 — 좋으면 좋다고 말해 주세요.`
+      `타이밍이 살짝 어긋나는 해예요. 서운한 걸 참으면 오해가 커지니 짧게라도 말로 꺼내 주세요. ${worst}월엔 연락 간격을 조금만 줄여 보세요.`,
+      `천천히, 그리고 꽤 깊어지는 해예요. 새 인연은 가벼운 약속에서 시작되고, 오래된 인연은 대화 한 번으로 금세 가까워져요. ${lucky.color} 아이템이 큐피드를 불러요.`,
+      `눈이 마주치면 분위기가 달라지는 해예요. ${best}월 전후로 설레는 인연이 바로 가까이에 있어요. 먼저 연락하는 쪽이 오늘의 승자!`,
+      `${best}월 무렵, 마음을 두드리던 사람이 진짜로 안으로 들어와요. 썸이든 연애든 열쇠는 '표현'! 좋으면 좋다고 말해 주세요.`
     ][lb];
 
-    // 성취·학업운
+    // 공부·일운
     const ab = scoreBand(scores.achieve);
     texts.achieve = [
-      `집중력이 자주 산책을 나가는 해. 할 일을 세 개 이하로 줄이고 ${worst}엔 마감을 미리미리 잡아 두세요. 작은 성공을 기록하면 기세가 붙어요.`,
-      `꾸준함이 이기는 해. 하루 30분의 루틴이 여름을 지나며 큰 차이를 만들어요. 완벽보다 '일단 제출'이 행운의 열쇠예요.`,
-      `머리가 맑고 손이 빨라지는 해. 시험·자격·프로젝트에서 실력이 증명돼요. ${best}에 밀어붙이면 결과가 따라옵니다.`,
-      `${best}, 미뤄 둔 그 일이 드디어 당신 이름으로 완성되는 해. 주변의 도움을 받아들이면 혼자일 때보다 두 배 빠르게 도착해요.`
+      `집중력이 자꾸 딴짓을 하러 가요. 오늘 할 일은 세 개 이하로 줄이고, ${worst}월엔 마감을 미리미리 잡아 두세요. 작은 성공을 메모하면 기세가 붙어요.`,
+      `꾸준한 사람이 이기는 해예요. 하루 30분 습관이 여름을 지나며 큰 차이를 만들어요. 완벽보다 '일단 제출'이 행운의 열쇠!`,
+      `머리가 맑고 손이 빨라지는 해예요. 시험·자격증·프로젝트에서 실력이 증명돼요. ${best}월에 밀어붙이면 결과가 따라와요.`,
+      `${best}월, 미뤄 뒀던 그 일이 드디어 내 이름으로 완성돼요. 주변 도움을 받아들이면 혼자 할 때보다 두 배 빠르게 끝나요.`
     ][ab];
 
     // 건강운
     const hb = scoreBand(scores.health);
     texts.health = [
-      `몸의 신호가 알림음처럼 자주 울리는 해. 무리한 밤샘과 자극적인 야식은 잠시 내려놓기. ${best}부터 가벼운 걷기로 리듬을 찾아 보세요.`,
-      `특별한 탈 없이 무난한 해. 다만 ${worst}엔 수분 섭취와 스트레칭을 평소보다 조금 더 챙기면 컨디션이 한 단계 올라가요.`,
-      `체력이 통장처럼 저축되는 해. 운동을 시작하기 딱 좋은 타이밍이에요. ${best}에 잡은 수면 습관 하나가 연말까지 버텨 줍니다.`,
-      `몸이 먼저 행복해지는 해. 밥맛·잠·기분이 나란히 올라가요. ${best}에 시작한 운동 한 가지가 올해의 가장 남는 투자가 됩니다.`
+      `몸이 보내는 신호가 자주 울리는 해예요. 무리한 밤샘과 자극적인 야식은 잠깐 쉬어 가기. ${best}월부터 가벼운 걷기로 리듬을 찾아 보세요.`,
+      `특별히 아픈 데 없는 무난한 해예요. ${worst}월엔 물 자주 마시고 스트레칭만 챙겨도 컨디션이 한 단계 올라가요.`,
+      `체력이 통장처럼 차곡차곡 쌓이는 해예요. 운동 시작하기 딱 좋아요. ${best}월에 잡은 수면 습관 하나가 연말까지 버텨 줘요.`,
+      `몸이 먼저 행복해지는 해예요. 밥맛·잠·기분이 나란히 올라가요. ${best}월에 시작한 운동 한 가지가 올해 최고의 투자가 돼요.`
     ][hb];
 
-    // 오행 키워드
-    texts.luckEl = `2027년 당신에게 필요한 기운은 '${luckEl}'${hasTime ? '' : ' (시간을 몰라 시주를 뺀 년·월·일 3기둥 기준)'}`;
+    // 내 편 기운
+    texts.luckEl = `2027년 당신에게 필요한 기운은 '${luckEl}'${hasTime ? '' : ' (태어난 시간을 몰라 그 부분은 뺀 기준)'}`;
     texts.tenGod = ten;
     return texts;
   }
@@ -574,24 +609,24 @@ const Saju = (() => {
     ]
   };
 
-  const KW_POOL = ['도약', '선택과 집중', '뜻밖의 귀인', '환골탈태', '정리의 미학', '한 번에 확', '느긋한 승리', '새로운 시작', '자신감 상승', '운의 흐름'];
-  const KW_CAT = { wealth: '지갑 열림', love: '설레는 인연', achieve: '증명', health: '컨디션 상승' };
+  const KW_POOL = ['도약', '선택과 집중', '뜻밖의 내 편', '완전 새로운 나', '정리의 힘', '한 번에 확', '느긋한 승리', '새로운 시작', '자신감 상승', '운의 흐름'];
+  const KW_CAT = { wealth: '지갑 열림', love: '설레는 인연', achieve: '실력 증명', health: '컨디션 상승' };
 
   const MONTH_LINES = {
     high: [
-      '{m}월({p}월) — 기세가 좋은 달. 작은 기회도 놓치지 말고 잡아요.',
-      '{m}월({p}월) — 운이 당신 편. 먼저 다가가면 좋은 일이 생겨요.',
-      '{m}월({p}월) — 에너지가 넘치는 달. 하고 싶던 일을 시작하기 좋아요.'
+      '{m}월 — 기세가 좋은 달! 작은 기회도 놓치지 말고 잡아요.',
+      '{m}월 — 운이 내 편이에요. 먼저 다가가면 좋은 일이 생겨요.',
+      '{m}월 — 에너지가 넘치는 달. 하고 싶던 일을 시작하기 좋아요.'
     ],
     mid: [
-      '{m}월({p}월) — 무난하게 흐르는 달. 루틴을 지키면 이득이에요.',
-      '{m}월({p}월) — 잔잔한 달. 주변을 챙기면 인연이 돌아와요.',
-      '{m}월({p}월) — 평소대로만 해도 충분한 달. 무리하지 않아도 좋아요.'
+      '{m}월 — 무난하게 흘러가는 달. 평소 루틴을 지키면 이득이에요.',
+      '{m}월 — 잔잔한 달. 주변을 챙기면 인연이 돌아와요.',
+      '{m}월 — 평소대로만 해도 충분한 달. 무리하지 않아도 좋아요.'
     ],
     low: [
-      '{m}월({p}월) — 잠깐 쉬어가는 달. 큰 결정은 다음으로 미뤄요.',
-      '{m}월({p}월) — 속도보다 방향을 점검할 달. 말조심이 행운의 열쇠.',
-      '{m}월({p}월) — 회복이 필요한 달. 잘 먹고 잘 자는 게 최고의 전략!'
+      '{m}월 — 잠깐 쉬어가는 달. 큰 결정은 다음 달로 미뤄요.',
+      '{m}월 — 속도보다 방향을 점검할 달. 말조심이 행운의 열쇠!',
+      '{m}월 — 회복이 필요한 달. 잘 먹고 잘 자는 게 최고의 전략!'
     ]
   };
 
@@ -626,28 +661,31 @@ const Saju = (() => {
       if (sc > bestScore) { bestScore = sc; best = b; bestRel = rDay; }
     }
     const nb = BRANCHES[best];
-    let relationLabel, relTxt;
+    let relationLabel, relationTip;
     if (bestRel.type === '六合') {
-      relationLabel = '천생 짝꿍 · 육합(六合) 귀인';
-      relTxt = `일지 ${BRANCHES[p.dayBranch].hanja}${BRANCHES[p.dayBranch].ko}지와 육합(六合)을 이루는`;
+      relationLabel = '2027년 내 편 · 찰떡 짝꿍';
+      relationTip = '나랑 찰떡같이 잘 맞는 띠';
     } else if (bestRel.type === '三合') {
-      relationLabel = '함께 뜨는 사이 · 삼합(三合) 귀인';
-      relTxt = `일지와 삼합(三合)의 한 축을 이루는`;
+      relationLabel = '2027년 내 편 · 환상의 짝팀';
+      relationTip = '나와 팀을 이루면 시너지가 나는 띠';
     } else if (elRel(nb.el, dmEl) === 'generates') {
-      relationLabel = '나를 살리는 · 상생(相生) 귀인';
-      relTxt = '나를 생(生)해 주는';
+      relationLabel = '2027년 내 편 · 힘이 되어 주는 친구';
+      relationTip = '내게 힘을 불어넣어 주는 띠';
     } else {
-      relationLabel = '빈칸을 채우는 · 보완 귀인';
-      relTxt = `내게 부족한 ${EL_NAME[nb.el]} 기운을 채워 주는`;
+      relationLabel = '2027년 내 편 · 빈칸을 채워 주는 친구';
+      relationTip = '내게 부족한 기운을 채워 주는 띠';
     }
-    const reason = `${nb.animal}띠(${nb.hanja})는 ${relTxt} 귀인 띠예요. 2027년에는 ${master.title}(${STEMS[stem].hanja}${elName}) 같은 기운의 친구 — ${nb.animal}띠이거나 ${elName} 기운이 강한 친구 — 와 함께할 때 ${NOBLE_TIPS[favEl]}.`;
+    const easyEl = EL_EASY[favEl];
+    const easyType = `${master.like} ${nb.animal}띠 친구`;
+    const reason = `${nb.animal}띠는 ${relationTip}예요. 2027년엔 ${easyType}, 또는 ${easyEl} 기운이 강한 친구와 함께하면 ${NOBLE_TIPS[favEl]}.`;
 
     return {
-      stem, stemHanja: STEMS[stem].hanja, stemKo: STEMS[stem].ko, elName,
-      title: master.title, emoji: master.emoji, tag: master.tag,
+      stem, stemHanja: STEMS[stem].hanja, stemKo: STEMS[stem].ko, elName, easyEl,
+      title: master.title, easyTitle: master.easyTitle, nick: master.nick, like: master.like,
+      emoji: master.emoji, tag: master.tag,
       branch: best, branchHanja: nb.hanja, branchKo: nb.ko, animal: nb.animal,
-      relType: bestRel.type, relationLabel, reason,
-      display: `${master.title}(${STEMS[stem].hanja}${elName}) · ${nb.animal}띠`
+      relType: bestRel.type, relationLabel, relationTip, reason, easyType,
+      display: `${easyType} (${nb.animal}띠 · ${easyEl} 기운)`
     };
   }
 
@@ -769,8 +807,8 @@ const Saju = (() => {
       const bandKey = mo.score >= 78 ? 'high' : mo.score >= 58 ? 'mid' : 'low';
       mo.band = bandKey;
       let line = pick(MONTH_LINES[bandKey], mrng).replace('{m}', mo.m).replace('{p}', mo.pillar);
-      if (mo.isBest) line = `${mo.m}월(${mo.pillar}월) — 2027년 최고의 달! 밀어붙일수록 좋아요.`;
-      if (mo.isWorst) line = `${mo.m}월(${mo.pillar}월) — 조심할 달. 큰 결정은 다음 달로 미뤄 두세요.`;
+      if (mo.isBest) line = `${mo.m}월 — 2027년 최고의 달! 밀어붙일수록 좋아요.`;
+      if (mo.isWorst) line = `${mo.m}월 — 조심할 달. 큰 결정은 다음 달로 미뤄 두세요.`;
       mo.line = line;
     }
     const bestMObj = months[bestIdx], worstMObj = months[worstIdx];
@@ -790,7 +828,7 @@ const Saju = (() => {
     const spoiler = pick(spoilerPool, r2).replace('{best}', bestM).replace('{worst}', worstM);
 
     // 키워드 3개
-    const kwCandidates = [TEN_GOD_SHORT[ten2027], KW_CAT[topCat], pick(KW_POOL, r2), EL_NAME[fav.primary] + ' 기운'];
+    const kwCandidates = [TEN_GOD_SHORT[ten2027], KW_CAT[topCat], pick(KW_POOL, r2), EL_EASY[EL_NAME[fav.primary]] + ' 기운'];
     const keywords = [];
     for (const k of kwCandidates) {
       if (k && !keywords.includes(k)) keywords.push(k);
@@ -801,20 +839,34 @@ const Saju = (() => {
       if (!keywords.includes(k)) keywords.push(k);
     }
 
-    // ---- 시크릿 ----
+    // ---- 잠금 해제 보상 (비밀 시크릿) ----
     const relType = relDay.type;
-    let secretPeople;
+    let avoidType, avoidDesc;
     if (relType === '冲' || relType === '刑' || relType === '害') {
-      secretPeople = `올해는 유난히 "내 말이 왜 이렇게 들렸을까" 싶은 순간이 생겨요. 특히 ${worstM}월, 서운함을 한 박자 늦게 말로 꺼내는 게 관계를 지키는 비법. 에너지를 빼가는 사람은 늘 바빠 보이는 사람이 아니라, 당신이 거절 못 하는 사람이에요.`;
+      avoidType = '기분대로 말을 툭 던지는 사람';
+      avoidDesc = `말 한마디에 기분이 확 상하는 순간이 생기는 해예요. 특히 ${worstM}월엔 서운한 걸 한 박자 늦게 말로 꺼내는 게 관계를 지키는 비법!`;
     } else if (relType === '六合' || relType === '三合') {
-      secretPeople = `주변이 당신에게 기대는 일이 많아지는 해. 다 잘해 주다 지치지 않게, 한 번쯤은 "오늘은 안 돼"라고 말해도 괜찮아요. ${worstM}월엔 특히 부탁을 하루 뒤에 답하는 것도 전략이에요.`;
+      avoidType = '부탁을 당연하게 여기는 사람';
+      avoidDesc = `주변이 나한테 기대는 일이 많아지는 해예요. 다 잘해 주다 지치지 않게, ${worstM}월엔 부탁을 하루 뒤에 답해도 괜찮아요.`;
     } else if (relType === 'same') {
-      secretPeople = `나와 비슷한 사람에게 마음이 쏠리기 쉬운 해. ${worstM}월엔 "나랑 비슷해서 편한 사람"과 "나와 달라서 배울 게 있는 사람"을 구분해 보세요. 후자가 올해의 귀인이에요.`;
+      avoidType = '나랑 똑같기만 한 사람';
+      avoidDesc = `편한 건 좋은데, 나와 똑같은 사람만 곁에 두면 새로운 걸 못 배워요. ${worstM}월엔 나와 다른 사람의 말도 한 번 들어 보세요.`;
     } else {
-      secretPeople = `에너지를 빼가는 사람은 늘 바빠 보이는 사람이 아니라, 당신이 거절 못 하는 사람이에요. ${worstM}월엔 부탁을 하루 뒤에 답해도 괜찮아요. 반대로 ${bestM}월에 먼저 연락 온 사람은 놓치지 마세요.`;
+      avoidType = '내가 거절 못 하는 사람';
+      avoidDesc = `에너지를 빼가는 사람은 늘 바빠 보이는 사람이 아니라, 내가 거절 못 하는 사람이에요. ${worstM}월엔 부탁을 하루 뒤에 답해도 괜찮아요. 반대로 ${bestM}월에 먼저 연락 온 사람은 놓치지 마세요.`;
     }
-    const secretChance = `가장 부족한 기운은 '${EL_NAME[elMin]}' — ${bestM}월, ${SECRET_OPPORTUNITY[elMin]}에서 숨은 기회가 와요. "아직 준비 안 됐어"라며 미뤄 둔 일일수록 올해는 한 번 시도해 볼 만해요.`;
-    const secret = { people: secretPeople, chance: secretChance };
+    const weekPick = pick(['첫째 주', '둘째 주', '셋째 주', '넷째 주'], r2);
+    const chanceTitle = `2027년 ${bestM}월 ${weekPick} · ${SECRET_OPPORTUNITY[elMin]}`;
+    const chanceDesc = `이때 뜻밖의 돈 아니면 좋은 기회가 툭 들어와요. "아직 준비 안 됐어"라며 미뤄 둔 일일수록 올해는 한 번 시도해 볼 만해요.`;
+    const favKey = EL_NAME[fav.primary];
+    const talisman = TALISMAN[favKey];
+    const talismanSub = `${EL_EASY[favKey]} 기운 · 행운 아이템 '${lucky.item}'을 곁에 두면 기운이 더 세져요.`;
+    const reward = { avoidType, avoidDesc, chanceTitle, chanceDesc, talisman, talismanSub };
+    const secret = { people: `${avoidType} — ${avoidDesc}`, chance: `${chanceTitle} — ${chanceDesc}` };
+    const domKey = EL_NAME[elMax], lackKey = EL_NAME[elMin];
+    const domEasy = EL_EASY[domKey], lackEasy = EL_EASY[lackKey];
+    const favEasy = fav.list.map(i => EL_EASY[EL_NAME[i]]);
+    const easySummary = `${domEasy} 기운이 가장 많아서 ${EL_MANY_TIP[domKey]}에요. ${lackEasy} 기운이 가장 적으니 ${EL_LACK_TIP[lackKey]}! 2027년엔 ${favEasy.join(' · ')} 기운을 곁에 두면 좋아요.`;
 
     const overall = Math.round(clamp((wealth * 0.28 + love * 0.24 + achieve * 0.28 + health * 0.2) + 4 + relSum * 0.22 + (r2() * 2 - 1) * 1.5, 46, 98));
 
@@ -841,27 +893,33 @@ const Saju = (() => {
       zodiac,
       dayMaster: {
         stem: p.dayStem, stemHanja: STEMS[p.dayStem].hanja, stemKo: STEMS[p.dayStem].ko,
-        el: dmEl, elName: EL_NAME[dmEl], yin: STEMS[p.dayStem].yin,
+        el: dmEl, elName: EL_NAME[dmEl], easyEl: EL_EASY[EL_NAME[dmEl]], yin: STEMS[p.dayStem].yin,
         pol: STEMS[p.dayStem].yin ? '음' : '양',
-        title: master.title, emoji: master.emoji, tag: master.tag, desc: master.desc
+        title: master.title, easyTitle: master.easyTitle, nick: master.nick, like: master.like,
+        emoji: master.emoji, tag: master.tag, desc: master.desc
       },
       elements: {
         pct, weights,
         dominant: EL_NAME[elMax], lacking: EL_NAME[elMin], spread: +spread.toFixed(1),
-        items: ELS.map((e, i) => ({ key: e.key, hanja: e.hanja, color: e.color, label: e.label, pct: pct[i], weight: +weights[i].toFixed(2) }))
+        domEasy, lackEasy, easySummary,
+        items: ELS.map((e, i) => ({
+          key: e.key, easy: e.easy, hanja: e.hanja, color: e.color, label: e.label, pct: pct[i], weight: +weights[i].toFixed(2),
+          tip: e.tip, manyTip: EL_MANY_TIP[e.key], lackTip: EL_LACK_TIP[e.key]
+        }))
       },
       favorable: {
         strong: fav.strong, support: +fav.support.toFixed(1),
-        list: fav.list.map(i => EL_NAME[i]), primary: EL_NAME[fav.primary], avoid: fav.avoid.map(i => EL_NAME[i])
+        list: fav.list.map(i => EL_NAME[i]), listEasy: fav.list.map(i => EL_EASY[EL_NAME[i]]),
+        primary: EL_NAME[fav.primary], primaryEasy: EL_EASY[EL_NAME[fav.primary]], avoid: fav.avoid.map(i => EL_NAME[i])
       },
-      ten2027, tenBranch2027, tenDesc: TEN_GOD_2027[ten2027],
+      ten2027, tenBranch2027, tenLabel: TEN_GOD_2027[ten2027].label, tenDesc: TEN_GOD_2027[ten2027].desc,
       relations2027: {
         stemDay: stemRelDay, stemYear: stemRelYear, branchDay: relDay, branchYear: relYear
       },
       scores: {
-        wealth: { key: 'wealth', label: '재물운', score: wealth, text: texts.wealth },
+        wealth: { key: 'wealth', label: '돈운', score: wealth, text: texts.wealth },
         love: { key: 'love', label: '연애운', score: love, text: texts.love },
-        achieve: { key: 'achieve', label: '성취·학업운', score: achieve, text: texts.achieve },
+        achieve: { key: 'achieve', label: '공부·일운', score: achieve, text: texts.achieve },
         health: { key: 'health', label: '건강운', score: health, text: texts.health }
       },
       topCat, lowCat, overall,
@@ -869,7 +927,7 @@ const Saju = (() => {
       months, bestMonth: bestM, worstMonth: worstM,
       bestMObj, worstMObj,
       noble: calcNoble(p, fav),
-      lucky, texts, secret,
+      lucky, texts, secret, reward,
       seed
     };
   }
@@ -953,8 +1011,8 @@ const Saju = (() => {
 
     // 같이 터지는 달
     const mLine = (o, rank) => {
-      if (rank === 0) return `${o.m}월(${o.pillar}월) — 두 사람의 운이 나란히 솟는 달! 같이 여행을 가거나 새로운 걸 시작하면 시너지가 두 배예요.`;
-      return `${o.m}월(${o.pillar}월) — 한쪽이 이끌고 한쪽이 받쳐 주면 기분 좋게 풀리는 달. 기념일·약속 잡기 좋아요.`;
+      if (rank === 0) return `${o.m}월 — 두 사람의 운이 나란히 솟는 달! 같이 여행을 가거나 새로운 걸 시작하면 시너지가 두 배예요.`;
+      return `${o.m}월 — 한쪽이 이끌고 한쪽이 받쳐 주면 기분 좋게 풀리는 달. 기념일·약속 잡기 좋아요.`;
     };
     const togetherMonths = [
       { m: peak.m, pillar: peak.pillar, score: Math.round(peak.score), line: mLine(peak, 0) },
@@ -963,10 +1021,10 @@ const Saju = (() => {
 
     // 싸움 주의 포인트
     const fights = [];
-    if (rel === 'generates') fights.push(`${pa('이')} ${pb('을')} 챙겨 주는 그림이 자연스러워요. 다만 ${pa('이')} 지칠 수 있으니, ${pb('은')} 고마움을 말로 표현해 주세요.`);
-    else if (rel === 'generated') fights.push(`${pb('이')} ${pa('을')} 챙겨 주는 그림이 자연스러워요. 다만 ${pb('이')} 지칠 수 있으니, ${pa('은')} 고마움을 말로 표현해 주세요.`);
-    else if (rel === 'same') fights.push(`둘 다 자기 방식이 옳다고 믿는 같은 결. 양보를 기다리다 둘 다 삐질 수 있어요.`);
-    else fights.push(`서로의 방식이 정반대라 "왜 저렇게 해?"가 튀어나오기 쉬워요. 이유를 먼저 물어보면 싸움의 8할이 사라져요.`);
+    if (rel === 'generates') fights.push(`${pa('이')} ${bName} 챙겨 주는 게 자연스러워요. 다만 ${pa('이')} 지칠 수 있으니, ${bName} 쪽에서 고마움을 말로 표현해 주세요.`);
+    else if (rel === 'generated') fights.push(`${pb('이')} ${aName} 챙겨 주는 게 자연스러워요. 다만 ${pb('이')} 지칠 수 있으니, ${aName} 쪽에서 고마움을 말로 표현해 주세요.`);
+    else if (rel === 'same') fights.push(`둘 다 자기 방식이 맞다고 믿는 타입이에요. 양보를 기다리다 둘 다 삐질 수 있어요.`);
+    else fights.push(`서로 방식이 정반대라 "왜 저렇게 해?"가 튀어나오기 쉬워요. 이유를 먼저 물어보면 싸움의 8할이 사라져요.`);
 
     if (dayRel.type === '冲') fights.push(`${lowM.m}월엔 약속 시간·연락 텀 같은 사소한 것에서 불씨가 붙어요. 중요한 대화는 그 달을 피해 보세요.`);
     else if (dayRel.type === '刑') fights.push(`서운한 걸 쌓아 두면 한꺼번에 터져요. 일주일에 한 번 "솔직 리뷰 타임"을 가져 보세요.`);
@@ -975,11 +1033,11 @@ const Saju = (() => {
     else if (dayRel.type === 'same') fights.push(`비슷한 고집이 만나면 양보가 사라져요. 작은 결정은 번갈아 양보하는 규칙 하나면 충분해요.`);
     else fights.push(`표현 방식이 달라 서운한 일이 생길 수 있어요. 하루 한 번 안부 체크가 관계를 지켜요.`);
 
-    fights.push(`2027년 未토 기운으로 둘 다 돈·현실 이야기에 민감해져요. 지출 규칙은 미리 정해 두면 안전!`);
+    fights.push(`2027년엔 둘 다 돈·현실 이야기에 민감해져요. 지출 규칙은 미리 정해 두면 안전!`);
 
     // 서로에게 딱 맞는 한 줄
-    const aImg = DAY_MASTERS[A.dayMaster.stem].title.replace(/^(봄날의|유연한|한낮의|어둠을 밝히는|흔들림 없는|생명을 키우는|단단한|빛나는|막힘없는|봄을 깨우는)\s*/, '');
-    const bImg = DAY_MASTERS[B.dayMaster.stem].title.replace(/^(봄날의|유연한|한낮의|어둠을 밝히는|흔들림 없는|생명을 키우는|단단한|빛나는|막힘없는|봄을 깨우는)\s*/, '');
+    const aImg = DAY_MASTERS[A.dayMaster.stem].nick;
+    const bImg = DAY_MASTERS[B.dayMaster.stem].nick;
     let oneLinePool;
     if (rel === 'generates') {
       oneLinePool = [
@@ -1005,13 +1063,15 @@ const Saju = (() => {
     const oneLine = pick(oneLinePool, r);
 
     // 너에게 한마디
+    const lackA = EL_EASY[A.elements.lacking] || A.elements.lacking;
+    const lackB = EL_EASY[B.elements.lacking] || B.elements.lacking;
     const notes = {
       toA: partnerHasForA
-        ? `${bName}에게서 부족한 '${A.elements.lacking}' 기운을 채워 받아요. ${bName}의 ${bImg} 같은 여유를 닮아가면 2027년이 더 편안해져요.`
-        : `${aName}에게 ${pb('은')} 다른 시선을 보여 주는 사람. 내 방식만 고집하지 않으면 ${bName}에게서 새로운 걸 배우게 돼요.`,
+        ? `${bName}에게서 부족한 '${lackA}' 기운을 채워 받아요. ${bName}의 ${bImg} 같은 여유를 닮아가면 2027년이 더 편안해져요.`
+        : `${bName}은 ${aName}에게 다른 시선을 보여 주는 사람이에요. 내 방식만 고집하지 않으면 ${bName}에게서 새로운 걸 배우게 돼요.`,
       toB: partnerHasForB
-        ? `${aName}에게서 부족한 '${B.elements.lacking}' 기운을 채워 받아요. ${aName}의 ${aImg} 같은 추진력을 닮아가면 2027년이 더 즐거워져요.`
-        : `${bName}에게 ${pa('은')} 다른 시선을 보여 주는 사람. ${aName}의 페이스를 의심하지 말고 한 번쯤 따라가 보세요.`
+        ? `${aName}에게서 부족한 '${lackB}' 기운을 채워 받아요. ${aName}의 ${aImg} 같은 추진력을 닮아가면 2027년이 더 즐거워져요.`
+        : `${aName}은 ${bName}에게 다른 시선을 보여 주는 사람이에요. ${aName}의 페이스를 의심하지 말고 한 번쯤 따라가 보세요.`
     };
 
     return {
@@ -1071,7 +1131,7 @@ const Saju = (() => {
   }
 
   return {
-    STEMS, BRANCHES, ELS, EL_NAME, MONTH_PILLARS_2027, MONTH_PILLAR_NAMES,
+    STEMS, BRANCHES, ELS, EL_NAME, EL_EASY, EL_MANY_TIP, EL_LACK_TIP, MONTH_PILLARS_2027, MONTH_PILLAR_NAMES,
     lunarToSolar, solarToLunar, leapMonthOfLunarYear, lunarMonthLength,
     solarLongitude, ipchunJD, calcPillars, calcReport, compat,
     encodeInvite, decodeInvite, tenGod, branchRel, elRel, particle, calcNoble,

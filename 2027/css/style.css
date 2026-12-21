@@ -917,3 +917,129 @@ ul { margin: 0; padding: 0; list-style: none; }
   .mode-tab .mt-txt small { font-size: 10.5px; }
   .hero-lockup .hero-title-name { font-size: 31px; }
 }
+
+/* =========================================================
+   v13 — 쉬운 설명 · 공유 보상 카드 · 수익화(광고·제휴) 슬롯
+   ========================================================= */
+.noble-sub { font-size: 11.5px; color: var(--cream-faint); margin-top: 4px; letter-spacing: 0.01em; }
+
+/* 내 에너지 비율 (쉬운 이름 + 한 줄 팁) */
+.el-item { margin-bottom: 13px; }
+.el-item:last-of-type { margin-bottom: 0; }
+.el-item .el-row { margin-bottom: 0; grid-template-columns: 30px 96px 1fr 46px; gap: 9px; }
+.el-item .el-name { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 13px; font-weight: 600; color: var(--cream); }
+.el-role { font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; letter-spacing: 0.01em; }
+.el-role.max { background: linear-gradient(135deg, #F3DDAE, #DCB06C); color: #1C1508; }
+.el-role.min { background: rgba(226, 96, 63, 0.22); color: #F3B7A4; border: 1px solid rgba(226, 96, 63, 0.4); }
+.el-tip { font-size: 11px; line-height: 1.55; color: var(--cream-dim); margin: 4px 2px 0 39px; word-break: keep-all; }
+.el-item.is-max .el-tip { color: var(--gold-bright); }
+.el-item.is-min .el-tip { color: #F3C6B7; }
+
+/* 공유 보상 카드 */
+.reward-card {
+  position: relative;
+  margin-top: 13px; padding: 19px 16px 16px;
+  border-radius: 24px;
+  border: 1.5px solid rgba(246, 226, 182, 0.62);
+  background:
+    radial-gradient(circle at 88% -12%, rgba(232, 203, 142, 0.32), transparent 55%),
+    radial-gradient(circle at 0% 118%, rgba(226, 96, 63, 0.26), transparent 52%),
+    linear-gradient(165deg, rgba(232, 203, 142, 0.15), rgba(8, 13, 28, 0.62));
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.34), 0 0 30px rgba(232, 203, 142, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.reward-glow { position: absolute; inset: -40% -30% auto; height: 180px; background: radial-gradient(closest-side, rgba(246, 226, 182, 0.24), transparent); pointer-events: none; }
+.reward-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; }
+.reward-badge-lock {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 12px; border-radius: 999px;
+  background: linear-gradient(135deg, #E5694A, #C4442A);
+  color: #FFF6EC; font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em;
+  box-shadow: 0 8px 20px rgba(226, 96, 63, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  animation: rewardPulse 2.2s ease-in-out infinite;
+}
+.reward-badge-done {
+  display: none; align-items: center; gap: 5px;
+  padding: 7px 12px; border-radius: 999px;
+  background: linear-gradient(135deg, #FAEAC6, #E0B56E);
+  color: #1C1508; font-size: 11.5px; font-weight: 800;
+  box-shadow: 0 8px 20px rgba(232, 203, 142, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.reward-badge-done svg { width: 13px; height: 13px; }
+.reward-card.unlocked .reward-badge-lock { display: none; }
+.reward-card.unlocked .reward-badge-done { display: inline-flex; animation: badgePop 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.reward-title { position: relative; font-family: var(--f-serif); font-weight: 400; font-size: 20px; line-height: 1.35; color: #FBF5E8; margin-top: 12px; letter-spacing: 0.01em; word-break: keep-all; }
+.reward-sub { position: relative; font-size: 12px; line-height: 1.62; color: var(--cream-dim); margin-top: 6px; word-break: keep-all; }
+.reward-list { display: flex; flex-direction: column; gap: 8px; margin-top: 13px; position: relative; }
+.reward-item {
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 11px 11px; border-radius: 16px;
+  background: rgba(8, 13, 28, 0.58);
+  border: 1px solid rgba(232, 203, 142, 0.24);
+}
+.reward-item .ri-ico {
+  width: 30px; height: 30px; flex: none; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(232, 203, 142, 0.12); border: 1px solid rgba(232, 203, 142, 0.32);
+  font-size: 15px; line-height: 1;
+}
+.reward-item .ri-main { flex: 1; min-width: 0; }
+.reward-item .ri-title { font-size: 12.5px; font-weight: 700; color: var(--gold-bright); letter-spacing: 0.005em; word-break: keep-all; }
+.reward-item .ri-body { font-size: 12px; line-height: 1.66; color: var(--cream); margin-top: 4px; word-break: keep-all; }
+.reward-item .ri-body b { color: #FFF1D2; font-weight: 700; }
+.reward-item .ri-body.blur { filter: blur(4.6px); opacity: 0.42; user-select: none; pointer-events: none; max-height: 40px; overflow: hidden; margin-top: 5px; }
+.reward-item .ri-lock { flex: none; align-self: center; width: 20px; height: 20px; color: var(--gold); opacity: 0.85; }
+.reward-item .ri-lock svg { width: 17px; height: 17px; display: block; }
+.reward-item .ri-check {
+  flex: none; align-self: center; width: 22px; height: 22px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #FAEAC6, #E0B56E); color: #1C1508;
+}
+.reward-item .ri-check svg { width: 13px; height: 13px; display: block; }
+.reward-card.unlocked { border-color: rgba(246, 226, 182, 0.9); }
+.reward-card.unlocked .reward-item { border-color: rgba(232, 203, 142, 0.46); background: rgba(8, 13, 28, 0.66); }
+.reward-card.unlocked .reward-item.unlocked { animation: rewardItemIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 90ms + 80ms); }
+.reward-btn { position: relative; width: 100%; margin-top: 14px; padding: 15px 10px; font-size: 14px; border-radius: 16px; letter-spacing: -0.015em; gap: 6px; animation: rewardBtnGlow 2.4s ease-in-out infinite; }
+.reward-btn svg { width: 16px; height: 16px; }
+.reward-btn-again { width: 100%; margin-top: 13px; padding: 12px 10px; font-size: 12.5px; border-radius: 14px; gap: 6px; }
+.reward-btn-again svg { width: 14px; height: 14px; }
+.reward-note { position: relative; display: flex; gap: 6px; align-items: flex-start; font-size: 10.8px; line-height: 1.55; color: var(--cream-faint); margin-top: 9px; word-break: keep-all; }
+.reward-note svg { width: 12px; height: 12px; flex: none; margin-top: 2px; opacity: 0.75; }
+.reward-card .confetti { position: absolute; top: 24%; left: var(--x); width: 7px; height: 7px; border-radius: 2px; background: var(--c); opacity: 0; pointer-events: none; z-index: 4; animation: confettiFly 1.15s cubic-bezier(0.15, 0.7, 0.3, 1) forwards; animation-delay: var(--d); }
+@keyframes rewardPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+@keyframes rewardBtnGlow {
+  0%, 100% { box-shadow: 0 10px 26px rgba(232, 203, 142, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+  50% { box-shadow: 0 14px 34px rgba(232, 203, 142, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+}
+@keyframes badgePop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes rewardItemIn {
+  0% { opacity: 0; transform: translateY(10px) scale(0.985); filter: blur(3px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes confettiFly {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4) rotate(0deg); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot)); }
+}
+
+/* 수익화: 제휴(개운 아이템) + 광고 슬롯 */
+.lucky-shop { margin-top: 13px; padding-top: 13px; border-top: 1px dashed rgba(232, 203, 142, 0.2); }
+.lucky-shop-btn { width: 100%; padding: 13px 12px; font-size: 13.5px; border-radius: 14px; }
+.lucky-shop-note { font-size: 11px; color: var(--cream-dim); text-align: center; margin-top: 7px; word-break: keep-all; }
+.lucky-shop-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+.lucky-shop-more a { font-size: 11.5px; color: var(--gold-bright); text-decoration: none; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(232, 203, 142, 0.32); background: rgba(232, 203, 142, 0.07); }
+.lucky-shop-disc { font-size: 10px; color: var(--cream-faint); text-align: center; margin-top: 7px; line-height: 1.5; }
+.ad-slot { margin-top: 16px; padding: 8px 10px 6px; border-radius: 18px; border: 1px dashed rgba(232, 203, 142, 0.2); background: rgba(8, 13, 28, 0.28); text-align: center; }
+.ad-slot[hidden] { display: none; }
+.ad-slot .ad-label { font-size: 9px; letter-spacing: 0.14em; color: var(--cream-faint); margin-bottom: 4px; }
+.ad-slot .ad-body { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 100px; justify-content: center; }
+.adfit-wrap { width: 320px; max-width: 100%; min-height: 100px; }
+.ad-slot .adsbygoogle { width: 100%; min-height: 100px; }
+
+@media (min-width: 760px) {
+  .reward-title { font-size: 22px; }
+  .reward-card { padding: 22px 22px 19px; }
+}

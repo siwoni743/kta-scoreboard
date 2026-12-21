@@ -21,6 +21,9 @@ const SajuName = (() => {
 
   const EL_FALLBACK = ['목', '화', '토', '금', '수'];
   const EL_HANJA = ['木', '火', '土', '金', '水'];
+  const EL_EASY_FALLBACK = ['나무', '불', '흙', '쇠', '물'];
+  const EL_EASY_MAP = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
+  const easyEl = (key, idx) => (EL_EASY_MAP[key] || EL_EASY_FALLBACK[idx] || key);
 
   /* ---------- 한글 분해 · 획수 ---------- */
   function charInfo(ch) {
@@ -98,18 +101,50 @@ const SajuName = (() => {
       lines: ['{a}와 {b}, 이름 궁합은 재미로 보고 진짜 궁합은 두 사람이 만들어 가는 거예요.', '점수보다 중요한 건 함께하는 시간! 작은 안부 한마디로 시작해 보세요.'] }
   ];
 
-  const REL_SHORT = { same: '같은 결', gen: '상생 불꽃', ctrl: '묘한 자극' };
+  const REL_SHORT = { same: '닮은 케미', gen: '시너지 케미', ctrl: '톡톡 케미' };
   const REL_SENTENCE = {
-    same: '같은 결의 기운이 나란히 놓인 조합',
-    gen: '한쪽이 키우고 한쪽이 피어나는, 좋은 기운이 흐르는 조합',
-    ctrl: '부딪히며 서로를 단단하게 다듬어 주는 조합'
+    same: '두 사람의 기운이 닮아서 편하게 통하는 조합이에요',
+    gen: '한쪽이 키워 주고 한쪽이 피어나는, 좋은 기운이 흐르는 조합이에요',
+    ctrl: '서로 부딪히며 자극을 주고받는 조합이에요'
   };
   const YEAR_LINES = {
     same: '같은 불씨가 만나 더 크게 타오르는 한 해예요',
     gen: '서로의 장점이 1.5배로 커지는 한 해예요',
     ctrl: '긴장 속에서도 서로가 한 뼘씩 자라는 한 해예요'
   };
-  const YEAR_KEYWORDS = ['정미년의 불씨', '붉은 양의 해', '2027 함께 피는 꽃', '운명의 붉은 실', '한 해의 좋은 기운'];
+  const YEAR_KEYWORDS = ['2027년의 불씨', '붉은 양의 해', '2027 함께 피는 꽃', '운명의 붉은 실', '2027년 좋은 기운'];
+
+  const REWARD_ATTRACTION = {
+    same: {
+      title: '닮아서 편안한 사람',
+      body: '둘 다 같은 계열의 기운이라 반응하는 방식이 비슷해요. 내가 웃는 타이밍에 같이 웃어 주고, 말하지 않아도 마음이 통해요.'
+    },
+    gen: {
+      title: '서로 다른 기운이 딱 맞아떨어져요',
+      body: '두 사람의 기운이 서로를 살려 주는 조합이에요. 옆에 있으면 마음이 놓이고, 말 안 해도 원하는 걸 알아채는 편이에요.'
+    },
+    ctrl: {
+      title: '정반대라서 더 눈이 가요',
+      body: '두 사람의 기운이 서로 자극을 주는 사이예요. 내가 못 하는 걸 가볍게 해내는 모습에 자꾸 눈이 가고, 같이 있으면 지루할 틈이 없어요.'
+    }
+  };
+  const REWARD_TIPS = {
+    same: [
+      '가끔은 나와 다른 의견을 일부러 물어보기. 다르다는 걸 알수록 더 친해져요.',
+      '둘만의 공통 관심사 하나를 정해서 같이 해 보기. 주말에 하나씩 같이 도전!',
+      '하루에 한 번 짧은 카톡이라도 주고받기. 사소한 안부가 사이를 지켜 줘요.'
+    ],
+    gen: [
+      '가벼운 약속 하나 만들기 — 밥 한 끼, 카페 한 번부터 시작!',
+      '고마운 일이 있으면 말로 꼭 표현하기. "고마워" 한마디가 케미를 두 배로 키워요.',
+      '2027년엔 서로의 취미 하나씩 배워 보기. 같이 하면 훨씬 더 친해져요.'
+    ],
+    ctrl: [
+      '서로 다른 점을 고치려 하지 말고 "그럴 수도 있지" 하고 한 번 웃어 넘기기.',
+      '싸우기 직전엔 한 박자 쉬고 "왜 그렇게 생각했어?"를 먼저 물어 보기.',
+      '좋아하는 걸 하나씩 교환해 보기. 서로의 세계를 구경하면 훨씬 가까워져요.'
+    ]
+  };
 
   function withWa(name) {
     if (typeof Saju !== 'undefined' && Saju.particle) return Saju.particle(name, '와');
@@ -198,8 +233,19 @@ const SajuName = (() => {
     const relGroup = rel === 'same' ? 'same' : (rel === 'generates' || rel === 'generated') ? 'gen' : 'ctrl';
 
     const yearKw = pick(YEAR_KEYWORDS, r);
-    const keywords = [band.kw, `${elNames[aEl]}×${elNames[bEl]} ${REL_SHORT[relGroup]}`, yearKw];
-    const fortune = `${aName}의 이름 기운은 ${elNames[aEl]}(${EL_HANJA[aEl]}), ${bName}의 이름 기운은 ${elNames[bEl]}(${EL_HANJA[bEl]}) — ${REL_SENTENCE[relGroup]}. 2027 정미년에는 ${YEAR_LINES[relGroup]}.`;
+    const aEasy = easyEl(elNames[aEl], aEl), bEasy = easyEl(elNames[bEl], bEl);
+    const keywords = [band.kw, `${aEasy}×${bEasy} ${REL_SHORT[relGroup]}`, yearKw];
+    const fortune = `${aName}의 이름 기운은 ${aEasy}, ${bName}의 이름 기운은 ${bEasy} — ${REL_SENTENCE[relGroup]}. 2027년에는 ${YEAR_LINES[relGroup]}.`;
+
+    const attr = REWARD_ATTRACTION[relGroup];
+    const attraction = attr.body.replace(/^둘 다 같은 계열의 기운이라/, `둘 다 ${aEasy} 기운이라`);
+    const tip = pick(REWARD_TIPS[relGroup], r);
+    const reward = {
+      attractionTitle: attr.title,
+      attraction,
+      tipTitle: '오늘부터 하나만 해보기',
+      tip
+    };
 
     return {
       version: 1,
@@ -210,9 +256,9 @@ const SajuName = (() => {
       rows,
       rawPct, score,
       bandKey: band.key, bandLabel: band.kw,
-      title, oneLine, keywords, fortune,
-      a: { el: aEl, elName: elNames[aEl], elHanja: EL_HANJA[aEl], stem: aEl * 2 + (aTotal % 2), total: aTotal },
-      b: { el: bEl, elName: elNames[bEl], elHanja: EL_HANJA[bEl], stem: bEl * 2 + (bTotal % 2), total: bTotal },
+      title, oneLine, keywords, fortune, reward,
+      a: { el: aEl, elName: elNames[aEl], easyEl: aEasy, elHanja: EL_HANJA[aEl], stem: aEl * 2 + (aTotal % 2), total: aTotal },
+      b: { el: bEl, elName: elNames[bEl], easyEl: bEasy, elHanja: EL_HANJA[bEl], stem: bEl * 2 + (bTotal % 2), total: bTotal },
       seed
     };
   }
